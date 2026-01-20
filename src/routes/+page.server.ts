@@ -1,6 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
+
 export const load = async () => {
     const galleryPath = 'static/rox_page_assets/gallery';
     let files: string[] = [];

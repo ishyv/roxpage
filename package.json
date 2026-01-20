@@ -41,6 +41,8 @@
 	"dependencies": {
 		"@fortawesome/free-brands-svg-icons": "^7.1.0",
 		"@fortawesome/free-solid-svg-icons": "^7.1.0",
+		"@sveltejs/adapter-static": "^3.0.10",
+		"@sveltejs/adapter-vercel": "^6.3.0",
 		"gsap": "^3.14.2",
 		"svelte-fa": "^4.0.4"
 	}
