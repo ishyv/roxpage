@@ -364,11 +364,16 @@
     50% { transform: rotate(1deg); }
   }
 
+  @keyframes drip {
+    0%, 100% { transform: scale(0.8) translateY(0); }
+    50% { transform: scale(0.82, 0.95) translateY(20px); }
+  }
+
   /* Ink Blot Effect */
   .ink-blot-container {
     position: absolute;
-    top: 10%;
-    left: 10%;
+    top: -20%;
+    left: 20%;
     width: 300px;
     height: 300px;
     pointer-events: none;
@@ -383,6 +388,8 @@
     background: radial-gradient(circle, var(--color-ink-blue) 0%, transparent 70%);
     border-radius: 50%;
     transform: scale(0.8);
+    animation: drip 12s ease-in-out infinite;
+    transform-origin: top center;
   }
 
   @media (min-width: 1024px) {
