@@ -31,13 +31,13 @@
       },
       {
         number: "II",
-        title: "???",
+        title: "Interlude",
         content: "Yet to be written...",
         theme: { color: "#4A5A6A", bgTint: "rgba(74, 90, 106, 0.05)", flourish: 'ink' }
       },
       {
         number: "III",
-        title: "???",
+        title: "Bygones",
         content: "Yet to be written...",
         theme: { color: "#C9A857", bgTint: "rgba(201, 168, 87, 0.05)", flourish: 'stamp' }
       },
