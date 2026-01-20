@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reveal } from "$lib/motion/reveal";
+
   interface Props {
     vtuberName?: string;
     version?: string;
@@ -9,7 +11,7 @@
   let {
     vtuberName = "Rox",
     version = "v1.0.0",
-    credits = "Hyvnt",
+    credits = "Hyvn't",
     class: className = "",
   }: Props = $props();
 
@@ -17,8 +19,10 @@
 </script>
 
 <footer class="library-footer {className}">
-  <div class="footer-container">
-    <div class="library-card">
+  <div class="footer-container" use:reveal={{ y: 0, duration: 1000 }}>
+    <div class="ornament-draw"></div>
+    
+    <div class="library-card" use:reveal={{ delay: 200, y: 15 }}>
       <div class="card-top">
         <span class="card-label font-sans">LIBRARY CARD</span>
         <span class="card-number font-sans">#001</span>
@@ -49,21 +53,19 @@
         </div>
       </div>
 
-      <div class="card-stamp">
+      <div class="card-stamp" use:reveal={{ delay: 800, scale: 1.2, rotate: -20, duration: 400 }}>
         <span>ACTIVE</span>
       </div>
     </div>
 
-    <div class="footer-links">
+    <div class="footer-links" use:reveal={{ delay: 400 }}>
       <span class="footer-divider">•</span>
       <a href="#hero" class="footer-link font-sans ink-underline">Back to Top</a
       >
       <span class="footer-divider">•</span>
-      <!-- <a href="#" class="footer-link font-sans ink-underline">Terms</a> -->
-      <!-- <a href="#" class="footer-link font-sans ink-underline">Privacy</a> -->
     </div>
 
-    <p class="footer-copyright font-sans">
+    <p class="footer-copyright font-sans" use:reveal={{ delay: 500 }}>
       © {currentYear}
       {credits}. All stories reserved.
     </p>
@@ -72,7 +74,7 @@
 
 <style>
   .library-footer {
-    padding: 4rem 1.5rem 2rem;
+    padding: 3rem 1rem 2rem;
     background: var(--color-paper);
     border-top: 1px solid var(--color-border);
   }
@@ -80,7 +82,26 @@
   .footer-container {
     max-width: 500px;
     margin: 0 auto;
+    width: 100%;
     text-align: center;
+    position: relative;
+    padding-top: 2rem;
+  }
+
+  /* Ornament Draw Effect */
+  .ornament-draw {
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-border) 50%, transparent);
+    transform: scaleX(0);
+    transition: transform 1.2s var(--motion-ease-premium, cubic-bezier(0.2, 0.8, 0.2, 1));
+  }
+
+  .footer-container:global(.reveal-active) .ornament-draw {
+    transform: scaleX(1);
   }
 
   .library-card {
@@ -88,9 +109,11 @@
     background: var(--color-paper-edge);
     border: 1px solid var(--color-border);
     border-radius: 2px;
-    padding: 1.5rem;
+    padding: 1.25rem;
     margin-bottom: 2rem;
     text-align: left;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .card-top {
@@ -121,10 +144,16 @@
 
   .double-row {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
+    flex-direction: column;
     gap: 0.5rem;
+  }
+
+  @media (min-width: 400px) {
+    .double-row {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
   }
 
   .card-row {
@@ -145,26 +174,28 @@
   .field-value {
     font-size: 0.875rem;
     color: var(--color-text);
+    word-break: break-word;
   }
 
   .card-stamp {
     position: absolute;
-    bottom: 1rem;
-    right: 1rem;
-    width: 50px;
-    height: 50px;
+    bottom: 0.75rem;
+    right: 0.75rem;
+    width: 44px;
+    height: 44px;
     border: 2px solid var(--color-leather);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     transform: rotate(-20deg);
-    opacity: 0.3;
+    opacity: 0.2;
+    pointer-events: none;
   }
 
   .card-stamp span {
     font-family: var(--font-family-sans);
-    font-size: 0.4rem;
+    font-size: 0.35rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     color: var(--color-leather);
@@ -175,6 +206,7 @@
     justify-content: center;
     gap: 0.75rem;
     margin-bottom: 1.5rem;
+    flex-wrap: wrap;
   }
 
   .footer-link {
@@ -196,5 +228,23 @@
     font-size: 0.75rem;
     color: var(--color-warm-gray);
     margin: 0;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 640px) {
+    .library-footer {
+      padding: 4rem 1.5rem 2rem;
+    }
+
+    .library-card {
+      padding: 1.5rem;
+    }
+
+    .card-stamp {
+      width: 50px;
+      height: 50px;
+      bottom: 1rem;
+      right: 1rem;
+    }
   }
 </style>

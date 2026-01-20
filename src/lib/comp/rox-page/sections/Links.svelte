@@ -1,5 +1,6 @@
 <script lang="ts">
   import Fa from "svelte-fa";
+  import { reveal } from "$lib/motion/reveal";
   import {
     faDiscord,
     faTwitter,
@@ -62,15 +63,16 @@
 
 <section id="links" class="links-section {className}">
   <div class="links-container">
-    <h2 class="links-title font-serif">{title}</h2>
+    <h2 class="links-title font-serif" use:reveal>{title}</h2>
 
     <div class="links-grid">
-      {#each links as link}
+      {#each links as link, i}
         <a
           href={link.url}
           class="link-stamp btn-press"
           target="_blank"
           rel="noopener noreferrer"
+          use:reveal={{ delay: 200 + (i * 50), scale: 0.95, duration: 300 }}
         >
           <span class="stamp-icon">
             {#if typeof link.icon === "string"}

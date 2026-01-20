@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import gsap from "gsap";
+  import { reveal } from "$lib/motion/reveal";
 
   interface Chapter {
     number: string;
@@ -84,8 +85,8 @@
 
 <section id="lore" class="lore-section {className}">
   <div class="lore-container">
-    <h2 class="lore-title font-serif">{title}</h2>
-    <p class="lore-subtitle font-sans">Unfold the chapters of her story...</p>
+    <h2 class="lore-title font-serif" use:reveal>{title}</h2>
+    <p class="lore-subtitle font-sans" use:reveal={{ delay: 200 }}>Unfold the chapters of her story...</p>
 
     <div class="chapters-list">
       {#each chapters as chapter, i}
@@ -94,6 +95,7 @@
           class:open={openChapter === i}
           style="--chapter-accent: {chapter.theme.color}; --chapter-bg: {chapter.theme.bgTint}"
           bind:this={chapterEls[i]}
+          use:reveal={{ delay: 300 + (i * 100), x: -10 }}
         >
           <!-- SVG Flourishes -->
           <div class="chapter-flourish" aria-hidden="true">
@@ -136,6 +138,7 @@
               >Chapter {chapter.number}</span
             >
             <span class="chapter-title font-serif">{chapter.title}</span>
+            <div class="ink-draw-line"></div>
             <span class="chapter-toggle" aria-hidden="true">
               <svg
                 viewBox="0 0 24 24"
@@ -166,16 +169,17 @@
 
 <style>
   .lore-section {
-    padding: 4rem 1.5rem;
+    padding: 4rem 1rem;
   }
 
   .lore-container {
     max-width: 700px;
     margin: 0 auto;
+    width: 100%;
   }
 
   .lore-title {
-    font-size: 2rem;
+    font-size: clamp(1.75rem, 6vw, 2rem);
     font-weight: 600;
     color: var(--color-text);
     text-align: center;
@@ -186,13 +190,13 @@
     font-size: 0.875rem;
     color: var(--color-text-muted);
     text-align: center;
-    margin: 0 0 2.5rem 0;
+    margin: 0 0 2rem 0;
   }
 
   .chapters-list {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
 
   .chapter-item {
@@ -202,6 +206,14 @@
     border-radius: 4px;
     overflow: hidden;
     transition: all var(--transition-smooth);
+  }
+
+  @media (max-width: 768px) {
+    .chapter-item {
+      background: var(--color-paper-glass);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
   }
 
   .chapter-item:hover {
@@ -217,13 +229,14 @@
 
   .chapter-flourish {
     position: absolute;
-    top: -10px;
-    right: -10px;
-    width: 100px;
-    height: 100px;
+    top: -20px;
+    right: -20px;
+    width: clamp(60px, 15vw, 100px);
+    height: clamp(60px, 15vw, 100px);
     pointer-events: none;
     color: var(--chapter-accent);
     z-index: 0;
+    opacity: 0.6;
   }
 
   .flourish-svg {
@@ -232,17 +245,16 @@
   }
 
   /* Specific Layout Refinements */
-  .theme-seal { border-radius: 8px 2px 8px 2px; }
-  .theme-ink { border-style: solid; border-width: 1px; }
+  .theme-seal { border-radius: 8px 2px; }
   .theme-stamp { border-radius: 0; border: 1px dashed var(--color-border); }
-  .theme-quill { border-radius: 2px 12px 2px 12px; }
+  .theme-quill { border-radius: 2px 12px; }
 
   .chapter-header {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    padding: 1.5rem;
+    gap: 0.75rem;
+    padding: 1.25rem 1rem;
     background: transparent;
     border: none;
     cursor: pointer;
@@ -262,24 +274,26 @@
   }
 
   .chapter-number {
-    font-size: 0.7rem;
+    font-size: 0.65rem;
     font-weight: 600;
     color: var(--chapter-accent);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    min-width: 80px;
-    padding: 2px 8px;
-    background: rgba(255, 255, 255, 0.5);
+    letter-spacing: 0.05em;
+    min-width: 64px;
+    padding: 2px 6px;
+    background: rgba(255, 255, 255, 0.6);
     border-radius: 99px;
     border: 1px solid var(--chapter-accent);
     text-align: center;
+    flex-shrink: 0;
   }
 
   .chapter-title {
     flex: 1;
-    font-size: 1.25rem;
+    font-size: clamp(1rem, 4vw, 1.25rem);
     font-weight: 500;
     color: var(--color-text);
+    line-height: 1.2;
   }
 
   .chapter-item.open .chapter-title {
@@ -287,10 +301,11 @@
   }
 
   .chapter-toggle {
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     color: var(--chapter-accent);
     transition: transform var(--transition-smooth);
+    flex-shrink: 0;
   }
 
   .chapter-toggle svg {
@@ -319,13 +334,13 @@
   }
 
   .content-inner p {
-    padding: 0 1.5rem 2rem;
+    padding: 0 1rem 1.5rem;
     margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.8;
+    font-size: 1rem;
+    line-height: 1.7;
     color: var(--color-text);
     border-top: 1px dashed var(--chapter-accent);
-    padding-top: 1.5rem;
+    padding-top: 1.25rem;
     opacity: 0.9;
   }
 
@@ -336,7 +351,43 @@
     left: 0;
     top: 0;
     bottom: 0;
-    width: 4px;
+    width: 3px;
     background: var(--chapter-accent);
+  }
+
+  @media (min-width: 640px) {
+    .chapter-header {
+      padding: 1.5rem;
+      gap: 1.5rem;
+    }
+
+    .chapter-number {
+      font-size: 0.7rem;
+      min-width: 80px;
+      padding: 2px 8px;
+    }
+
+    .content-inner p {
+      padding: 0 1.5rem 2rem;
+      padding-top: 1.5rem;
+    }
+  }
+
+  /* Ink Draw Animation */
+  .ink-draw-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--chapter-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1.2s var(--motion-ease-ink, cubic-bezier(0.4, 0, 0.2, 1));
+    z-index: 2;
+  }
+
+  .chapter-item:global(.reveal-active) .ink-draw-line {
+    transform: scaleX(1);
   }
 </style>

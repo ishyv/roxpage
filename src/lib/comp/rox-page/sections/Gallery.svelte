@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { reveal } from "$lib/motion/reveal";
 
   interface GalleryItem {
     id: number;
@@ -83,19 +84,26 @@
 
 <section id="gallery" class="gallery-section {className}">
   <div class="gallery-container">
-    <h2 class="gallery-title font-serif">{title}</h2>
-    <p class="gallery-subtitle font-sans">
+    <h2 class="gallery-title font-serif" use:reveal>{title}</h2>
+    <p class="gallery-subtitle font-sans" use:reveal={{ delay: 200 }}>
       Fan art & memories from the reading room
     </p>
 
     <div class="polaroid-grid">
       {#each items as item, i}
         {@const theme = getTheme(i)}
+        {@const baseRot = getRotation(i)}
         <button
           class="polaroid-frame size-{item.size || 'small'} theme-{theme.name}"
-          style="--rotation: {getRotation(i)}deg; --card-accent: {theme.color}; --card-bg: {theme.bg}"
+          style="--rotation: {baseRot}deg; --card-accent: {theme.color}; --card-bg: {theme.bg}"
           onclick={() => openLightbox(i)}
           aria-label="View {item.alt}"
+          use:reveal={{ 
+            delay: 300 + (Math.min(i, 12) * 60), 
+            rotate: baseRot + (i % 2 === 0 ? 2 : -2), 
+            scale: 0.95,
+            y: 15
+          }}
         >
           <div class="polaroid-image">
             {#if item.src}
@@ -113,9 +121,6 @@
               </div>
             {/if}
           </div>
-          <!-- <div class="polaroid-caption font-sans">
-            {item.caption || item.alt}
-          </div> -->
         </button>
       {/each}
     </div>

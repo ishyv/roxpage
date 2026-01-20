@@ -1,5 +1,6 @@
 <script lang="ts">
   import InkDivider from "../assets/InkDivider.svelte";
+  import { reveal } from "$lib/motion/reveal";
 
   interface Stat {
     label: string;
@@ -36,27 +37,29 @@
 
 <section id="about" class="about-section {className}">
   <div class="about-container">
-    <InkDivider variant="ornate" />
+    <div use:reveal={{ duration: 1000, y: 0, scale: 0.95 }}>
+      <InkDivider variant="ornate" />
+    </div>
 
-    <div class="index-card">
+    <div class="index-card" use:reveal={{ y: 20, duration: 800 }}>
       <!-- Card header styled like library card -->
       <div class="card-header">
-        <div class="catalog-number font-sans">CAT. NO. 001</div>
-        <h2 class="card-title font-serif">{title}</h2>
-        <div class="card-line"></div>
+        <div class="catalog-number font-sans" use:reveal={{ delay: 200 }}>CAT. NO. 001</div>
+        <h2 class="card-title font-serif" use:reveal={{ delay: 300 }}>{title}</h2>
+        <div class="card-line" use:reveal={{ delay: 400, x: -20, duration: 800 }}></div>
       </div>
 
       <div class="card-body">
         <!-- Main description with margin notes aesthetic -->
-        <div class="description-block">
+        <div class="description-block" use:reveal={{ delay: 500 }}>
           <div class="margin-marker"></div>
           <p class="description-text font-sans">{description}</p>
         </div>
 
         <!-- Stats as typewriter-style entries -->
         <div class="stats-grid">
-          {#each stats as stat}
-            <div class="stat-item">
+          {#each stats as stat, i}
+            <div class="stat-item" use:reveal={{ delay: 600 + (i * 100), y: 10, blur: 2 }}>
               <span class="stat-label font-sans">{stat.label}</span>
               <span class="stat-dots"></span>
               <span class="stat-value font-serif">{stat.value}</span>
@@ -66,33 +69,36 @@
 
         <!-- Tags as stamped chips -->
         <div class="tags-section">
-          <span class="tags-label font-sans">Subject Tags:</span>
+          <span class="tags-label font-sans" use:reveal={{ delay: 800 }}>Subject Tags:</span>
           <div class="tags-list">
-            {#each tags as tag}
-              <span class="tag-chip">{tag}</span>
+            {#each tags as tag, i}
+              <span class="tag-chip" use:reveal={{ delay: 900 + (i * 50), scale: 0.9, y: 5 }}>{tag}</span>
             {/each}
           </div>
         </div>
       </div>
 
       <!-- Decorative stamp -->
-      <div class="library-stamp">
+      <div class="library-stamp" use:reveal={{ delay: 1500, scale: 1.2, rotate: -25, duration: 400 }}>
         <span>VERIFIED</span>
       </div>
     </div>
 
-    <InkDivider variant="simple" />
+    <div use:reveal={{ delay: 1000 }}>
+      <InkDivider variant="simple" />
+    </div>
   </div>
 </section>
 
 <style>
   .about-section {
-    padding: 4rem 1.5rem;
+    padding: 4rem 1rem;
   }
 
   .about-container {
     max-width: 800px;
     margin: 0 auto;
+    width: 100%;
   }
 
   .index-card {
@@ -100,15 +106,23 @@
     background: var(--color-paper);
     border: 1px solid var(--color-border);
     box-shadow: var(--shadow-page);
-    padding: 2rem;
-    margin: 2rem 0;
+    padding: 1.5rem;
+    margin: 1rem 0;
+  }
+
+  @media (max-width: 768px) {
+    .index-card {
+      background: var(--color-paper-glass);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
   }
 
   /* Lined paper effect */
   .index-card::before {
     content: "";
     position: absolute;
-    left: 2.5rem;
+    left: 1.5rem;
     top: 0;
     bottom: 0;
     width: 1px;
@@ -123,8 +137,8 @@
   }
 
   .card-header {
-    margin-bottom: 1.5rem;
-    padding-left: 1.5rem;
+    margin-bottom: 1.25rem;
+    padding-left: 0.75rem;
   }
 
   .catalog-number {
@@ -136,33 +150,33 @@
   }
 
   .card-title {
-    font-size: 1.75rem;
+    font-size: clamp(1.5rem, 5vw, 1.75rem);
     font-weight: 600;
     color: var(--color-text);
-    margin: 0 0 0.75rem 0;
+    margin: 0 0 0.5rem 0;
   }
 
   .card-line {
     height: 2px;
     background: linear-gradient(90deg, var(--color-text) 0%, transparent 100%);
-    max-width: 200px;
+    max-width: 151px;
   }
 
   .card-body {
-    padding-left: 1.5rem;
+    padding-left: 0.75rem;
   }
 
   .description-block {
     position: relative;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
 
   .margin-marker {
     position: absolute;
-    left: -1.5rem;
+    left: -0.75rem;
     top: 0.25rem;
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     background: var(--color-sky-blue);
     border-radius: 50%;
     opacity: 0.5;
@@ -170,7 +184,7 @@
 
   .description-text {
     font-size: 1rem;
-    line-height: 1.8;
+    line-height: 1.7;
     color: var(--color-text);
     margin: 0;
   }
@@ -179,8 +193,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
-    margin-bottom: 2rem;
-    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
     background: var(--color-paper-edge);
     border-radius: 2px;
   }
@@ -188,7 +202,8 @@
   .stat-item {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: 0.4rem;
+    flex-wrap: wrap;
   }
 
   .stat-label {
@@ -201,15 +216,14 @@
   .stat-dots {
     flex: 1;
     border-bottom: 1px dotted var(--color-border);
-    margin: 0 0.25rem;
+    min-width: 20px;
     opacity: 0.5;
   }
 
   .stat-value {
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     color: var(--color-leather);
-    white-space: nowrap;
   }
 
   .tags-section {
@@ -234,12 +248,12 @@
 
   .tag-chip {
     display: inline-block;
-    padding: 0.375rem 0.75rem;
+    padding: 0.3rem 0.625rem;
     background: transparent;
     border: 1px solid var(--color-border);
     border-radius: 2px;
     font-family: var(--font-family-sans);
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 500;
     color: var(--color-text);
     transition: all var(--transition-smooth);
@@ -253,22 +267,23 @@
 
   .library-stamp {
     position: absolute;
-    bottom: 1.5rem;
-    right: 1.5rem;
-    width: 60px;
-    height: 60px;
+    bottom: 1rem;
+    right: 1rem;
+    width: 48px;
+    height: 48px;
     border: 2px solid var(--color-leather);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     transform: rotate(-15deg);
-    opacity: 0.2;
+    opacity: 0.15;
+    pointer-events: none;
   }
 
   .library-stamp span {
     font-family: var(--font-family-sans);
-    font-size: 0.5rem;
+    font-size: 0.4rem;
     font-weight: 700;
     letter-spacing: 0.05em;
     color: var(--color-leather);
@@ -279,10 +294,23 @@
       padding: 2.5rem 3rem;
     }
 
+    .index-card::before {
+      left: 2.5rem;
+    }
+
+    .card-header, .card-body {
+      padding-left: 1.5rem;
+    }
+
+    .margin-marker {
+      left: -1.5rem;
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 1rem;
+      padding: 1.5rem;
     }
   }
 </style>

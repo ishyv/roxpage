@@ -20,6 +20,8 @@
   --color-accent-pink: #D4918C;
   --color-purple-deep: #4A4068;
 
+  --color-paper-glass: rgba(245, 241, 232, 0.85);
+
   /* Legacy aliases for compatibility */
   --color-warm-gray: var(--color-border);
 
@@ -41,6 +43,14 @@
   /* Transitions */
   --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Shared Motion Utilities */
+  --motion-dur-instant: 180ms;
+  --motion-dur-fast: 260ms;
+  --motion-dur-base: 400ms;
+  --motion-dur-premium: 600ms;
+  --motion-ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Paper Grain Overlay */
@@ -180,4 +190,38 @@ body {
 body {
   background-color: var(--color-paper);
   color: var(--color-text);
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: 100% !important;
+  overflow-x: hidden;
+}
+
+/* Force sections and their children to use full width, killing Tufte's 55% rule */
+article,
+section,
+section>p,
+section>footer,
+section>table,
+section>dl,
+section>ol,
+section>ul,
+blockquote p,
+blockquote footer,
+hr {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+}
+
+/* Ensure global section padding is responsive */
+section {
+  padding: 4rem 1rem !important;
+}
+
+@media (min-width: 768px) {
+  section {
+    padding: 4rem 1.5rem !important;
+  }
 }

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reveal } from "$lib/motion/reveal";
+
   interface StreamSlot {
     title: string;
     time: string;
@@ -76,39 +78,46 @@
 <section id="schedule" class="schedule-section {className}">
   <div class="schedule-container">
     <div class="schedule-header">
-      <h2 class="schedule-title font-serif">{title}</h2>
-      <div class="due-date-label font-sans">
+      <h2 class="schedule-title font-serif" use:reveal>{title}</h2>
+      <div class="due-date-label font-sans" use:reveal={{ delay: 200 }}>
         <span>Approx. Spawn Times</span>
         <span class="timezone">Mon / Wed / Thu · Around 9PM GMT+8</span>
         <span class="timezone">75% accuracy rate</span>
       </div>
     </div>
 
-    <div class="schedule-grid">
-      {#each schedule as day}
-        <div class="day-card" class:off={day.slots[0]?.type === "off"}>
-          <div class="day-header">
-            <span class="day-name font-serif">{day.day}</span>
-            <span class="day-date font-sans">{day.date}</span>
-          </div>
+    <div class="schedule-wrapper" use:reveal={{ delay: 300, y: 0, duration: 1000 }}>
+      <div class="schedule-timeline"></div>
+      <div class="schedule-grid">
+        {#each schedule as day, i}
+          <div 
+            class="day-card" 
+            class:off={day.slots[0]?.type === "off"}
+            use:reveal={{ delay: 400 + (i * 80), x: i % 2 === 0 ? -6 : 6, y: 10 }}
+          >
+            <div class="day-header">
+              <span class="day-name font-serif">{day.day}</span>
+              <span class="day-date font-sans">{day.date}</span>
+            </div>
 
-          <div class="day-slots">
-            {#each day.slots as slot}
-              <div
-                class="slot-item"
-                style="--slot-color: {typeColors[slot.type || 'reading']}"
-              >
-                {#if slot.type === "off"}
-                  <span class="slot-off font-sans">{slot.title}</span>
-                {:else}
-                  <span class="slot-time font-sans">{slot.time}</span>
-                  <span class="slot-title font-sans">{slot.title}</span>
-                {/if}
-              </div>
-            {/each}
+            <div class="day-slots">
+              {#each day.slots as slot}
+                <div
+                  class="slot-item"
+                  style="--slot-color: {typeColors[slot.type || 'reading']}"
+                >
+                  {#if slot.type === "off"}
+                    <span class="slot-off font-sans">{slot.title}</span>
+                  {:else}
+                    <span class="slot-time font-sans">{slot.time}</span>
+                    <span class="slot-title font-sans">{slot.title}</span>
+                  {/if}
+                </div>
+              {/each}
+            </div>
           </div>
-        </div>
-      {/each}
+        {/each}
+      </div>
     </div>
 
     <!-- Legend -->
@@ -138,6 +147,35 @@
   .schedule-container {
     max-width: 1000px;
     margin: 0 auto;
+    position: relative;
+  }
+
+  .schedule-wrapper {
+    position: relative;
+  }
+
+  .schedule-timeline {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-border);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 1.5s var(--motion-ease-premium, cubic-bezier(0.2, 0.8, 0.2, 1));
+    z-index: 0;
+    display: none;
+  }
+
+  .schedule-wrapper:global(.reveal-active) .schedule-timeline {
+    transform: scaleY(1);
+  }
+
+  @media (min-width: 1024px) {
+    .schedule-timeline {
+      display: block;
+    }
   }
 
   .schedule-header {
@@ -183,6 +221,14 @@
     border-radius: 2px;
     padding: 1rem;
     transition: all var(--transition-smooth);
+  }
+
+  @media (max-width: 768px) {
+    .day-card {
+      background: var(--color-paper-glass);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
   }
 
   .day-card:hover:not(.off) {

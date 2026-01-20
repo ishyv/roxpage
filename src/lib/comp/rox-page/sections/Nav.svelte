@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { reveal } from "$lib/motion/reveal";
+  
   interface NavItem {
     label: string;
     href: string;
@@ -66,8 +68,8 @@
 <nav
   class="book-nav {className}"
   class:hover-fx={hoverEnabled}
-  role="navigation"
   aria-label="Main navigation"
+  use:reveal={{ y: -6, duration: 250 }}
 >
   <div class="nav-container">
     <!-- Logo/Title -->
@@ -106,24 +108,26 @@
     border-bottom: 1px solid var(--color-border);
     backdrop-filter: blur(8px);
     background: rgba(250, 248, 243, 0.95);
+    width: 100%;
   }
 
   .nav-container {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 0.75rem 1.5rem;
+    padding: 0.5rem 1rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
+    gap: 1rem;
   }
 
   .nav-logo {
-    font-size: 1.5rem;
+    font-size: 1.25rem;
     font-weight: 600;
     color: var(--color-text);
     text-decoration: none;
     transition: transform var(--transition-smooth);
+    flex-shrink: 0;
   }
 
   .nav-logo:hover {
@@ -132,16 +136,24 @@
 
   .nav-items {
     display: flex;
-    gap: 0.25rem;
+    gap: 0.125rem;
     list-style: none;
     margin: 0;
     padding: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, black 90%, transparent 100%);
+  }
+
+  .nav-items::-webkit-scrollbar {
+    display: none;
   }
 
   .nav-spine {
     display: flex;
     align-items: center;
-    padding: 0.5rem 1rem;
+    padding: 0.375rem 0.75rem;
     background: var(--color-paper-edge);
     border-radius: 2px 2px 0 0;
     border: 1px solid transparent;
@@ -149,7 +161,7 @@
     color: var(--color-text);
     text-decoration: none;
     font-family: var(--font-family-sans);
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.02em;
     transition:
@@ -157,6 +169,7 @@
       transform var(--transition-smooth),
       box-shadow var(--transition-smooth);
     position: relative;
+    white-space: nowrap;
   }
 
   .nav-spine::before {
@@ -165,11 +178,17 @@
     left: 0;
     top: 0;
     bottom: 0;
-    width: 3px;
+    width: 2px;
     background: var(--color-leather);
-    opacity: 0;
-    transition: opacity var(--transition-smooth);
+    transform: scaleY(0);
+    transition: transform var(--transition-smooth), background 0.4s;
     border-radius: 2px 0 0 0;
+    transform-origin: bottom;
+  }
+
+  .nav-spine.active::before {
+    transform: scaleY(1);
+    background: var(--color-accent-pink);
   }
 
   .nav-spine::after {
@@ -194,20 +213,13 @@
   /* Only apply hover effects if enabled */
   .book-nav.hover-fx .nav-spine:hover {
     background: var(--color-paper);
-    transform: translateY(-3px) perspective(500px) rotateX(2deg);
-    box-shadow: 
-      0 4px 6px rgba(0,0,0,0.05),
-      0 10px 15px rgba(0,0,0,0.1); /* Deeper shadow */
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
     border-color: rgba(0,0,0,0.05);
   }
 
   .book-nav.hover-fx .nav-spine:hover::before {
-    opacity: 1;
-  }
-
-  .book-nav.hover-fx .nav-spine:hover::after {
-    opacity: 1;
-    transition-duration: 0.6s;
+    transform: scaleY(1);
   }
 
   .nav-spine.active {
@@ -216,45 +228,41 @@
     box-shadow: var(--shadow-page);
   }
 
-  .nav-spine.active::before {
-    opacity: 1;
-    background: var(--color-accent-pink);
-  }
-
   .nav-spine:focus-visible {
     outline: 2px solid var(--color-sky-blue);
     outline-offset: 2px;
   }
 
-  /* Mobile responsive */
-  @media (max-width: 768px) {
+  @media (min-width: 768px) {
     .nav-container {
-      padding: 0.5rem 1rem;
-    }
-
-    .nav-items {
-      gap: 0.125rem;
-    }
-
-    .nav-spine {
-      padding: 0.375rem 0.625rem;
-      font-size: 0.75rem;
+      padding: 0.75rem 1.5rem;
+      gap: 2rem;
     }
 
     .nav-logo {
-      font-size: 1.25rem;
+      font-size: 1.5rem;
     }
-  }
 
-  @media (max-width: 480px) {
     .nav-items {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      gap: 0.25rem;
+      mask-image: none;
+      overflow-x: visible;
     }
 
-    .nav-items::-webkit-scrollbar {
-      display: none;
+    .nav-spine {
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .nav-spine::before {
+      width: 3px;
+    }
+
+    .book-nav.hover-fx .nav-spine:hover {
+      transform: translateY(-3px) perspective(500px) rotateX(2deg);
+      box-shadow: 
+        0 4px 6px rgba(0,0,0,0.05),
+        0 10px 15px rgba(0,0,0,0.1);
     }
   }
 </style>

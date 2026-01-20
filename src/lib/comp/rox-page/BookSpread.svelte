@@ -77,9 +77,19 @@
     border-radius: 4px;
     box-shadow: var(--shadow-book-spread);
     margin: 0 auto;
-    padding: 3rem 2rem;
+    padding: 2rem 1rem;
+    width: 100%;
     max-width: 1400px;
     min-height: 100vh;
+    box-sizing: border-box;
+  }
+
+  @media (max-width: 768px) {
+    .book-spread {
+      background: var(--color-paper-glass);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
   }
 
   /* Page edge effect */

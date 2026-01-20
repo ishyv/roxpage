@@ -9,6 +9,7 @@
     faYoutube,
   } from "@fortawesome/free-brands-svg-icons";
   import { faBookmark } from "@fortawesome/free-solid-svg-icons";
+  import { reveal } from "$lib/motion/reveal";
 
   const PORTRAIT_SRC = "\\rox_page_assets\\rox_facing_up_nobg.png";
 
@@ -27,10 +28,6 @@
     intro = "Paper gone astray who streams to terrorizes chat, to play games badly and to draws bl/anime ✏️",
     class: className = "",
   }: Props = $props();
-
-  let heroEl: HTMLElement | undefined = $state();
-  let leftPage: HTMLElement | undefined = $state();
-  let rightPage: HTMLElement | undefined = $state();
 
   let displayedTagline = $state(tagline);
   let animationInterval: any;
@@ -58,7 +55,7 @@
       }
       displayedTagline = current;
       if (step >= maxLength) clearInterval(animationInterval);
-    }, 40); // Slightly faster than 24fps for smooth feel
+    }, 40);
   }
 
   function handleMouseEnter() {
@@ -68,73 +65,48 @@
   function handleMouseLeave() {
     animateTagline(tagline);
   }
-
-  onMount(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (prefersReducedMotion) return;
-
-    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-    if (leftPage) {
-      tl.fromTo(
-        leftPage,
-        { opacity: 0, x: -30 },
-        { opacity: 1, x: 0, duration: 0.8 },
-      );
-    }
-    
-    if (rightPage) {
-      tl.fromTo(
-        rightPage,
-        { opacity: 0, x: 30 },
-        { opacity: 1, x: 0, duration: 0.8 },
-        "-=0.5",
-      );
-    }
-
-    tl.fromTo(
-      ".hero-cta",
-      { opacity: 0, y: 20 },
-      { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 },
-      "-=0.3",
-    );
-  });
 </script>
 
-<section id="hero" class="hero-section {className}" bind:this={heroEl}>
+<section id="hero" class="hero-section {className}">
   <div class="hero-book-spread">
+    <!-- Faint ink blot effect -->
+    <div class="ink-blot-container" use:reveal={{ delay: 100, duration: 1000, y: 0, scale: 0.9 }}>
+       <div class="ink-blot"></div>
+    </div>
+
     <!-- Left Page: Content -->
-    <div class="hero-page hero-left" bind:this={leftPage}>
+    <div class="hero-page hero-left">
       <div class="page-content">
-        <span class="chapter-label font-sans">Chapter I</span>
-        <h1 class="hero-name font-serif">{name}</h1>
+        <span class="chapter-label font-sans" use:reveal={{ delay: 100 }}>Chapter I</span>
+        <h1 class="hero-name font-serif" use:reveal={{ delay: 200, y: 15 }}>{name}</h1>
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <p 
           class="hero-tagline font-serif" 
           onmouseenter={handleMouseEnter} 
           onmouseleave={handleMouseLeave}
+          use:reveal={{ delay: 300, y: 15 }}
         >
           {displayedTagline}
         </p>
-        <p class="hero-intro font-sans">{intro}</p>
+        <p class="hero-intro font-sans" use:reveal={{ delay: 400, y: 15 }}>{intro}</p>
 
         <div class="hero-ctas">
           <a
             href="https://www.twitch.tv/roxxannexp"
             class="hero-cta cta-primary btn-press"
+            use:reveal={{ delay: 500, y: 10 }}
           >
             <Fa icon={faTwitch} class="twitch-icon mr-4" />
             <span>Watch Stream</span>
           </a>
-          <a href="#lore" class="hero-cta cta-secondary btn-press">
+          <a href="#lore" class="hero-cta cta-secondary btn-press" use:reveal={{ delay: 600, y: 10 }}>
             <Fa icon={faBookmark} class="youtube-icon mr-4" />
             <span>Read Lore</span>
           </a>
           <a
             href="https://discord.com/invite/YJgjHhy3b2"
             class="hero-cta cta-tertiary btn-press"
+            use:reveal={{ delay: 700, y: 10 }}
           >
             <Fa icon={faDiscord} class="discord-icon mr-4" />
             <span>Join Discord</span>
@@ -142,6 +114,7 @@
           <a
             href="https://www.youtube.com/@RoxxanneXP"
             class="hero-cta cta-tertiary btn-press"
+            use:reveal={{ delay: 800, y: 10 }}
           >
             <Fa icon={faYoutube} class="youtube-icon mr-4" />
             <span>View More</span>
@@ -151,12 +124,14 @@
     </div>
 
     <!-- Floating Bookmark -->
-    <div class="floating-bookmark">
-      <BookmarkSvg class="bookmark-asset" />
+    <div class="floating-bookmark" use:reveal={{ delay: 1200, y: -20, duration: 800 }}>
+      <div class="bookmark-sway">
+        <BookmarkSvg class="bookmark-asset" />
+      </div>
     </div>
 
     <!-- Right Page: Portrait -->
-    <div class="hero-page hero-right" bind:this={rightPage}>
+    <div class="hero-page hero-right" use:reveal={{ delay: 300, x: 20, scale: 0.98, duration: 800 }}>
       <div class="portrait-frame">
         <div class="portrait-matte">
           <img
@@ -183,12 +158,13 @@
     align-items: center;
     justify-content: center;
     padding: 4rem 1.5rem;
+    overflow: hidden;
   }
 
   .hero-book-spread {
     display: flex;
     flex-direction: column;
-    gap: 3rem;
+    gap: 2.5rem;
     max-width: 1200px;
     width: 100%;
     position: relative;
@@ -203,6 +179,7 @@
 
   .hero-page {
     flex: 1;
+    width: 100%;
   }
 
   .hero-left {
@@ -212,7 +189,13 @@
   }
 
   .page-content {
-    max-width: 480px;
+    max-width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .page-content {
+      max-width: 480px;
+    }
   }
 
   .chapter-label {
@@ -226,7 +209,7 @@
   }
 
   .hero-name {
-    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-size: clamp(2.5rem, 8vw, 4rem);
     font-weight: 600;
     color: var(--color-text);
     line-height: 1.1;
@@ -234,7 +217,7 @@
   }
 
   .hero-tagline {
-    font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+    font-size: clamp(1.125rem, 3.5vw, 1.5rem);
     font-weight: 400;
     font-style: italic;
     color: var(--color-ink-light);
@@ -256,7 +239,7 @@
     gap: 0.75rem;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     .hero-ctas {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -266,7 +249,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem 1.25rem;
     border-radius: 3px;
     font-family: var(--font-family-sans);
     font-size: 0.875rem;
@@ -314,11 +297,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 100%;
   }
 
   .portrait-frame {
     position: relative;
-    max-width: 380px;
+    max-width: min(380px, 90vw);
     width: 100%;
     aspect-ratio: 3/4;
   }
@@ -327,7 +311,7 @@
     width: 100%;
     height: 100%;
     background: var(--color-paper-edge);
-    border: 8px solid var(--color-paper);
+    border: min(8px, 2vw) solid var(--color-paper);
     box-shadow: var(--shadow-book-spread);
     border-radius: 2px;
     overflow: hidden;
@@ -342,21 +326,21 @@
 
   .paper-tape {
     position: absolute;
-    width: 60px;
-    height: 20px;
+    width: clamp(40px, 10vw, 60px);
+    height: clamp(15px, 3.5vw, 20px);
     background: rgba(247, 243, 234, 0.8);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   }
 
   .tape-tl {
     top: -5px;
-    left: 20px;
+    left: 10%;
     transform: rotate(-8deg);
   }
 
   .tape-br {
     bottom: -5px;
-    right: 20px;
+    right: 10%;
     transform: rotate(5deg);
   }
 
@@ -364,15 +348,45 @@
   .floating-bookmark {
     position: absolute;
     top: -1rem;
-    right: 10%;
-    width: 24px;
+    right: 5%;
+    width: 20px;
     z-index: 10;
-    display: none;
+    display: block;
+  }
+
+  .bookmark-sway {
+    animation: sway 6s ease-in-out infinite;
+    transform-origin: top center;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-1deg); }
+    50% { transform: rotate(1deg); }
+  }
+
+  /* Ink Blot Effect */
+  .ink-blot-container {
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    width: 300px;
+    height: 300px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.06;
+    filter: blur(40px);
+  }
+
+  .ink-blot {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, var(--color-ink-blue) 0%, transparent 70%);
+    border-radius: 50%;
+    transform: scale(0.8);
   }
 
   @media (min-width: 1024px) {
     .floating-bookmark {
-      display: block;
       width: 28px;
       right: calc(50% - 14px);
     }

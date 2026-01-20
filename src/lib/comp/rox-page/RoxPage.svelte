@@ -117,6 +117,12 @@
     color: var(--color-text);
   }
 
+  @media (max-width: 768px) {
+    .rox-page {
+      background: transparent;
+    }
+  }
+
   main {
     position: relative;
   }
