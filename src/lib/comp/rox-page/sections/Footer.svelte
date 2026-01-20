@@ -22,7 +22,7 @@
   <div class="footer-container" use:reveal={{ y: 0, duration: 1000 }}>
     <div class="ornament-draw"></div>
     
-    <div class="library-card" use:reveal={{ delay: 200, y: 15 }}>
+    <div class="library-card paper-surface depth-1 paper-tilt" use:reveal={{ delay: 200, y: 15 }}>
       <div class="card-top">
         <span class="card-label font-sans">LIBRARY CARD</span>
         <span class="card-number font-sans">#001</span>

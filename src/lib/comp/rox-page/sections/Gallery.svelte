@@ -59,7 +59,7 @@
         {@const theme = getTheme(i)}
         {@const baseRot = getRotation(i)}
         <div
-          class="polaroid-frame size-{item.size || 'small'} theme-{theme.name}"
+          class="polaroid-frame size-{item.size || 'small'} theme-{theme.name} paper-surface depth-2 paper-tilt"
           style="--rotation: {baseRot}deg; --card-accent: {theme.color}; --card-bg: {theme.bg}"
           use:reveal={{ 
             delay: 300 + (Math.min(i, 12) * 60), 

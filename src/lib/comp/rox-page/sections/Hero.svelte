@@ -132,8 +132,8 @@
 
     <!-- Right Page: Portrait -->
     <div class="hero-page hero-right" use:reveal={{ delay: 300, x: 20, scale: 0.98, duration: 800 }}>
-      <div class="portrait-frame">
-        <div class="portrait-matte">
+      <div class="portrait-frame paper-tilt">
+        <div class="portrait-matte depth-3">
           <img
             class="portrait-image"
             src={PORTRAIT_SRC}

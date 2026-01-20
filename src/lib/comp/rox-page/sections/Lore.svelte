@@ -91,8 +91,9 @@
     <div class="chapters-list">
       {#each chapters as chapter, i}
         <article
-          class="chapter-item theme-{chapter.theme.flourish}"
+          class="chapter-item theme-{chapter.theme.flourish} paper-surface depth-1 paper-tilt"
           class:open={openChapter === i}
+          class:depth-2={openChapter === i}
           style="--chapter-accent: {chapter.theme.color}; --chapter-bg: {chapter.theme.bgTint}"
           bind:this={chapterEls[i]}
           use:reveal={{ delay: 300 + (i * 100), x: -10 }}

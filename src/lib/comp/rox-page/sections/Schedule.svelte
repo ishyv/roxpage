@@ -91,7 +91,7 @@
       <div class="schedule-grid">
         {#each schedule as day, i}
           <div 
-            class="day-card" 
+            class="day-card paper-surface depth-1 paper-tilt" 
             class:off={day.slots[0]?.type === "off"}
             use:reveal={{ delay: 400 + (i * 80), x: i % 2 === 0 ? -6 : 6, y: 10 }}
           >

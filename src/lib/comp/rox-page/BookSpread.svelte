@@ -60,6 +60,7 @@
 
   <!-- Book spine shadow (center) -->
   <div class="book-spine"></div>
+  <div class="book-spread-inner-stack"></div>
 
   <!-- Margin Notes Layer -->
   <MarginNotes />
@@ -99,17 +100,41 @@
     inset: 0;
     border-radius: 4px;
     border: 1px solid var(--color-border);
-    pointer-events: none;
-  }
-
-  /* Subtle inner shadow for depth */
-  .book-spread::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 4px;
+    border-top-color: white;
+    border-left-color: white;
     box-shadow: var(--inner-shadow, inset 0 0 60px rgba(74, 64, 104, 0.03));
     pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Paper Stacking Effect (Underlying pages) */
+  @media (min-width: 1024px) {
+    .book-spread::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      right: -4px;
+      bottom: -4px;
+      background: var(--color-paper-edge);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      z-index: -1;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .book-spread-inner-stack {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      right: -8px;
+      bottom: -8px;
+      background: var(--color-paper-dark);
+      border: 1px solid var(--color-border);
+      border-radius: 4px;
+      z-index: -2;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
   }
 
   .book-spine {
@@ -117,16 +142,18 @@
     top: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 2px;
+    width: 60px;
     height: 100%;
     background: linear-gradient(
-      to bottom,
+      90deg,
       transparent 0%,
-      var(--color-paper-edge) 10%,
-      var(--color-paper-edge) 90%,
+      rgba(93, 64, 55, 0.03) 30%,
+      rgba(93, 64, 55, 0.07) 50%,
+      rgba(93, 64, 55, 0.03) 70%,
       transparent 100%
     );
-    opacity: 0.6;
+    pointer-events: none;
+    z-index: 2;
     display: none;
   }
 

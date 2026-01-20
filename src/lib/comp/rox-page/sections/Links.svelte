@@ -69,7 +69,7 @@
       {#each links as link, i}
         <a
           href={link.url}
-          class="link-stamp btn-press"
+          class="link-stamp btn-press depth-1 paper-tilt"
           target="_blank"
           rel="noopener noreferrer"
           use:reveal={{ delay: 200 + (i * 50), scale: 0.95, duration: 300 }}

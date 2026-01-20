@@ -51,6 +51,63 @@
   --motion-dur-premium: 600ms;
   --motion-ease-premium: cubic-bezier(0.2, 0.8, 0.2, 1);
   --motion-ease-ink: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Depth Tokens */
+  --shadow-ambient: 0 4px 12px rgba(93, 64, 55, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  --shadow-contact: 0 1px 2px rgba(93, 64, 55, 0.2);
+  --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --edge-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+  --surface-tint: rgba(93, 64, 55, 0.01);
+}
+
+/* Depth Layers */
+.depth-1 {
+  box-shadow:
+    0 1px 3px rgba(93, 64, 55, 0.05),
+    var(--edge-highlight),
+    var(--edge-shadow);
+}
+
+.depth-2 {
+  box-shadow:
+    var(--shadow-contact),
+    var(--shadow-ambient),
+    var(--edge-highlight),
+    var(--edge-shadow);
+}
+
+.depth-3 {
+  box-shadow:
+    0 2px 4px rgba(93, 64, 55, 0.15),
+    0 12px 28px rgba(93, 64, 55, 0.12),
+    var(--edge-highlight),
+    var(--edge-shadow);
+}
+
+.paper-surface {
+  background-color: var(--color-paper);
+  background-image: var(--surface-tint);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-soft);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle Hover Tilt */
+.paper-tilt {
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .paper-tilt:hover {
+    transform: translateY(-2px) rotateX(1deg) rotateY(-0.5deg);
+    box-shadow:
+      0 4px 8px rgba(93, 64, 55, 0.15),
+      0 16px 36px rgba(93, 64, 55, 0.12),
+      var(--edge-highlight);
+  }
 }
 
 /* Paper Grain Overlay */

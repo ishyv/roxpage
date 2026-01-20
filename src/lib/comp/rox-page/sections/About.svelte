@@ -41,7 +41,7 @@
       <InkDivider variant="ornate" />
     </div>
 
-    <div class="index-card" use:reveal={{ y: 20, duration: 800 }}>
+    <div class="index-card depth-2 paper-surface paper-tilt" use:reveal={{ y: 20, duration: 800 }}>
       <!-- Card header styled like library card -->
       <div class="card-header">
         <div class="catalog-number font-sans" use:reveal={{ delay: 200 }}>CAT. NO. 001</div>
