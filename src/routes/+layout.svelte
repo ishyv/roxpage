@@ -1,7 +1,7 @@
 <script>
 	import '../tufte.css';
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '$lib/assets/rox_icon.jpeg';
 
 	let { children } = $props();
 </script>

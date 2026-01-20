@@ -26,10 +26,6 @@
 
 
 
-  let lightboxOpen = $state(false);
-  let lightboxIndex = $state(0);
-  let lightboxEl: HTMLDivElement;
-
   // Generate deterministic random rotations
   function getRotation(index: number): number {
     const seed = (index * 7 + 13) % 17;
@@ -49,37 +45,6 @@
   function getTheme(index: number) {
     return THEMES[index % THEMES.length];
   }
-
-  function openLightbox(index: number) {
-    lightboxIndex = index;
-    lightboxOpen = true;
-    document.body.style.overflow = "hidden";
-  }
-
-  function closeLightbox() {
-    lightboxOpen = false;
-    document.body.style.overflow = "";
-  }
-
-  function nextImage() {
-    lightboxIndex = (lightboxIndex + 1) % items.length;
-  }
-
-  function prevImage() {
-    lightboxIndex = (lightboxIndex - 1 + items.length) % items.length;
-  }
-
-  function handleKeydown(e: KeyboardEvent) {
-    if (!lightboxOpen) return;
-    if (e.key === "Escape") closeLightbox();
-    if (e.key === "ArrowRight") nextImage();
-    if (e.key === "ArrowLeft") prevImage();
-  }
-
-  onMount(() => {
-    window.addEventListener("keydown", handleKeydown);
-    return () => window.removeEventListener("keydown", handleKeydown);
-  });
 </script>
 
 <section id="gallery" class="gallery-section {className}">
@@ -93,11 +58,9 @@
       {#each items as item, i}
         {@const theme = getTheme(i)}
         {@const baseRot = getRotation(i)}
-        <button
+        <div
           class="polaroid-frame size-{item.size || 'small'} theme-{theme.name}"
           style="--rotation: {baseRot}deg; --card-accent: {theme.color}; --card-bg: {theme.bg}"
-          onclick={() => openLightbox(i)}
-          aria-label="View {item.alt}"
           use:reveal={{ 
             delay: 300 + (Math.min(i, 12) * 60), 
             rotate: baseRot + (i % 2 === 0 ? 2 : -2), 
@@ -121,86 +84,11 @@
               </div>
             {/if}
           </div>
-        </button>
+        </div>
       {/each}
     </div>
   </div>
 </section>
-
-<!-- Lightbox Modal -->
-{#if lightboxOpen}
-  <div
-    class="lightbox-overlay"
-    onclick={closeLightbox}
-    onkeydown={(e) => e.key === "Enter" && closeLightbox()}
-    role="dialog"
-    aria-modal="true"
-    aria-label="Image lightbox"
-    bind:this={lightboxEl}
-  >
-    <div class="lightbox-content" onclick={(e) => e.stopPropagation()}>
-      <button
-        class="lightbox-close"
-        onclick={closeLightbox}
-        aria-label="Close lightbox"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M18 6L6 18M6 6l12 12" />
-        </svg>
-      </button>
-
-      <button
-        class="lightbox-nav prev"
-        onclick={prevImage}
-        aria-label="Previous image"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M15 18l-6-6 6-6" />
-        </svg>
-      </button>
-
-      <div class="lightbox-image-container">
-        <div
-          class="lightbox-placeholder"
-          style="--hue: {lightboxIndex * 40 + 200}"
-        >
-          <span class="placeholder-text font-sans"
-            >{items[lightboxIndex].caption}</span
-          >
-        </div>
-      </div>
-
-      <button
-        class="lightbox-nav next"
-        onclick={nextImage}
-        aria-label="Next image"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M9 18l6-6-6-6" />
-        </svg>
-      </button>
-
-      <div class="lightbox-counter font-sans">
-        {lightboxIndex + 1} / {items.length}
-      </div>
-    </div>
-  </div>
-{/if}
 
 <style>
   .gallery-section {
@@ -286,6 +174,10 @@
     z-index: 10;
   }
 
+  .polaroid-frame:hover .gallery-img {
+    transform: scale(1.05);
+  }
+
   .polaroid-frame:focus-visible {
     outline: 2px solid var(--color-sky-blue);
     outline-offset: 4px;
@@ -304,6 +196,7 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform var(--transition-smooth);
   }
 
   .image-placeholder {
@@ -333,126 +226,11 @@
     text-overflow: ellipsis;
   }
 
-  /* Lightbox */
-  .lightbox-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.9);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .lightbox-content {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .lightbox-close {
-    position: absolute;
-    top: 1rem;
-    right: 1rem;
-    width: 48px;
-    height: 48px;
-    background: transparent;
-    border: none;
-    color: var(--color-paper);
-    cursor: pointer;
-    z-index: 1001;
-    transition: transform var(--transition-smooth);
-  }
-
-  .lightbox-close:hover {
-    transform: scale(1.1);
-  }
-
-  .lightbox-close svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  .lightbox-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 48px;
-    height: 48px;
-    background: rgba(255, 255, 255, 0.1);
-    border: none;
-    border-radius: 50%;
-    color: var(--color-paper);
-    cursor: pointer;
-    transition: background var(--transition-smooth);
-  }
-
-  .lightbox-nav:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-
-  .lightbox-nav.prev {
-    left: 1rem;
-  }
-  .lightbox-nav.next {
-    right: 1rem;
-  }
-
-  .lightbox-nav svg {
-    width: 24px;
-    height: 24px;
-  }
-
-  .lightbox-image-container {
-    max-width: 80vw;
-    max-height: 80vh;
-  }
-
-  .lightbox-placeholder {
-    width: 60vw;
-    height: 60vh;
-    max-width: 800px;
-    max-height: 600px;
-    background: linear-gradient(
-      135deg,
-      hsl(var(--hue, 220), 30%, 85%) 0%,
-      hsl(calc(var(--hue, 220) + 20), 25%, 75%) 100%
-    );
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-  }
-
-  .placeholder-text {
-    font-size: 1.25rem;
-    color: var(--color-ink-blue);
-    opacity: 0.6;
-  }
-
-  .lightbox-counter {
-    position: absolute;
-    bottom: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    color: var(--color-paper);
-    font-size: 0.875rem;
-    opacity: 0.7;
-  }
-
   @media (max-width: 768px) {
     .polaroid-grid {
       grid-template-columns: repeat(2, 1fr);
       grid-auto-rows: 180px;
       gap: 1rem;
-    }
-
-    .lightbox-placeholder {
-      width: 90vw;
-      height: 50vh;
     }
   }
 </style>

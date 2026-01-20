@@ -96,9 +96,7 @@
     </div>
 
     <BookSpread class="gallery-spread">
-      <div class="reveal-section">
-        <Gallery items={galleryItems.length ? galleryItems : undefined} />
-      </div>
+      <Gallery items={galleryItems.length ? galleryItems : undefined} />
     </BookSpread>
 
     <div class="reveal-section">
