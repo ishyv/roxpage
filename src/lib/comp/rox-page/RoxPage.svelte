@@ -1,0 +1,134 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import gsap from "gsap";
+
+  // Assets
+  import PaperGrainOverlay from "./assets/PaperGrainOverlay.svelte";
+  import BackgroundAtmosphere from "./assets/BackgroundAtmosphere.svelte";
+  import PageTurnOverlay from "./assets/PageTurnOverlay.svelte";
+
+  // Layout
+  import BookSpread from "./BookSpread.svelte";
+
+  // Sections
+  import Nav from "./sections/Nav.svelte";
+  import Hero from "./sections/Hero.svelte";
+  import About from "./sections/About.svelte";
+  import Lore from "./sections/Lore.svelte";
+  import Schedule from "./sections/Schedule.svelte";
+  import Gallery from "./sections/Gallery.svelte";
+  import Links from "./sections/Links.svelte";
+  import Footer from "./sections/Footer.svelte";
+
+  interface Props {
+    galleryItems?: any[];
+    class?: string;
+  }
+
+  let { galleryItems = [], class: className = "" }: Props = $props();
+
+  let sectionsContainer: HTMLElement;
+
+  onMount(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    // Scroll reveal animations
+    const sections = sectionsContainer.querySelectorAll(".reveal-section");
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            gsap.fromTo(
+              entry.target,
+              { opacity: 0, y: 30 },
+              { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
+            );
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.1, rootMargin: "0px 0px -50px 0px" },
+    );
+
+    sections.forEach((section) => {
+      gsap.set(section, { opacity: 0, y: 30 });
+      observer.observe(section);
+    });
+
+    return () => observer.disconnect();
+  });
+</script>
+
+<svelte:head>
+  <title>Rox | VTuber</title>
+  <meta
+    name="description"
+    content="Just your everyday Rox 🗒✂️, find me on Monday, Wednesday, and Thrusday around 9PM GMT+8 (75% accuracy rate)! tldr: bad gamer, bl fujo, weeb art, makes fun of the feet metrics, VODS are on YT cause region lock"
+  />
+</svelte:head>
+
+  <div class="rox-page {className}">
+  <BackgroundAtmosphere />
+  <PaperGrainOverlay opacity={0.25} />
+  <PageTurnOverlay />
+
+  <Nav />
+
+  <main bind:this={sectionsContainer}>
+    <BookSpread>
+      <Hero />
+
+      <div class="reveal-section">
+        <About />
+      </div>
+
+      <div class="reveal-section">
+        <Lore />
+      </div>
+    </BookSpread>
+
+    <div class="reveal-section">
+      <Schedule />
+    </div>
+
+    <BookSpread class="gallery-spread">
+      <div class="reveal-section">
+        <Gallery items={galleryItems.length ? galleryItems : undefined} />
+      </div>
+    </BookSpread>
+
+    <div class="reveal-section">
+      <Links />
+    </div>
+  </main>
+
+  <Footer />
+</div>
+
+<style>
+  .rox-page {
+    min-height: 100vh;
+    background: var(--color-paper);
+    font-family: var(--font-family-sans);
+    color: var(--color-text);
+  }
+
+  main {
+    position: relative;
+  }
+
+  :global(.gallery-spread) {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  /* Selection color matching theme */
+  :global(::selection) {
+    background: var(--color-sky-blue);
+    color: var(--color-ink-blue);
+  }
+</style>

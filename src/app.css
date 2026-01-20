@@ -1,3 +1,183 @@
 @import 'tailwindcss';
-@plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap');
+
+/* Tailwind v4 Theme Extension */
+@theme {
+  /* Literary Color Palette - Warm book aesthetic with contrast */
+  --color-paper: #F5F1E8;
+  --color-paper-edge: #EDE8DC;
+  --color-paper-dark: #E5DED0;
+  --color-text: #1A1A1A;
+  --color-text-muted: #6B6355;
+  --color-ink-blue: #2C3E50;
+  --color-sky-blue: #A8C4DE;
+  --color-leather: #5D4037;
+  --color-border: #C5BFB3;
+  --color-gold-foil: #C9A857;
+  --color-ink-light: #4A5A6A;
+  --color-accent-pink: #D4918C;
+  --color-purple-deep: #4A4068;
+
+  /* Legacy aliases for compatibility */
+  --color-warm-gray: var(--color-border);
+
+  /* Typography */
+  --font-family-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-family-sans: 'Inter', system-ui, sans-serif;
+
+  /* Custom Shadows - Warmer, more prominent for depth */
+  --shadow-page: 0 2px 8px rgba(93, 64, 55, 0.10), 0 1px 3px rgba(93, 64, 55, 0.06);
+  --shadow-page-hover: 0 8px 24px rgba(93, 64, 55, 0.15), 0 2px 8px rgba(93, 64, 55, 0.10);
+  --shadow-book-spine: inset -4px 0 8px rgba(93, 64, 55, 0.18);
+  --shadow-book-spread: 0 4px 32px rgba(44, 62, 80, 0.12), 0 2px 8px rgba(93, 64, 55, 0.08);
+  --shadow-polaroid: 0 2px 8px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+
+  /* Border Radius */
+  --radius-soft: 4px;
+  --radius-card: 8px;
+
+  /* Transitions */
+  --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Paper Grain Overlay */
+.paper-grain {
+  position: relative;
+}
+
+.paper-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  z-index: 1;
+}
+
+/* Typography Base */
+.font-serif {
+  font-family: var(--font-family-serif);
+}
+
+.font-sans {
+  font-family: var(--font-family-sans);
+}
+
+/* Ink Underline Effect */
+.ink-underline {
+  position: relative;
+  display: inline-block;
+}
+
+.ink-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--color-ink-blue), var(--color-sky-blue), var(--color-ink-blue));
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--transition-smooth);
+}
+
+.ink-underline:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Button Press Effect */
+.btn-press {
+  transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
+}
+
+.btn-press:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-page-hover);
+}
+
+.btn-press:active {
+  transform: translateY(1px);
+  box-shadow: var(--shadow-page);
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Invisible or nearly invisible scrollbar */
+.scrollbar-stealth {
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE/Edge legacy */
+}
+
+.scrollbar-stealth::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  /* WebKit */
+}
+
+.scrollbar-stealth:hover {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+  /* Firefox on hover */
+}
+
+.scrollbar-stealth:hover::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-stealth:hover::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 9999px;
+}
+
+.scrollbar-stealth:hover::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+
+.with-bg-image {
+  background-blend-mode: soft-light;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1000px rgba(0, 0, 0, 0.3);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Enforce light mode and override tufte.css */
+body {
+  background-color: var(--color-paper);
+  color: var(--color-text);
+}

@@ -1,0 +1,276 @@
+<script lang="ts">
+  interface StreamSlot {
+    title: string;
+    time: string;
+    type?: string;
+  }
+
+  interface ScheduleDay {
+    day: string;
+    date: string;
+    slots: StreamSlot[];
+  }
+
+  interface Props {
+    title?: string;
+    schedule?: ScheduleDay[];
+    class?: string;
+  }
+
+  let {
+    title = "Mostly-Accurate Schedule",
+    schedule = [
+      {
+        day: "Monday",
+        date: "—",
+        slots: [
+          { title: "Chat Brainwash + Bad Games", time: "9:00 PM-ish", type: "chaos" },
+        ],
+      },
+      {
+        day: "Tuesday",
+        date: "—",
+        slots: [{ title: "Buffering IRL", time: "", type: "off" }],
+      },
+      {
+        day: "Wednesday",
+        date: "—",
+        slots: [
+          { title: "BL/Anime Art Crimes", time: "9:00 PM-ish", type: "art" },
+        ],
+      },
+      {
+        day: "Thursday",
+        date: "—",
+        slots: [
+          { title: "Lore? Maybe. Snacks? Yes.", time: "9:00 PM-ish", type: "Yap" },
+        ],
+      },
+      {
+        day: "Friday",
+        date: "—",
+        slots: [{ title: "Patch Notes + Recovery", time: "", type: "off" }],
+      },
+      {
+        day: "Saturday",
+        date: "—",
+        slots: [{ title: "Side Quest Roulette", time: "", type: "off" }],
+      },
+      {
+        day: "Sunday",
+        date: "—",
+        slots: [{ title: "Cult Meeting Adjourned", time: "", type: "off" }],
+      },
+    ],
+    class: className = "",
+  }: Props = $props();
+
+  const typeColors: Record<string, string> = {
+    chaos: "var(--color-ink-blue)",
+    art: "var(--color-gold-foil)",
+    yap: "var(--color-leather)",
+    off: "var(--color-warm-gray)",
+  };
+</script>
+
+<section id="schedule" class="schedule-section {className}">
+  <div class="schedule-container">
+    <div class="schedule-header">
+      <h2 class="schedule-title font-serif">{title}</h2>
+      <div class="due-date-label font-sans">
+        <span>Approx. Spawn Times</span>
+        <span class="timezone">Mon / Wed / Thu · Around 9PM GMT+8</span>
+        <span class="timezone">75% accuracy rate</span>
+      </div>
+    </div>
+
+    <div class="schedule-grid">
+      {#each schedule as day}
+        <div class="day-card" class:off={day.slots[0]?.type === "off"}>
+          <div class="day-header">
+            <span class="day-name font-serif">{day.day}</span>
+            <span class="day-date font-sans">{day.date}</span>
+          </div>
+
+          <div class="day-slots">
+            {#each day.slots as slot}
+              <div
+                class="slot-item"
+                style="--slot-color: {typeColors[slot.type || 'reading']}"
+              >
+                {#if slot.type === "off"}
+                  <span class="slot-off font-sans">{slot.title}</span>
+                {:else}
+                  <span class="slot-time font-sans">{slot.time}</span>
+                  <span class="slot-title font-sans">{slot.title}</span>
+                {/if}
+              </div>
+            {/each}
+          </div>
+        </div>
+      {/each}
+    </div>
+
+    <!-- Legend -->
+    <div class="schedule-legend">
+      <span class="legend-item">
+        <span class="legend-dot" style="background: var(--color-ink-blue)"></span>
+        <span class="font-sans">Chaos / Bad Games</span>
+      </span>
+      <span class="legend-item">
+        <span class="legend-dot" style="background: var(--color-gold-foil)"></span>
+        <span class="font-sans">Art Crimes</span>
+      </span>
+      <span class="legend-item">
+        <span class="legend-dot" style="background: var(--color-leather)"></span>
+        <span class="font-sans">Yap (Profesional)</span>
+      </span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .schedule-section {
+    padding: 4rem 1.5rem;
+    background: var(--color-paper-edge);
+  }
+
+  .schedule-container {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .schedule-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .schedule-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .due-date-label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .timezone {
+    font-size: 0.625rem;
+    opacity: 0.7;
+  }
+
+  .schedule-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.5rem;
+  }
+
+  .day-card {
+    background: var(--color-paper);
+    border: 1px solid transparent;
+    border-radius: 2px;
+    padding: 1rem;
+    transition: all var(--transition-smooth);
+  }
+
+  .day-card:hover:not(.off) {
+    box-shadow: var(--shadow-page);
+    transform: translateY(-2px);
+  }
+
+  .day-card.off {
+    opacity: 0.6;
+  }
+
+  .day-header {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .day-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .day-date {
+    font-size: 0.625rem;
+    color: var(--color-text-muted);
+  }
+
+  .day-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .slot-item {
+    display: flex;
+    flex-direction: column;
+    padding-left: 0.5rem;
+    border-left: 2px solid var(--slot-color, var(--color-ink-blue));
+  }
+
+  .slot-time {
+    font-size: 0.625rem;
+    font-weight: 600;
+    color: var(--color-warm-gray);
+  }
+
+  .slot-title {
+    font-size: 0.75rem;
+    color: var(--color-text);
+    line-height: 1.3;
+  }
+
+  .slot-off {
+    font-size: 0.75rem;
+    color: var(--color-warm-gray);
+    font-style: italic;
+  }
+
+  .schedule-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--color-text);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  @media (min-width: 768px) {
+    .schedule-grid {
+      grid-template-columns: repeat(7, 1fr);
+    }
+  }
+</style>

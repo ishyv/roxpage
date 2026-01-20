@@ -1,0 +1,342 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import gsap from "gsap";
+
+  interface Chapter {
+    number: string;
+    title: string;
+    content: string;
+    theme: {
+      color: string;
+      bgTint: string;
+      flourish: 'seal' | 'ink' | 'stamp' | 'quill';
+    };
+  }
+
+  interface Props {
+    title?: string;
+    chapters?: Chapter[];
+    class?: string;
+  }
+
+  let {
+    title = "The Reading Corner",
+    chapters = [
+      {
+        number: "I",
+        title: "Prologue",
+        content: "Yet to be written...",
+        theme: { color: "#D4918C", bgTint: "rgba(212, 145, 140, 0.05)", flourish: 'seal' }
+      },
+      {
+        number: "II",
+        title: "???",
+        content: "Yet to be written...",
+        theme: { color: "#4A5A6A", bgTint: "rgba(74, 90, 106, 0.05)", flourish: 'ink' }
+      },
+      {
+        number: "III",
+        title: "???",
+        content: "Yet to be written...",
+        theme: { color: "#C9A857", bgTint: "rgba(201, 168, 87, 0.05)", flourish: 'stamp' }
+      },
+      {
+        number: "IV",
+        title: "Epilogue",
+        content: "Yet to be written...",
+        theme: { color: "#4A4068", bgTint: "rgba(74, 64, 104, 0.05)", flourish: 'quill' }
+      },
+    ],
+    class: className = "",
+  }: Props = $props();
+
+  let openChapter = $state<number | null>(null);
+  let chapterEls: HTMLElement[] = [];
+
+  function toggleChapter(index: number) {
+    const wasOpen = openChapter === index;
+    openChapter = wasOpen ? null : index;
+
+    if (!wasOpen && chapterEls[index]) {
+      const content = chapterEls[index].querySelector(".chapter-content");
+      if (content) {
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        if (!prefersReducedMotion) {
+          gsap.fromTo(
+            content,
+            { opacity: 0, y: -10 },
+            { opacity: 1, y: 0, duration: 0.3, ease: "power2.out" },
+          );
+        }
+      }
+    }
+  }
+
+  function handleKeydown(e: KeyboardEvent, index: number) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleChapter(index);
+    }
+  }
+</script>
+
+<section id="lore" class="lore-section {className}">
+  <div class="lore-container">
+    <h2 class="lore-title font-serif">{title}</h2>
+    <p class="lore-subtitle font-sans">Unfold the chapters of her story...</p>
+
+    <div class="chapters-list">
+      {#each chapters as chapter, i}
+        <article
+          class="chapter-item theme-{chapter.theme.flourish}"
+          class:open={openChapter === i}
+          style="--chapter-accent: {chapter.theme.color}; --chapter-bg: {chapter.theme.bgTint}"
+          bind:this={chapterEls[i]}
+        >
+          <!-- SVG Flourishes -->
+          <div class="chapter-flourish" aria-hidden="true">
+            {#if chapter.theme.flourish === 'seal'}
+              <svg viewBox="0 0 100 100" class="flourish-svg seal">
+                <circle cx="50" cy="50" r="40" fill="currentColor" opacity="0.1" />
+                <path d="M50 20 L80 50 L50 80 L20 50 Z" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle cx="50" cy="50" r="15" fill="none" stroke="currentColor" stroke-width="1" />
+              </svg>
+            {:else}
+            {#if chapter.theme.flourish === 'ink'}
+              <svg viewBox="0 0 100 100" class="flourish-svg ink">
+                <path d="M20 50 Q40 10 70 40 T90 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.08" />
+                <circle cx="30" cy="30" r="5" fill="currentColor" opacity="0.1" />
+                <circle cx="70" cy="70" r="8" fill="currentColor" opacity="0.05" />
+              </svg>
+            {:else}
+            {#if chapter.theme.flourish === 'stamp'}
+              <svg viewBox="0 0 100 100" class="flourish-svg stamp">
+                <rect x="25" y="25" width="50" height="50" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 2" />
+                <path d="M40 40 L60 60 M60 40 L40 60" stroke="currentColor" stroke-width="2" />
+              </svg>
+            {:else}
+            {#if chapter.theme.flourish === 'quill'}
+              <svg viewBox="0 0 100 100" class="flourish-svg quill">
+                <path d="M80 20 C60 20 40 40 20 80 L25 85 C45 45 65 25 80 20" fill="currentColor" opacity="0.1" />
+                <path d="M20 80 L25 85" stroke="currentColor" stroke-width="2" />
+              </svg>
+            {/if}{/if}{/if}{/if}
+          </div>
+
+          <button
+            class="chapter-header"
+            onclick={() => toggleChapter(i)}
+            onkeydown={(e) => handleKeydown(e, i)}
+            aria-expanded={openChapter === i}
+            aria-controls="chapter-content-{i}"
+          >
+            <span class="chapter-number font-serif"
+              >Chapter {chapter.number}</span
+            >
+            <span class="chapter-title font-serif">{chapter.title}</span>
+            <span class="chapter-toggle" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </span>
+          </button>
+
+          <div
+            id="chapter-content-{i}"
+            class="chapter-content"
+            role="region"
+            aria-labelledby="chapter-header-{i}"
+          >
+            <div class="content-inner">
+              <p class="font-sans">{chapter.content}</p>
+            </div>
+          </div>
+        </article>
+      {/each}
+    </div>
+  </div>
+</section>
+
+<style>
+  .lore-section {
+    padding: 4rem 1.5rem;
+  }
+
+  .lore-container {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .lore-title {
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--color-text);
+    text-align: center;
+    margin: 0 0 0.5rem 0;
+  }
+
+  .lore-subtitle {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    text-align: center;
+    margin: 0 0 2.5rem 0;
+  }
+
+  .chapters-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .chapter-item {
+    position: relative;
+    background: var(--color-paper);
+    border: 1px solid var(--color-paper-edge);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: all var(--transition-smooth);
+  }
+
+  .chapter-item:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    transform: translateY(-2px);
+  }
+
+  .chapter-item.open {
+    box-shadow: var(--shadow-page-hover);
+    border-color: var(--chapter-accent);
+    background: var(--chapter-bg);
+  }
+
+  .chapter-flourish {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 100px;
+    height: 100px;
+    pointer-events: none;
+    color: var(--chapter-accent);
+    z-index: 0;
+  }
+
+  .flourish-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Specific Layout Refinements */
+  .theme-seal { border-radius: 8px 2px 8px 2px; }
+  .theme-ink { border-style: solid; border-width: 1px; }
+  .theme-stamp { border-radius: 0; border: 1px dashed var(--color-border); }
+  .theme-quill { border-radius: 2px 12px 2px 12px; }
+
+  .chapter-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--transition-smooth);
+    position: relative;
+    z-index: 1;
+  }
+
+  .chapter-header:hover {
+    background: rgba(0, 0, 0, 0.02);
+  }
+
+  .chapter-header:focus-visible {
+    outline: 2px solid var(--color-sky-blue);
+    outline-offset: -2px;
+  }
+
+  .chapter-number {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--chapter-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    min-width: 80px;
+    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 99px;
+    border: 1px solid var(--chapter-accent);
+    text-align: center;
+  }
+
+  .chapter-title {
+    flex: 1;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .chapter-item.open .chapter-title {
+    color: var(--color-ink-blue);
+  }
+
+  .chapter-toggle {
+    width: 24px;
+    height: 24px;
+    color: var(--chapter-accent);
+    transition: transform var(--transition-smooth);
+  }
+
+  .chapter-toggle svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .chapter-item.open .chapter-toggle {
+    transform: rotate(180deg);
+  }
+
+  .chapter-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--transition-smooth);
+    position: relative;
+    z-index: 1;
+  }
+
+  .chapter-item.open .chapter-content {
+    grid-template-rows: 1fr;
+  }
+
+  .content-inner {
+    overflow: hidden;
+  }
+
+  .content-inner p {
+    padding: 0 1.5rem 2rem;
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--color-text);
+    border-top: 1px dashed var(--chapter-accent);
+    padding-top: 1.5rem;
+    opacity: 0.9;
+  }
+
+  /* Page turning visual hint */
+  .chapter-item.open::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--chapter-accent);
+  }
+</style>
