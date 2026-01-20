@@ -53,7 +53,7 @@
           }
         });
       },
-      { rootMargin: "-30% 0px -70% 0px" },
+      { rootMargin: "-20% 0px -50% 0px", threshold: 0.1 },
     );
 
     items.forEach((item) => {
@@ -62,6 +62,18 @@
     });
 
     return () => observer.disconnect();
+  });
+
+  let scrollProgress = $state(0);
+
+  onMount(() => {
+    const handleScrollProgress = () => {
+      const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      scrollProgress = (winScroll / height) * 100;
+    };
+    window.addEventListener("scroll", handleScrollProgress, { passive: true });
+    return () => window.removeEventListener("scroll", handleScrollProgress);
   });
 </script>
 
@@ -97,6 +109,10 @@
       {/each}
     </ul>
   </div>
+  <!-- Scroll Progress Line -->
+  <div class="scroll-progress-container">
+    <div class="scroll-progress-bar" style="width: {scrollProgress}%"></div>
+  </div>
 </nav>
 
 <style>
@@ -106,9 +122,15 @@
     z-index: 100;
     background: var(--color-paper);
     border-bottom: 1px solid var(--color-border);
-    backdrop-filter: blur(8px);
-    background: rgba(250, 248, 243, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(245, 241, 232, 0.9);
     width: 100%;
+    box-shadow: 
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      var(--shadow-ambient),
+      0 4px 20px rgba(93, 64, 55, 0.05);
+    transition: transform 0.4s var(--motion-ease-premium);
   }
 
   .nav-container {
@@ -189,6 +211,23 @@
   .nav-spine.active::before {
     transform: scaleY(1);
     background: var(--color-accent-pink);
+    box-shadow: 0 0 8px var(--color-accent-pink);
+  }
+
+  .scroll-progress-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .scroll-progress-bar {
+    height: 100%;
+    background: var(--color-accent-pink);
+    transition: width 0.1s linear;
   }
 
   .nav-spine::after {

@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import gsap from "gsap";
   import { reveal } from "$lib/motion/reveal";
+  import OrnamentStamp from "../assets/OrnamentStamp.svelte";
 
   interface Chapter {
     number: string;
@@ -83,8 +84,11 @@
   }
 </script>
 
-<section id="lore" class="lore-section {className}">
-  <div class="lore-container">
+<section id="lore" class="lore-section {className} relative overflow-hidden">
+  <OrnamentStamp id="lore-ornament-tl" position="top-left" motif="asterism" scale={1.2} opacity={0.06} offsetY="5%" offsetX="2%" />
+  <OrnamentStamp id="lore-ornament-cl" position="center-left" variant="stamp" motif="fleuron" scale={1.4} opacity={0.04} offsetX="0.5%" />
+
+  <div class="lore-container relative z-10">
     <h2 class="lore-title font-serif" use:reveal>{title}</h2>
     <p class="lore-subtitle font-sans" use:reveal={{ delay: 200 }}>Unfold the chapters of her story...</p>
 

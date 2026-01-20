@@ -1,6 +1,7 @@
 <script lang="ts">
   import Fa from "svelte-fa";
   import { reveal } from "$lib/motion/reveal";
+  import OrnamentStamp from "../assets/OrnamentStamp.svelte";
   import {
     faDiscord,
     faTwitter,
@@ -61,8 +62,10 @@
   }: Props = $props();
 </script>
 
-<section id="links" class="links-section {className}">
-  <div class="links-container">
+<section id="links" class="links-section {className} relative overflow-hidden">
+  <OrnamentStamp id="links-ornament-cr" position="center-right" motif="inkRule" scale={1.8} rotation={90} opacity={0.05} offsetX="2%" />
+  
+  <div class="links-container relative z-10">
     <h2 class="links-title font-serif" use:reveal>{title}</h2>
 
     <div class="links-grid">

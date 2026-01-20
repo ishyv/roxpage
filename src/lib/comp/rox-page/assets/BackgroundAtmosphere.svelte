@@ -7,6 +7,8 @@
     PARALLAX_QUOTES_RIGHT,
   } from "../atmosphere-constants";
   import InkWashLayer from "./InkWashLayer.svelte";
+  import EphemeraLayer from "./EphemeraLayer.svelte";
+  import InkDripLayer from "./InkDripLayer.svelte";
 
   let leftColumn = $state<HTMLElement>();
   let rightColumn = $state<HTMLElement>();
@@ -132,6 +134,14 @@
         {/each}
       </div>
     </div>
+  {/if}
+
+  {#if ATMOSPHERE_CONFIG.ENABLE_EPHEMERA}
+    <EphemeraLayer />
+  {/if}
+
+  {#if ATMOSPHERE_CONFIG.ENABLE_INK_DRIPS}
+    <InkDripLayer />
   {/if}
 
   {#if ATMOSPHERE_CONFIG.ENABLE_DUST}

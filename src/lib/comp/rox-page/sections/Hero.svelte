@@ -10,6 +10,7 @@
   } from "@fortawesome/free-brands-svg-icons";
   import { faBookmark } from "@fortawesome/free-solid-svg-icons";
   import { reveal } from "$lib/motion/reveal";
+  import OrnamentStamp from "../assets/OrnamentStamp.svelte";
 
   const PORTRAIT_SRC = "\\rox_page_assets\\rox_facing_up_nobg.png";
 
@@ -68,6 +69,9 @@
 </script>
 
 <section id="hero" class="hero-section {className}">
+  <OrnamentStamp id="hero-ornament-tr" position="top-right" motif="fleuron" scale={1.2} opacity={0.08} offsetY="5%" offsetX="5%" />
+  <OrnamentStamp id="hero-ornament-bl" position="bottom-left" motif="cornerFiligree" scale={1.1} rotation={180} opacity={0.05} offsetY="10%" offsetX="2%" />
+
   <div class="hero-book-spread">
     <!-- Faint ink blot effect -->
     <div class="ink-blot-container" use:reveal={{ delay: 100, duration: 1000, y: 0, scale: 0.9 }}>

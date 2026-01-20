@@ -1,6 +1,7 @@
 <script lang="ts">
   import InkDivider from "../assets/InkDivider.svelte";
   import { reveal } from "$lib/motion/reveal";
+  import OrnamentStamp from "../assets/OrnamentStamp.svelte";
 
   interface Stat {
     label: string;
@@ -35,8 +36,11 @@
   }: Props = $props();
 </script>
 
-<section id="about" class="about-section {className}">
-  <div class="about-container">
+<section id="about" class="about-section {className} relative overflow-hidden">
+  <OrnamentStamp id="about-ornament-tl" position="top-left" motif="divider" scale={1.5} rotation={-5} opacity={0.07} offsetY="2%" offsetX="2%" />
+  <OrnamentStamp id="about-ornament-cr" position="center-right" motif="filigree" scale={1.3} rotation={90} opacity={0.05} offsetX="1%" />
+
+  <div class="about-container relative z-10">
     <div use:reveal={{ duration: 1000, y: 0, scale: 0.95 }}>
       <InkDivider variant="ornate" />
     </div>

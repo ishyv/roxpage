@@ -1,5 +1,6 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
+  import OrnamentStamp from "../assets/OrnamentStamp.svelte";
 
   interface StreamSlot {
     title: string;
@@ -75,8 +76,11 @@
   };
 </script>
 
-<section id="schedule" class="schedule-section {className}">
-  <div class="schedule-container">
+<section id="schedule" class="schedule-section {className} relative overflow-hidden">
+  <OrnamentStamp id="sched-ornament-tl" position="top-left" motif="laurel" scale={1.4} opacity={0.06} offsetY="2%" offsetX="2%" />
+  <OrnamentStamp id="sched-ornament-br" position="bottom-right" variant="stamp" motif="vintageSeal" scale={1.2} opacity={0.05} offsetY="5%" offsetX="5%" />
+
+  <div class="schedule-container relative z-10">
     <div class="schedule-header">
       <h2 class="schedule-title font-serif" use:reveal>{title}</h2>
       <div class="due-date-label font-sans" use:reveal={{ delay: 200 }}>
@@ -211,16 +215,19 @@
 
   .schedule-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-    gap: 0.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
   }
 
   .day-card {
     background: var(--color-paper);
     border: 1px solid transparent;
-    border-radius: 2px;
-    padding: 1rem;
+    border-radius: 4px;
+    padding: 1.5rem;
     transition: all var(--transition-smooth);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
   }
 
   @media (max-width: 768px) {
@@ -249,7 +256,7 @@
   }
 
   .day-name {
-    font-size: 0.875rem;
+    font-size: 1.125rem;
     font-weight: 600;
     color: var(--color-text);
   }
@@ -279,9 +286,10 @@
   }
 
   .slot-title {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     color: var(--color-text);
-    line-height: 1.3;
+    line-height: 1.4;
+    font-weight: 500;
   }
 
   .slot-off {

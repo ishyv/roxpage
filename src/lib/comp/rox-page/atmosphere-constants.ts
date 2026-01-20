@@ -6,41 +6,41 @@ export const ATMOSPHERE_CONFIG = {
 
     // Layer 1: Paper Grain Drift
     GRAIN_OPACITY: 0.25,
-    GRAIN_DRIFT_SPEED: '60s',
+    GRAIN_DRIFT_SPEED: '40s',
     GRAIN_DRIFT_DISTANCE: '40px',
 
     // Layer 2: Quote Parallax
     QUOTE_OPACITY: 0.15,
     QUOTE_PARALLAX_STRENGTH: 0.1, // Multiplier for scroll
-    QUOTE_FONT_SIZE: '1.2rem',
+    QUOTE_FONT_SIZE: '1.6rem',
 
     // Layer 3: Dust Motes
-    DUST_COUNT: 64,
+    DUST_COUNT: 100,
     DUST_MIN_SIZE: 2,
     DUST_MAX_SIZE: 6,
     DUST_MIN_OPACITY: 0.2,
-    DUST_MAX_OPACITY: 0.6,
+    DUST_MAX_OPACITY: 0.8,
     DUST_DRIFT_SPEED_MIN: 30, // seconds
     DUST_DRIFT_SPEED_MAX: 60, // seconds
 
     // Layer 4: Ink Wash Breathing
     ENABLE_INK_WASH: true,
-    INK_WASH_OPACITY_MIN: 0.03,
-    INK_WASH_OPACITY_MAX: 0.08,
-    INK_WASH_DURATION: 30, // seconds
+    INK_WASH_OPACITY_MIN: 0.02,
+    INK_WASH_OPACITY_MAX: 0.1,
+    INK_WASH_DURATION: 20, // seconds
 
     // Feature: Scroll-Responsive Page Shadow
     ENABLE_PAGE_SHADOW: true,
-    PAGE_SHADOW_INTENSITY: 0.1,
+    PAGE_SHADOW_INTENSITY: 0.15,
 
     // Feature: Margin Notes
     ENABLE_MARGIN_NOTES: true,
-    MARGIN_NOTE_OPACITY: 0.22,
+    MARGIN_NOTE_OPACITY: 0.26,
 
     // Feature: Bookmark Sway
     ENABLE_BOOKMARK_SWAY: true,
     BOOKMARK_SWAY_IDLE: 6, // degrees
-    BOOKMARK_SWAY_HOVER: 12, // degrees
+    BOOKMARK_SWAY_HOVER: 14, // degrees
 
     // Feature: Page Turn
     ENABLE_PAGE_TURN: true,
@@ -49,6 +49,37 @@ export const ATMOSPHERE_CONFIG = {
 
     // Feature: Nav Spine Hover
     ENABLE_NAV_SPINE_HOVER: true,
+
+    // Layer 5: Floating Ephemera
+    ENABLE_EPHEMERA: true,
+    EPHEMERA_COUNT: 24,
+    EPHEMERA_SIZE_MIN: 12, // px
+    EPHEMERA_SIZE_MAX: 32, // px
+    EPHEMERA_OPACITY_MIN: 0.03,
+    EPHEMERA_OPACITY_MAX: 0.12,
+    EPHEMERA_DRIFT_SPEED_MIN: 20, // seconds
+    EPHEMERA_DRIFT_SPEED_MAX: 50, // seconds
+    EPHEMERA_BLUR_MAX: 0.8, // px
+    EPHEMERA_WOBBLE_MAX: 1.5, // degrees
+
+    // Layer 6: Chapter Ornament Stamps
+    ENABLE_ORNAMENT_STAMPS: true,
+    ORNAMENT_OPACITY_DEFAULT: 0.06,
+    ORNAMENT_SCALE_MIN: 0.85,
+    ORNAMENT_SCALE_MAX: 1.2,
+    ORNAMENT_DRIFT_AMPLITUDE: 3, // px
+    ORNAMENT_BREATH_DURATION: 30, // seconds
+
+    // Layer 7: Ink Drips
+    ENABLE_INK_DRIPS: true,
+    INK_DRIP_COUNT: 24,
+    INK_DRIP_OPACITY_MIN: 0.10,
+    INK_DRIP_OPACITY_MAX: 0.36,
+    INK_DRIP_DURATION_MIN: 16, // seconds
+    INK_DRIP_DURATION_MAX: 32, // seconds
+    INK_DRIP_DELAY_MAX: 60, // seconds
+    INK_DRIP_DISTANCE_MIN: 100, // px
+    INK_DRIP_DISTANCE_MAX: 500, // px
 };
 
 export const PARALLAX_QUOTES_LEFT = [
