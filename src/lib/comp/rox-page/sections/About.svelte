@@ -16,7 +16,7 @@
 
   let {
     title = "Character Sheet",
-    description = "DESCRIPTION HERE Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
+    description = "No words can describe this elitist, degenerate, award-winning yapper. Luckily, the streams can.",
     stats = [
       { label: "Streams", value: "~2.1 / year" },
       { label: "Yapping Proheficiency", value: "Legendary" },
@@ -25,10 +25,10 @@
     ],
     tags = [
       "Bookworm",
-      "Night Owl",
-      "Tea Enthusiast",
-      "Lore Master",
-      "ASMR Reading",
+      "Yumejoshi",
+      "F. Enjoyer",
+      "Gambler",
+      "Steel Pipe ASMR",
     ],
     class: className = "",
   }: Props = $props();

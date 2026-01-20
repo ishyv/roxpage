@@ -4,7 +4,7 @@
 	"version": "0.0.1",
 	"type": "module",
 	"scripts": {
-		"dev": "vite dev",
+		"dev": "npm run prebuild && vite dev",
 		"prebuild": "node scripts/gen-gallery.mjs",
 		"build": "npm run prebuild && vite build",
 		"preview": "vite preview",

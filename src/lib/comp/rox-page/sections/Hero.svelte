@@ -15,20 +15,59 @@
   interface Props {
     name?: string;
     tagline?: string;
+    alt_tagline?: string;
     intro?: string;
     class?: string;
   }
 
   let {
     name = "Rox",
-    tagline = "This is ~NOT~ a cult.",
+    tagline = "Give me a million dollars.",
+    alt_tagline = "This is NOT a cult.",
     intro = "Paper gone astray who streams to terrorizes chat, to play games badly and to draws bl/anime ✏️",
     class: className = "",
   }: Props = $props();
 
-  let heroEl: HTMLElement;
-  let leftPage: HTMLElement;
-  let rightPage: HTMLElement;
+  let heroEl: HTMLElement | undefined = $state();
+  let leftPage: HTMLElement | undefined = $state();
+  let rightPage: HTMLElement | undefined = $state();
+
+  let displayedTagline = $state(tagline);
+  let animationInterval: any;
+
+  $effect(() => {
+    displayedTagline = tagline;
+  });
+
+  function animateTagline(to: string) {
+    if (animationInterval) clearInterval(animationInterval);
+    
+    const from = displayedTagline;
+    const maxLength = Math.max(from.length, to.length);
+    let step = 0;
+
+    animationInterval = setInterval(() => {
+      step++;
+      let current = "";
+      for (let i = 0; i < maxLength; i++) {
+        if (i < step) {
+          current += to[i] || "";
+        } else {
+          current += from[i] || "";
+        }
+      }
+      displayedTagline = current;
+      if (step >= maxLength) clearInterval(animationInterval);
+    }, 40); // Slightly faster than 24fps for smooth feel
+  }
+
+  function handleMouseEnter() {
+    animateTagline(alt_tagline || tagline);
+  }
+
+  function handleMouseLeave() {
+    animateTagline(tagline);
+  }
 
   onMount(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -38,23 +77,29 @@
 
     const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
-    tl.fromTo(
-      leftPage,
-      { opacity: 0, x: -30 },
-      { opacity: 1, x: 0, duration: 0.8 },
-    )
-      .fromTo(
+    if (leftPage) {
+      tl.fromTo(
+        leftPage,
+        { opacity: 0, x: -30 },
+        { opacity: 1, x: 0, duration: 0.8 },
+      );
+    }
+    
+    if (rightPage) {
+      tl.fromTo(
         rightPage,
         { opacity: 0, x: 30 },
         { opacity: 1, x: 0, duration: 0.8 },
         "-=0.5",
-      )
-      .fromTo(
-        ".hero-cta",
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 },
-        "-=0.3",
       );
+    }
+
+    tl.fromTo(
+      ".hero-cta",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 },
+      "-=0.3",
+    );
   });
 </script>
 
@@ -65,7 +110,14 @@
       <div class="page-content">
         <span class="chapter-label font-sans">Chapter I</span>
         <h1 class="hero-name font-serif">{name}</h1>
-        <p class="hero-tagline font-serif">{tagline}</p>
+        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+        <p 
+          class="hero-tagline font-serif" 
+          onmouseenter={handleMouseEnter} 
+          onmouseleave={handleMouseLeave}
+        >
+          {displayedTagline}
+        </p>
         <p class="hero-intro font-sans">{intro}</p>
 
         <div class="hero-ctas">

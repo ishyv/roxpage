@@ -25,16 +25,22 @@
       </div>
 
       <div class="card-content">
-        <div class="card-row">
-          <span class="field-label font-sans">Name</span>
-          <span class="field-value font-serif">{vtuberName}</span>
+        <div class="double-row">
+          <div class="card-row">
+            <span class="field-label font-sans">Name</span>
+            <span class="field-value font-serif">{vtuberName}</span>
+          </div>
+          <div class="card-row">
+            <span class="field-label font-sans">Lastname</span>
+            <span class="field-value font-serif">Paper Scissors</span>
+          </div>
         </div>
         <div class="card-row">
           <span class="field-label font-sans">Version</span>
           <span class="field-value font-sans">{version}</span>
         </div>
         <div class="card-row">
-          <span class="field-label font-sans">Credits</span>
+          <span class="field-label font-sans">Issued By</span>
           <span class="field-value font-sans">{credits}</span>
         </div>
         <div class="card-row">
@@ -110,6 +116,14 @@
   .card-content {
     display: flex;
     flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .double-row {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
   }
 
