@@ -207,6 +207,31 @@
     return ROTATION_PRESETS[Math.floor(Math.random() * ROTATION_PRESETS.length)];
   }
 
+  // Handle mobile scrap creation (tap instead of drag)
+  function handleMobileScrapCreate(template: ScrapTemplate) {
+    if (!canvasRef) return;
+    
+    // Create new scrap at center of screen with slight randomness
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const offset = 20;
+    
+    const newScrap: Omit<ScrapData, 'zIndex'> = {
+      id: generateId(),
+      variant: template.variant,
+      tint: template.tint,
+      text: '',
+      x: centerX - 60 + (Math.random() * offset - offset/2),
+      y: centerY - 50 + (Math.random() * offset - offset/2),
+      rotation: getRandomRotation(),
+      decoration: template.decoration,
+      showRules: template.showRules
+    };
+    
+    canvasRef.addScrap(newScrap);
+    saveScraps(scraps);
+  }
+
   // Create ghost element for dragging from tray
   function createGhost(template: ScrapTemplate, x: number, y: number): HTMLElement {
     const ghost = document.createElement('div');
@@ -334,57 +359,68 @@
   onScrapUpdate={handleScrapUpdate}
 />
 
-<!-- Paper Tray Sidebar -->
-{#if isDesktop}
-  <aside
-    bind:this={trayElement}
-    class="paper-tray {className}"
-    class:expanded={isExpanded}
-    class:reduced-motion={prefersReducedMotion}
-    class:avoid-nav={uiState.isQuickNavVisible}
-    aria-label="Paper scrap tray"
-  >
-    <!-- Tray content -->
-    <div class="tray-content">
-      <div class="tray-header">
-        <span class="tray-title font-serif">Scraps</span>
-        {#if scraps.length > 0}
-          <button 
-            class="clear-btn"
-            onclick={clearAllScraps}
-            aria-label="Clear all scraps"
-          >
-            Clear
-          </button>
-        {/if}
-      </div>
+<!-- Paper Tray Sidebar/Bottom-Sheet -->
+<aside
+  bind:this={trayElement}
+  class="paper-tray {className}"
+  class:expanded={isExpanded}
+  class:reduced-motion={prefersReducedMotion}
+  class:avoid-nav={uiState.isQuickNavVisible}
+  aria-label="Paper scrap tray"
+>
+  <!-- Tray content -->
+  <div class="tray-content">
+    <div class="tray-header">
+      <span class="tray-title font-serif">Scraps</span>
+      {#if scraps.length > 0}
+        <button 
+          class="clear-btn"
+          onclick={clearAllScraps}
+          aria-label="Clear all scraps"
+        >
+          Clear
+        </button>
+      {/if}
+      <!-- Mobile close button -->
+      <button 
+        class="mobile-close-btn"
+        onclick={() => isExpanded = false}
+        aria-label="Close tray"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none">
+          <path d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
 
-      <div class="tray-items">
-        {#each SCRAP_TEMPLATES as template (template.id)}
+    <div class="tray-items">
+      {#each SCRAP_TEMPLATES as template (template.id)}
+        <div 
+          class="tray-item"
+          data-template-id={template.id}
+          role="button"
+          tabindex="0"
+          aria-label="{isDesktop ? 'Drag' : 'Tap'} to create {template.label} scrap"
+          onclick={() => {!isDesktop && handleMobileScrapCreate(template)}}
+        >
           <div 
-            class="tray-item"
-            data-template-id={template.id}
-            role="button"
-            tabindex="0"
-            aria-label="Drag to create {template.label} scrap"
+            class="item-preview"
+            style="
+              --clip: {THUMBNAIL_CLIPS[template.variant]};
+              --tint: {TINT_COLORS[template.tint]};
+            "
           >
-            <div 
-              class="item-preview"
-              style="
-                --clip: {THUMBNAIL_CLIPS[template.variant]};
-                --tint: {TINT_COLORS[template.tint]};
-              "
-            >
-              {#if template.showRules}
-                <div class="mini-rules"></div>
-              {/if}
-              {#if template.decoration === 'tape'}
-                <div class="mini-tape"></div>
-              {/if}
-            </div>
-            <span class="item-label">{template.label}</span>
+            {#if template.showRules}
+              <div class="mini-rules"></div>
+            {/if}
+            {#if template.decoration === 'tape'}
+              <div class="mini-tape"></div>
+            {/if}
           </div>
-        {/each}
+          <span class="item-label">{template.label}</span>
+        </div>
+      {/each}
+
       </div>
 
       <!-- Physics Controls -->
@@ -434,11 +470,10 @@
       {/if}
 
       <div class="tray-footer">
-        <span class="scrap-count">{scraps.length} placed</span>
-      </div>
+      <span class="scrap-count">{scraps.length} placed</span>
     </div>
-  </aside>
-{/if}
+  </div>
+</aside>
 
 <style>
   .paper-tray {
@@ -472,13 +507,13 @@
   .tray-content {
     width: 0;
     height: auto;
-    max-height: 80vh;
+    max-height: 85vh;
     background: var(--color-paper);
     border: 1px solid var(--color-border);
     border-right: none;
     border-radius: 8px 0 0 8px;
     overflow: hidden;
-    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), height 0.35s cubic-bezier(0.4, 0, 0.2, 1), transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08);
     display: flex;
     flex-direction: column;
@@ -486,6 +521,41 @@
 
   .paper-tray.expanded .tray-content {
     width: 140px;
+  }
+
+  @media (max-width: 1023px) {
+    .paper-tray {
+      top: auto;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      transform: translateY(100%);
+      flex-direction: column;
+      height: auto;
+      width: 100vw;
+    }
+
+    .paper-tray.expanded {
+      transform: translateY(0);
+    }
+
+    .tray-content {
+      width: 100% !important;
+      height: 0;
+      border-radius: 16px 16px 0 0;
+      border-right: 1px solid var(--color-border);
+      border-bottom: none;
+    }
+
+    .paper-tray.expanded .tray-content {
+      height: 420px;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .tray-items {
+      grid-template-columns: repeat(4, 1fr);
+      padding: 1rem;
+    }
   }
 
   .paper-tray.reduced-motion .tray-content {
@@ -524,6 +594,21 @@
     background: var(--color-error);
     color: white;
     border-color: var(--color-error);
+  }
+
+  .mobile-close-btn {
+    display: none;
+    padding: 0.25rem;
+    background: transparent;
+    border: none;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+  }
+
+  @media (max-width: 1023px) {
+    .mobile-close-btn {
+      display: block;
+    }
   }
 
   /* Items grid */
@@ -710,10 +795,5 @@
     background: var(--color-paper-warm);
   }
 
-  /* Hide on mobile/tablet */
-  @media (max-width: 1023px) {
-    .paper-tray {
-      display: none;
-    }
-  }
+  /* Removed hiding property to support mobile tray */
 </style>

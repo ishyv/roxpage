@@ -31,6 +31,17 @@
 </script>
 
 <div class="utility-bar {className}" aria-label="Page utilities">
+  <!-- 90s Style Mobile Stamp - Moved outside container to avoid scroll clipping -->
+  <div class="mobile-stamp" aria-hidden="true">
+    <div class="stamp-body">
+      <div class="stamp-text">
+        <span class="line-1">BETTER ON</span>
+        <span class="line-2">DESKTOP</span>
+      </div>
+      <div class="stamp-badge">NEW!</div>
+    </div>
+  </div>
+
   <div class="utility-container">
     <div class="utility-tabs">
       <button 
@@ -74,17 +85,6 @@
         </button>
       </div>
     </div>
-
-    <!-- 90s Style Mobile Stamp -->
-    <div class="mobile-stamp" aria-hidden="true">
-      <div class="stamp-body">
-        <div class="stamp-text">
-          <span class="line-1">BETTER ON</span>
-          <span class="line-2">DESKTOP</span>
-        </div>
-        <div class="stamp-badge">NEW!</div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -115,8 +115,16 @@
     align-items: center;
     justify-content: center;
     pointer-events: auto;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     padding: 0 1rem;
+    overflow-x: auto;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE/Edge */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .utility-tabs::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Webkit */
   }
 
   .physics-mini-group {
@@ -231,12 +239,13 @@
   @media (max-width: 1024px) {
     .mobile-stamp {
       display: block;
-    }
-    .utility-tab.crayon-lavender {
-      display: none;
+      top: -35px; /* Adjust if needed */
+      right: 1rem;
+      transform: rotate(8deg) scale(0.85);
     }
     .utility-tabs {
-       gap: 1rem;
+       justify-content: flex-start;
+       padding: 0 1.5rem;
     }
     .physics-mini-group {
        gap: 0.75rem;
@@ -314,30 +323,49 @@
       justify-content: center;
       overflow: visible;
       top: 51px; /* Adjust for mobile nav height */
-      height: 40px;
+      height: auto;
+      min-height: 48px;
     }
     
     .utility-tabs {
       display: flex;
-      gap: 0.5rem;
-      padding: 0 0.5rem;
+      gap: 0.75rem;
+      padding: 0.5rem 1.5rem;
+      justify-content: center;
+      align-items: center;
+      min-width: max-content;
+      margin: 0 auto;
     }
     
     .mobile-stamp {
       display: block;
       position: absolute;
       right: 1rem;
-      top: -40px;
-      transform: rotate(8deg) scale(0.7);
+      top: 45px; /* Move below the utility bar buttons */
+      transform: rotate(12deg) scale(0.7);
+      z-index: 10;
+      pointer-events: none;
     }
     
     .utility-container {
       justify-content: center;
       padding: 0.5rem 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      display: flex;
+      align-items: center;
+      pointer-events: auto;
+      width: 100%;
+    }
+
+    .utility-container::-webkit-scrollbar {
+      display: none;
     }
 
     .utility-tab {
       min-width: 65px;
+      flex-shrink: 0;
       height: 18px;
       font-size: 0.5rem;
     }
@@ -349,6 +377,7 @@
 
     .physics-mini-group {
       gap: 0.5rem;
+      flex-shrink: 0;
     }
   }
 </style>
