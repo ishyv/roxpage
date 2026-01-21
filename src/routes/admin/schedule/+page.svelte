@@ -911,37 +911,38 @@
 <style>
   /* ========== BASE / LAYOUT ========== */
   .schedule-admin {
-    color: var(--color-text);
+    color: var(--color-ink);
     min-height: 100vh;
-    background: var(--color-paper-edge);
-    padding: 2rem;
+    background: var(--color-paper-warm);
+    padding: 1.5rem;
+    position: relative;
   }
 
   /* ========== HEADER ========== */
   .admin-header {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 1px dashed var(--color-border);
   }
   .admin-header h1 {
     margin: 0;
-    font-size: 2rem;
+    font-size: 1.625rem;
     font-weight: 600;
-    color: var(--color-text);
+    color: var(--color-ink);
   }
   .header-subtitle {
     margin: 0.25rem 0 0;
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    color: var(--color-ink-muted);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
   }
   .header-ornament {
-    margin-top: 1rem;
-    height: 2px;
-    background: linear-gradient(90deg, var(--color-ink-blue), var(--color-gold-foil), var(--color-leather));
-    opacity: 0.3;
-    border-radius: 1px;
+    margin-top: 0.875rem;
+    height: 6px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 6'%3E%3Cpath d='M0 3 Q50 1 100 3 T200 3' stroke='%23E5E7EB' stroke-width='1' fill='none'/%3E%3C/svg%3E") no-repeat;
+    background-size: 100% 100%;
+    opacity: 0.8;
   }
 
   /* ========== ALERTS ========== */
@@ -1030,12 +1031,12 @@
 
   /* ========== BUTTONS ========== */
   button {
-    padding: 0.5rem 1rem;
+    padding: 0.4rem 0.875rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-soft);
     background: var(--color-paper);
-    color: var(--color-text);
-    font-size: 0.875rem;
+    color: var(--color-ink);
+    font-size: 0.8rem;
     cursor: pointer;
     transition: all var(--transition-smooth);
   }
@@ -1049,13 +1050,13 @@
     transform: none;
   }
   .btn-primary {
-    background: var(--color-ink-blue);
+    background: var(--color-ink);
     color: var(--color-paper);
-    border-color: var(--color-ink-blue);
+    border-color: var(--color-ink);
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--color-ink-light);
-    border-color: var(--color-ink-light);
+    background: var(--color-ink-soft);
+    border-color: var(--color-ink-soft);
   }
   .btn-secondary {
     background: var(--color-paper);
@@ -1064,51 +1065,57 @@
   .btn-danger {
     background: var(--color-paper);
     color: #b91c1c;
-    border-color: #fca5a5;
+    border-color: var(--color-error);
   }
   .btn-danger:hover:not(:disabled) {
     background: #fef2f2;
     border-color: #f87171;
   }
   .btn-sm {
-    padding: 0.375rem 0.75rem;
-    font-size: 0.75rem;
+    padding: 0.3rem 0.625rem;
+    font-size: 0.7rem;
   }
   .btn-icon {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.875rem;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.8rem;
     line-height: 1;
-    color: var(--color-text-muted);
+    color: var(--color-ink-muted);
     border: none;
     background: transparent;
   }
   .btn-icon:hover:not(:disabled) {
-    color: #b91c1c;
-    background: #fef2f2;
+    color: var(--color-accent-coral);
+    background: var(--color-paper-edge);
   }
   .btn-publish {
     display: flex;
     align-items: center;
     gap: 0.375rem;
+    background: var(--color-accent-coral);
+    border-color: var(--color-accent-coral);
+  }
+  .btn-publish:hover:not(:disabled) {
+    background: #d66a55;
+    border-color: #d66a55;
   }
   .publish-icon {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
   }
   .btn-add-slot {
-    margin-top: 1rem;
-    padding: 0.625rem;
-    font-size: 0.8rem;
+    margin-top: 0.75rem;
+    padding: 0.5rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    color: var(--color-text-muted);
-    border: 1px dashed var(--color-divider);
+    color: var(--color-ink-muted);
+    border: 1px dashed var(--color-border);
     background: transparent;
     width: 100%;
     transition: all 0.2s ease;
   }
   .btn-add-slot:hover:not(:disabled) {
-    background: var(--color-paper-dark);
-    border-color: var(--color-ink-blue);
-    color: var(--color-ink-blue);
+    background: var(--color-paper-edge);
+    border-color: var(--color-accent-coral);
+    color: var(--color-accent-coral);
     transform: none;
   }
 
@@ -1140,31 +1147,36 @@
     }
   }
 
-  /* ========== WEEKS PANEL (BOOK SPINES) ========== */
+  /* ========== WEEKS PANEL (INDEX CARDS) ========== */
   .weeks-panel {
     padding: 1rem;
     align-self: start;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-page);
   }
   .weeks-panel h2 {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: 1rem;
     font-weight: 600;
+    color: var(--color-ink);
   }
   .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.625rem;
     border-bottom: 1px solid var(--color-border);
   }
   .new-form {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    background: var(--color-paper-dark);
+    gap: 0.625rem;
+    padding: 0.875rem;
+    margin-bottom: 0.875rem;
+    background: var(--color-paper-edge);
     border-radius: var(--radius-soft);
     border: 1px dashed var(--color-border);
   }
@@ -1183,54 +1195,62 @@
   .week-spine button {
     width: 100%;
     text-align: left;
-    padding: 0.75rem;
+    padding: 0.625rem 0.75rem;
     border: none;
     background: transparent;
     display: flex;
     justify-content: space-between;
     align-items: center;
     border-left: 3px solid transparent;
+    font-size: 0.8rem;
   }
   .week-spine:hover {
-    background: var(--color-paper-dark);
+    background: var(--color-paper-edge);
   }
   .week-spine.active {
-    background: var(--color-paper-dark);
+    background: var(--color-paper-edge);
   }
   .week-spine.active button {
-    border-left-color: var(--color-ink-blue);
+    border-left-color: var(--color-accent-coral);
   }
   .week-spine.published button {
-    border-left-color: var(--color-gold-foil);
+    border-left-color: var(--color-accent-lavender);
   }
   .spine-date {
     font-weight: 500;
-    font-size: 0.9rem;
+    font-size: 0.8rem;
+    color: var(--color-ink);
   }
   .spine-badge {
-    font-size: 0.625rem;
+    font-size: 0.6rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-text-muted);
+    letter-spacing: 0.04em;
+    color: var(--color-ink-muted);
   }
   .spine-badge.pub {
-    color: var(--color-gold-foil);
+    color: var(--color-accent-lavender);
     font-weight: 600;
   }
   .empty-state {
-    padding: 2rem 1rem;
+    padding: 1.5rem 1rem;
     text-align: center;
-    color: var(--color-text-muted);
+    color: var(--color-ink-muted);
     font-style: italic;
+    font-size: 0.8rem;
   }
 
   /* ========== EDITOR PANEL ========== */
   .editor-panel {
-    padding: 1.5rem;
+    padding: 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-panel);
   }
   .editor-panel h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+    color: var(--color-ink);
   }
   .editor-header {
     display: flex;
@@ -1238,28 +1258,28 @@
     align-items: flex-start;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: 1.25rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 1rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px dashed var(--color-border);
   }
   .editor-title {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.625rem;
   }
   .status-badge {
-    font-size: 0.7rem;
-    padding: 0.25rem 0.625rem;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
     border-radius: 2px;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    background: var(--color-paper-dark);
-    color: var(--color-text-muted);
+    letter-spacing: 0.04em;
+    background: var(--color-paper-edge);
+    color: var(--color-ink-muted);
   }
   .status-badge.published {
-    background: rgba(201, 168, 87, 0.15);
-    color: var(--color-leather);
+    background: rgba(155, 139, 184, 0.15);
+    color: var(--color-accent-lavender);
   }
   .status-badge.live-edit {
     background: #fef2f2;
@@ -1389,38 +1409,40 @@
     }
   }
   .day-card {
-    padding: 1.25rem;
+    padding: 1rem;
     display: flex;
     flex-direction: column;
     height: 100%;
-    min-height: 200px;
+    min-height: 180px;
+    background: var(--color-paper);
     border: 1px solid var(--color-border);
+    border-radius: var(--radius-soft);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   .day-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-ambient);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-page-hover);
   }
   .day-card .day-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 1rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1.5px solid var(--color-border);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--color-border);
   }
   .day-name {
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     font-weight: 600;
-    color: var(--color-ink-blue);
+    color: var(--color-ink);
     text-transform: capitalize;
   }
   .day-date-label {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.7rem;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.65rem;
     font-weight: 500;
-    color: var(--color-text-muted);
-    background: var(--color-paper-dark);
+    color: var(--color-ink-muted);
+    background: var(--color-paper-edge);
     border-radius: 2px;
     font-family: var(--font-mono, monospace);
     letter-spacing: 0.02em;
@@ -1591,11 +1613,16 @@
   .categories-panel {
     padding: 1rem;
     align-self: start;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-page);
   }
   .categories-panel h2 {
     margin: 0;
-    font-size: 1rem;
+    font-size: 0.9rem;
     font-weight: 600;
+    color: var(--color-ink);
   }
   .category-form {
     display: flex;

@@ -23,78 +23,118 @@
 <style>
   .admin-layout {
     min-height: 100vh;
-    background: var(--color-paper-edge);
-    background-image: radial-gradient(circle at center, transparent, rgba(93, 64, 55, 0.05));
-    border-top: 4px solid var(--color-ink-blue);
+    display: flex;
+    flex-direction: column;
+    background: var(--color-paper-warm);
   }
 
   .admin-nav {
     background: var(--color-paper);
-    color: var(--color-ink-blue);
-    padding: 0.75rem 2rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow-page);
+    padding: 0.625rem 1rem;
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: 100;
+    box-shadow: var(--shadow-page);
+  }
+
+  .nav-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
   }
 
   .nav-brand {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    color: var(--color-ink-blue);
+    gap: 0.5rem;
     text-decoration: none;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    color: var(--color-ink);
   }
 
   .brand-icon {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  .brand-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
   }
 
   .nav-links {
     display: flex;
-    gap: 1.25rem;
+    gap: 0.25rem;
   }
 
   .nav-link {
-    color: var(--color-text-muted);
+    padding: 0.4rem 0.625rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
     text-decoration: none;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding: 0.5rem 0;
-    border-bottom: 2px solid transparent;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 3px;
+    transition: all var(--transition-smooth);
+    border: 1px solid transparent;
   }
 
   .nav-link:hover {
-    color: var(--color-ink-blue);
-    border-bottom-color: var(--color-gold-foil);
+    color: var(--color-ink);
+    background: var(--color-paper-edge);
   }
 
   .nav-link.active {
-    color: var(--color-ink-blue);
-    border-bottom-color: var(--color-ink-blue);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-page);
   }
 
-  .nav-link-external {
-    opacity: 0.7;
-  }
-
-  .nav-link-external:hover {
-    opacity: 1;
+  .nav-link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
   }
 
   .admin-main {
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 2rem 1.5rem;
+    flex: 1;
+    background: var(--color-paper-warm);
+    padding: 1.5rem 1rem;
+    position: relative;
+  }
+
+  /* Subtle ruled lines in admin background */
+  .admin-main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        var(--color-rule-blue-soft) 27px,
+        var(--color-rule-blue-soft) 28px
+      );
+    background-size: 100% 28px;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
+  @media (min-width: 640px) {
+    .admin-nav {
+      padding: 0.75rem 1.5rem;
+    }
+
+    .nav-link {
+      padding: 0.5rem 0.875rem;
+      font-size: 0.75rem;
+    }
+
+    .admin-main {
+      padding: 2rem 1.5rem;
+    }
   }
 </style>

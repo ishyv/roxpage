@@ -163,6 +163,38 @@
     justify-content: center;
     padding: 4rem 1.5rem;
     overflow: hidden;
+    position: relative;
+  }
+
+  /* Notebook ruled background for hero */
+  .hero-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        var(--color-rule-blue-soft) 27px,
+        var(--color-rule-blue-soft) 28px
+      );
+    background-size: 100% 28px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Margin line */
+  .hero-section::after {
+    content: '';
+    position: absolute;
+    left: max(24px, 5%);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-margin-red-soft);
+    opacity: 0.5;
+    pointer-events: none;
   }
 
   .hero-book-spread {
@@ -172,6 +204,7 @@
     max-width: 1200px;
     width: 100%;
     position: relative;
+    z-index: 1;
   }
 
   @media (min-width: 1024px) {
@@ -204,43 +237,59 @@
 
   .chapter-label {
     display: inline-block;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--color-text-muted);
+    color: var(--color-accent-coral);
     margin-bottom: 0.75rem;
+    padding: 3px 10px;
+    background: linear-gradient(to bottom, transparent 40%, rgba(224, 123, 103, 0.15) 40%, rgba(224, 123, 103, 0.15) 85%, transparent 85%);
+    border-radius: 2px;
   }
 
   .hero-name {
     font-size: clamp(2.5rem, 8vw, 4rem);
     font-weight: 600;
-    color: var(--color-text);
+    color: var(--color-ink);
     line-height: 1.1;
     margin: 0 0 0.75rem 0;
+    position: relative;
+    display: inline-block;
+  }
+
+  /* Brush underline on name */
+  .hero-name::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 60%;
+    height: 6px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cpath d='M0 6 Q20 2 40 5 T80 3 T100 5' stroke='%23E07B67' stroke-width='2.5' fill='none' stroke-linecap='round' opacity='0.5'/%3E%3C/svg%3E") no-repeat;
+    background-size: 100% 100%;
   }
 
   .hero-tagline {
     font-size: clamp(1.125rem, 3.5vw, 1.5rem);
     font-weight: 400;
     font-style: italic;
-    color: var(--color-ink-light);
+    color: var(--color-ink-soft);
     margin: 0 0 1.5rem 0;
     line-height: 1.4;
   }
 
   .hero-intro {
-    font-size: 1rem;
-    color: var(--color-text);
+    font-size: 0.95rem;
+    color: var(--color-ink-soft);
     line-height: 1.7;
     margin: 0 0 2rem 0;
-    opacity: 0.85;
   }
 
   .hero-ctas {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 0.75rem;
+    gap: 0.625rem;
   }
 
   @media (min-width: 640px) {
@@ -253,46 +302,54 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem 1.25rem;
+    padding: 0.625rem 1rem;
     border-radius: 3px;
     font-family: var(--font-family-sans);
-    font-size: 0.875rem;
+    font-size: 0.8rem;
     font-weight: 500;
     text-decoration: none;
     transition: all var(--transition-smooth);
+    border: 1px solid transparent;
   }
 
   .cta-primary {
-    background: var(--color-text);
+    background: var(--color-ink);
     color: var(--color-paper);
+    border-color: var(--color-ink);
   }
 
   .cta-primary:hover {
-    background: var(--color-ink-blue);
+    background: var(--color-ink-soft);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-page-hover);
   }
 
   .cta-secondary {
-    background: var(--color-leather);
-    color: var(--color-paper);
+    background: var(--color-accent-coral);
+    color: white;
+    border-color: var(--color-accent-coral);
   }
 
   .cta-secondary:hover {
-    background: #7d5c4a;
+    background: #d66a55;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-page-hover);
   }
 
   .cta-tertiary {
-    background: transparent;
-    color: var(--color-ink-blue);
-    border: 1px solid var(--color-warm-gray);
+    background: var(--color-paper);
+    color: var(--color-ink-soft);
+    border: 1px solid var(--color-border);
   }
 
   .cta-tertiary:hover {
-    background: var(--color-paper-edge);
-    border-color: var(--color-ink-blue);
+    background: var(--color-paper-dark);
+    border-color: var(--color-ink-muted);
+    transform: translateY(-1px);
   }
 
   .hero-cta:focus-visible {
-    outline: 2px solid var(--color-sky-blue);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 
@@ -306,7 +363,7 @@
 
   .portrait-frame {
     position: relative;
-    max-width: min(380px, 90vw);
+    max-width: min(360px, 85vw);
     width: 100%;
     aspect-ratio: 3/4;
   }
@@ -314,9 +371,9 @@
   .portrait-matte {
     width: 100%;
     height: 100%;
-    background: var(--color-paper-edge);
-    border: min(8px, 2vw) solid var(--color-paper);
-    box-shadow: var(--shadow-book-spread);
+    background: var(--color-paper);
+    border: 6px solid var(--color-paper);
+    box-shadow: var(--shadow-panel), 0 0 0 1px var(--color-border);
     border-radius: 2px;
     overflow: hidden;
   }
@@ -330,76 +387,81 @@
 
   .paper-tape {
     position: absolute;
-    width: clamp(40px, 10vw, 60px);
-    height: clamp(15px, 3.5vw, 20px);
-    background: rgba(247, 243, 234, 0.8);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    width: clamp(44px, 12vw, 56px);
+    height: clamp(16px, 4vw, 20px);
+    background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(245,243,239,0.85) 50%, rgba(255,255,255,0.6) 100%);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    z-index: 10;
   }
 
   .tape-tl {
-    top: -5px;
-    left: 10%;
-    transform: rotate(-8deg);
+    top: -8px;
+    left: 12%;
+    transform: rotate(-6deg);
   }
 
   .tape-br {
-    bottom: -5px;
-    right: 10%;
-    transform: rotate(5deg);
+    bottom: -8px;
+    right: 12%;
+    transform: rotate(4deg);
   }
 
-  /* Floating Bookmark */
+  /* Floating Bookmark - now more like a sticky tab */
   .floating-bookmark {
     position: absolute;
-    top: -1rem;
-    right: 5%;
-    width: 20px;
+    top: -0.5rem;
+    right: 8%;
+    width: 18px;
     z-index: 10;
     display: block;
   }
 
   .bookmark-sway {
-    animation: sway 6s ease-in-out infinite;
+    animation: sway 8s ease-in-out infinite;
     transform-origin: top center;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .bookmark-sway {
+      animation: none;
+    }
+  }
+
   @keyframes sway {
-    0%, 100% { transform: rotate(-1deg); }
-    50% { transform: rotate(1deg); }
+    0%, 100% { transform: rotate(-0.5deg); }
+    50% { transform: rotate(0.5deg); }
   }
 
-  @keyframes drip {
-    0%, 100% { transform: scale(0.8) translateY(0); }
-    50% { transform: scale(0.82, 0.95) translateY(20px); }
-  }
-
-  /* Ink Blot Effect */
+  /* Doodle cluster - corner decoration */
   .ink-blot-container {
     position: absolute;
-    top: -20%;
-    left: 20%;
-    width: 300px;
-    height: 300px;
+    top: 5%;
+    right: 5%;
+    width: 80px;
+    height: 80px;
     pointer-events: none;
     z-index: 0;
     opacity: 0.06;
-    filter: blur(40px);
   }
 
   .ink-blot {
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle, var(--color-ink-blue) 0%, transparent 70%);
-    border-radius: 50%;
-    transform: scale(0.8);
-    animation: drip 12s ease-in-out infinite;
-    transform-origin: top center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='20' cy='20' r='8' fill='%23E07B67'/%3E%3Ccircle cx='50' cy='30' r='5' fill='%239B8BB8'/%3E%3Cpath d='M70 15 L75 25 L65 25 Z' fill='%23D4A84B'/%3E%3Ccircle cx='80' cy='50' r='6' fill='%23E07B67' opacity='0.7'/%3E%3Cpath d='M30 60 Q40 50 50 60' stroke='%239B8BB8' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
   }
 
   @media (min-width: 1024px) {
     .floating-bookmark {
-      width: 28px;
-      right: calc(50% - 14px);
+      width: 24px;
+      right: calc(50% - 12px);
+    }
+    
+    .ink-blot-container {
+      width: 100px;
+      height: 100px;
+      opacity: 0.05;
     }
   }
 

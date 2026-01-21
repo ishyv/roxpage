@@ -157,7 +157,19 @@
 <style>
   .schedule-section {
     padding: 4rem 1.5rem;
-    background: var(--color-paper-edge);
+    background: var(--color-paper-warm);
+    position: relative;
+  }
+
+  /* Subtle screentone pattern in background */
+  .schedule-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, var(--color-ink) 0.5px, transparent 0.5px);
+    background-size: 8px 8px;
+    opacity: 0.02;
+    pointer-events: none;
   }
 
   .schedule-container {
@@ -176,12 +188,13 @@
     top: 0;
     bottom: 0;
     width: 1px;
-    background: var(--color-border);
+    background: var(--color-rule-blue);
     transform: scaleY(0);
     transform-origin: top;
     transition: transform 1.5s var(--motion-ease-premium, cubic-bezier(0.2, 0.8, 0.2, 1));
     z-index: 0;
     display: none;
+    opacity: 0.5;
   }
 
   .schedule-wrapper:global(.reveal-active) .schedule-timeline {
@@ -204,54 +217,80 @@
   }
 
   .schedule-title {
-    font-size: 2rem;
+    font-size: 1.75rem;
     font-weight: 600;
-    color: var(--color-text);
+    color: var(--color-ink);
     margin: 0;
+    position: relative;
+    display: inline-block;
+  }
+
+  /* Marker highlight on title */
+  .schedule-title::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: -4px;
+    right: -4px;
+    height: 8px;
+    background: var(--color-postit-yellow);
+    opacity: 0.5;
+    z-index: -1;
+    border-radius: 2px;
   }
 
   .due-date-label {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
+    font-size: 0.7rem;
+    color: var(--color-ink-muted);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
+    padding: 6px 10px;
+    background: var(--color-paper);
+    border: 1px dashed var(--color-border);
+    border-radius: 2px;
   }
 
   .timezone {
-    font-size: 0.625rem;
-    opacity: 0.7;
+    font-size: 0.6rem;
+    opacity: 0.8;
   }
 
   .schedule-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 0.875rem;
   }
 
   @media (min-width: 640px) {
     .schedule-grid {
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
     }
   }
 
   .day-card {
     background: var(--color-paper);
-    border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    padding: 1rem;
     transition: all var(--transition-smooth);
     display: flex;
     flex-direction: column;
     height: 100%;
+    position: relative;
   }
 
-  @media (max-width: 1024px) {
-    .day-card {
-      padding: 1rem;
-    }
+  /* Top edge highlight */
+  .day-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.8);
   }
 
   @media (max-width: 768px) {
@@ -263,31 +302,33 @@
   }
 
   .day-card:hover:not(.off) {
-    box-shadow: var(--shadow-page);
+    box-shadow: var(--shadow-page-hover);
     transform: translateY(-2px);
   }
 
   .day-card.off {
-    opacity: 0.6;
+    opacity: 0.5;
+    background: var(--color-paper-edge);
   }
 
   .day-header {
     display: flex;
     flex-direction: column;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.625rem;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid var(--color-border);
   }
 
   .day-name {
-    font-size: 1.125rem;
+    font-size: 1rem;
     font-weight: 600;
-    color: var(--color-text);
+    color: var(--color-ink);
   }
 
   .day-date {
-    font-size: 0.625rem;
-    color: var(--color-text-muted);
+    font-size: 0.6rem;
+    color: var(--color-ink-muted);
+    letter-spacing: 0.02em;
   }
 
   .day-slots {
@@ -299,26 +340,29 @@
   .slot-item {
     display: flex;
     flex-direction: column;
-    padding-left: 0.5rem;
-    border-left: 2px solid var(--slot-color, var(--color-ink-blue));
+    padding-left: 0.625rem;
+    border-left: 3px solid var(--slot-color, var(--color-accent-coral));
+    border-radius: 0 2px 2px 0;
+    background: linear-gradient(to right, rgba(0,0,0,0.01), transparent 20%);
   }
 
   .slot-time {
-    font-size: 0.625rem;
+    font-size: 0.6rem;
     font-weight: 600;
-    color: var(--color-warm-gray);
+    color: var(--color-ink-muted);
+    letter-spacing: 0.02em;
   }
 
   .slot-title {
-    font-size: 0.875rem;
-    color: var(--color-text);
+    font-size: 0.8rem;
+    color: var(--color-ink);
     line-height: 1.4;
     font-weight: 500;
   }
 
   .slot-off {
     font-size: 0.75rem;
-    color: var(--color-warm-gray);
+    color: var(--color-ink-faint);
     font-style: italic;
   }
 
@@ -326,10 +370,10 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem;
-    margin-top: 2rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--color-border);
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--color-border);
   }
 
   @media (max-width: 480px) {

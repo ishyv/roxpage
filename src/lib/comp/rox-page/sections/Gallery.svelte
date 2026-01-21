@@ -93,6 +93,8 @@
 <style>
   .gallery-section {
     padding: 4rem 1.5rem;
+    background: var(--color-paper);
+    position: relative;
   }
 
   .gallery-container {
@@ -101,52 +103,67 @@
   }
 
   .gallery-title {
-    font-size: 2rem;
+    font-size: 1.75rem;
     font-weight: 600;
-    color: var(--color-ink-blue);
+    color: var(--color-ink);
     text-align: center;
     margin: 0 0 0.5rem 0;
   }
 
   .gallery-subtitle {
-    font-size: 0.875rem;
-    color: var(--color-warm-gray);
+    font-size: 0.8rem;
+    color: var(--color-ink-muted);
     text-align: center;
-    margin: 0 0 2.5rem 0;
+    margin: 0 0 2rem 0;
   }
 
   .polaroid-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 200px;
-    gap: 1.5rem;
-    padding: 1rem;
+    grid-auto-rows: 180px;
+    gap: 1.25rem;
+    padding: 0.5rem;
   }
 
   .polaroid-frame {
-    background: var(--card-bg, var(--color-paper));
-    /* Force background to cover the entire area if it's a gradient */
-    background-size: cover;
-    padding: 0.75rem 0.75rem 2.25rem;
-    border: 1px solid var(--color-paper-edge);
-    box-shadow: var(--shadow-polaroid);
+    background: var(--color-paper);
+    padding: 6px 6px 24px;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-sticky);
     cursor: pointer;
     transform: rotate(var(--rotation, 0deg));
     transition:
       transform var(--transition-bounce),
-      box-shadow var(--transition-smooth),
-      background var(--transition-smooth);
+      box-shadow var(--transition-smooth);
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
+    position: relative;
   }
 
-  /* Variations */
+  /* Tape on top corners */
+  .polaroid-frame::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 15%;
+    width: 32px;
+    height: 14px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(245,243,239,0.8) 50%, rgba(255,255,255,0.5) 100%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    transform: rotate(-3deg);
+    z-index: 5;
+    opacity: 0.9;
+  }
+
+  /* Variations - simplified for notebook theme */
   .theme-classic { border-radius: 2px; }
-  .theme-ink { border-radius: 0; border-left: 3px solid var(--card-accent); }
-  .theme-warm { border-radius: 8px 2px; border-style: double; border-width: 3px; border-color: var(--card-accent); }
-  .theme-accent { border-radius: 2px 8px; border: 1px dashed var(--card-accent); }
-  .theme-gold { border-radius: 4px; border-bottom: 2px solid var(--card-accent); }
+  .theme-ink { border-radius: 0; border-left: 2px solid var(--color-accent-coral); }
+  .theme-warm { border-radius: 3px; }
+  .theme-accent { border-radius: 2px; border: 1px dashed var(--color-border); }
+  .theme-gold { border-radius: 2px; border-bottom: 2px solid var(--color-accent-lavender); }
+  .theme-mist { border-radius: 2px; border-top: 2px solid var(--color-rule-blue); }
+  .theme-nature { border-radius: 2px; border-right: 2px solid var(--color-swatch-green); }
 
   .polaroid-frame.size-large {
     grid-column: span 2;
@@ -169,17 +186,17 @@
   }
 
   .polaroid-frame:hover {
-    transform: rotate(0deg) scale(1.02);
-    box-shadow: var(--shadow-page-hover);
+    transform: rotate(0deg) scale(1.02) translateY(-2px);
+    box-shadow: var(--shadow-lift);
     z-index: 10;
   }
 
   .polaroid-frame:hover .gallery-img {
-    transform: scale(1.05);
+    transform: scale(1.03);
   }
 
   .polaroid-frame:focus-visible {
-    outline: 2px solid var(--color-sky-blue);
+    outline: 2px solid var(--color-focus);
     outline-offset: 4px;
   }
 
@@ -187,8 +204,8 @@
     flex: 1;
     width: 100%;
     overflow: hidden;
-    margin-bottom: 0.5rem;
     position: relative;
+    border-radius: 1px;
   }
 
   .gallery-img {
@@ -204,8 +221,8 @@
     height: 100%;
     background: linear-gradient(
       135deg,
-      hsl(var(--hue, 220), 30%, 85%) 0%,
-      hsl(calc(var(--hue, 220) + 20), 25%, 75%) 100%
+      var(--color-paper-dark) 0%,
+      var(--color-paper-edge) 100%
     );
     display: flex;
     align-items: center;
@@ -213,24 +230,30 @@
   }
 
   .placeholder-icon {
-    font-size: 2.5rem;
-    opacity: 0.5;
+    font-size: 2rem;
+    opacity: 0.3;
   }
 
   .polaroid-caption {
-    font-size: 0.75rem;
-    color: var(--color-ink-blue);
+    font-size: 0.7rem;
+    color: var(--color-ink-muted);
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    margin-top: 4px;
   }
 
   @media (max-width: 768px) {
     .polaroid-grid {
       grid-template-columns: repeat(2, 1fr);
-      grid-auto-rows: 180px;
+      grid-auto-rows: 160px;
       gap: 1rem;
+    }
+    
+    .polaroid-frame::before {
+      width: 28px;
+      height: 12px;
     }
   }
 </style>

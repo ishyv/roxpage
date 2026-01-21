@@ -332,40 +332,63 @@
 <style>
   .lore-section {
     padding: 4rem 1rem;
+    background: var(--color-paper-edge);
+    position: relative;
+  }
+
+  /* Notebook ruled lines in background */
+  .lore-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        var(--color-rule-blue-soft) 27px,
+        var(--color-rule-blue-soft) 28px
+      );
+    background-size: 100% 28px;
+    opacity: 0.25;
+    pointer-events: none;
   }
 
   .lore-container {
     max-width: 700px;
     margin: 0 auto;
     width: 100%;
+    position: relative;
+    z-index: 1;
   }
 
   .lore-title {
-    font-size: clamp(1.75rem, 6vw, 2rem);
+    font-size: clamp(1.6rem, 5vw, 1.875rem);
     font-weight: 600;
-    color: var(--color-text);
+    color: var(--color-ink);
     text-align: center;
     margin: 0 0 0.5rem 0;
   }
 
   .lore-subtitle {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    color: var(--color-ink-muted);
     text-align: center;
     margin: 0 0 2rem 0;
+    font-style: italic;
   }
 
   .chapters-list {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.625rem;
   }
 
   .chapter-item {
     position: relative;
     background: var(--color-paper);
-    border: 1px solid var(--color-paper-edge);
-    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
     overflow: hidden;
     transition: all var(--transition-smooth);
   }
@@ -379,26 +402,25 @@
   }
 
   .chapter-item:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-    transform: translateY(-2px);
+    box-shadow: var(--shadow-page);
+    transform: translateY(-1px);
   }
 
   .chapter-item.open {
     box-shadow: var(--shadow-page-hover);
     border-color: var(--chapter-accent);
-    background: var(--chapter-bg);
   }
 
   .chapter-flourish {
     position: absolute;
-    top: -20px;
-    right: -20px;
-    width: clamp(60px, 15vw, 100px);
-    height: clamp(60px, 15vw, 100px);
+    top: -15px;
+    right: -15px;
+    width: clamp(50px, 12vw, 80px);
+    height: clamp(50px, 12vw, 80px);
     pointer-events: none;
     color: var(--chapter-accent);
     z-index: 0;
-    opacity: 0.6;
+    opacity: 0.4;
   }
 
   .flourish-svg {
@@ -406,10 +428,11 @@
     height: 100%;
   }
 
-  /* Specific Layout Refinements */
-  .theme-seal { border-radius: 8px 2px; }
-  .theme-stamp { border-radius: 0; border: 1px dashed var(--color-border); }
-  .theme-quill { border-radius: 2px 12px; }
+  /* Tab-like styling for chapters */
+  .theme-seal { border-radius: 3px; border-left: 3px solid var(--chapter-accent); }
+  .theme-ink { border-radius: 3px; border-left: 3px solid var(--chapter-accent); }
+  .theme-stamp { border-radius: 3px; border: 1px dashed var(--color-border); border-left: 3px solid var(--chapter-accent); }
+  .theme-quill { border-radius: 3px; border-left: 3px solid var(--chapter-accent); }
 
   .chapter-header {
     width: 100%;
