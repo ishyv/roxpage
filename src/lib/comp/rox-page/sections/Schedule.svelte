@@ -48,7 +48,7 @@
     off: "var(--color-warm-gray)",
   };
 
-  const accuracyPercent = Math.round((accuracyRate ?? 0.75) * 100);
+  const accuracyPercent = $derived(Math.round((accuracyRate ?? 0.75) * 100));
 </script>
 
 <section id="schedule" class="schedule-section {className} relative overflow-hidden">
@@ -190,8 +190,14 @@
 
   .schedule-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: 1fr;
     gap: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .schedule-grid {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    }
   }
 
   .day-card {
@@ -203,6 +209,12 @@
     display: flex;
     flex-direction: column;
     height: 100%;
+  }
+
+  @media (max-width: 1024px) {
+    .day-card {
+      padding: 1rem;
+    }
   }
 
   @media (max-width: 768px) {
@@ -297,7 +309,7 @@
     border-radius: 50%;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .schedule-grid {
       grid-template-columns: repeat(7, 1fr);
     }

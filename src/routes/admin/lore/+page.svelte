@@ -227,9 +227,12 @@
 </script>
 
 <div class="admin-page">
-  <header class="page-header paper-surface depth-1">
+  <header class="page-header paper-surface depth-2">
+    <div class="header-decoration left"></div>
+    <div class="header-decoration right"></div>
     <h1 class="font-serif">Lore Chronicles</h1>
-    <p class="header-subtitle font-sans">Manage lore cards, view edit history, and moderate users</p>
+    <div class="header-divider"></div>
+    <p class="header-subtitle font-sans">Index of Histories & Card Metadata</p>
   </header>
 
   <AdminAuth bind:this={adminAuth} onConnect={handleConnect} onDisconnect={handleDisconnect}>
@@ -244,14 +247,17 @@
           <h2 class="panel-title font-serif">Chapters</h2>
           <ul class="card-list">
             {#each cards as card}
-              <li>
+              <li class="card-list-item">
                 <button
-                  class="card-item"
+                  class="card-item paper-surface depth-1"
                   class:selected={selectedCard?.key === card.key}
                   onclick={() => selectedCard = card}
                 >
-                  <span class="card-key">{card.key}</span>
-                  <span class="card-title">{card.title}</span>
+                  <div class="card-accent"></div>
+                  <div class="card-content">
+                    <span class="card-key font-sans">{card.key}</span>
+                    <span class="card-title font-serif">{card.title}</span>
+                  </div>
                 </button>
               </li>
             {/each}
@@ -263,23 +269,25 @@
           {#if selectedCard}
             <div class="card-detail">
               <header class="detail-header">
-                <div>
+                <div class="header-actions">
                   <h2 class="font-serif">{selectedCard.title}</h2>
-                  <p class="detail-key">Key: <code>{selectedCard.key}</code></p>
+                  <p class="detail-key font-sans">Index: <span class="bg-paper-dark px-2 py-0.5 rounded text-[0.65rem]">{selectedCard.key}</span></p>
                 </div>
-                <button class="btn-reset" onclick={() => resetCard(selectedCard!.key)} disabled={loading}>
+                <button class="btn-reset font-sans" onclick={() => resetCard(selectedCard!.key)} disabled={loading}>
                   Reset to Default
                 </button>
               </header>
 
               <div class="detail-content">
                 <h3 class="section-title font-serif">Current Content</h3>
-                <p class="content-preview">{selectedCard.content}</p>
+                <div class="content-paper paper-surface depth-1">
+                  <p class="content-preview">{selectedCard.content}</p>
+                </div>
                 {#if selectedCard.updatedBy}
-                  <p class="detail-meta">
-                    Last edit by: <code>{maskId(selectedCard.updatedBy.editorId)}</code> 
-                    (IP: <code>{maskId(selectedCard.updatedBy.ipHash)}</code>)
-                    at {formatDate(selectedCard.updatedAt)}
+                  <p class="detail-meta font-sans">
+                    Last edit by: <button title="Click to copy full ID" onclick={() => copyToClipboard(selectedCard?.updatedBy?.editorId || '', 'Editor ID')} class="meta-code">{maskId(selectedCard.updatedBy.editorId)}</button>
+                    (IP: <button title="Click to copy full IP" onclick={() => copyToClipboard(selectedCard?.updatedBy?.ipHash || '', 'IP Hash')} class="meta-code">{maskId(selectedCard.updatedBy.ipHash)}</button>)
+                    <span class="meta-date">at {formatDate(selectedCard.updatedAt)}</span>
                   </p>
                 {/if}
               </div>
@@ -287,7 +295,11 @@
               <div class="history-section">
                 <h3 class="section-title font-serif">Edit History ({selectedCard.history.length})</h3>
                 {#if selectedCard.history.length === 0}
-                  <p class="empty-state">No edit history yet</p>
+                  <div class="empty-state history-empty paper-surface">
+                    <div class="empty-icon text-3xl opacity-20 mb-2">📜</div>
+                    <p class="font-serif italic opacity-60">The archives are currently silent...</p>
+                    <p class="text-[0.65rem] opacity-40 uppercase tracking-widest mt-1">No past revisions recorded</p>
+                  </div>
                 {:else}
                   <ul class="history-list">
                     {#each selectedCard.history.slice().reverse() as entry, i}
@@ -299,20 +311,21 @@
                         </div>
                         <div class="history-body">
                           <p class="history-change">
-                            <strong>Title:</strong> "{entry.prevTitle}" → "{entry.newTitle}"
+                            <span class="history-label">Title:</span> "{entry.prevTitle}" → "{entry.newTitle}"
                           </p>
-                          <p class="history-meta">
-                            Editor: <code title="Click to copy full ID" onclick={() => copyToClipboard(entry.editorId || '', 'Editor ID')} class="cursor-pointer">{maskId(entry.editorId)}</code> 
-                            | IP: <code title="Click to copy full IP" onclick={() => copyToClipboard(entry.ipHash || '', 'IP Hash')} class="cursor-pointer">{maskId(entry.ipHash)}</code>
+                          <div class="history-meta font-sans">
+                            <span class="meta-label">Editor:</span> <button title="Click to copy full ID" onclick={() => copyToClipboard(entry.editorId || '', 'Editor ID')} class="meta-code">{maskId(entry.editorId)}</button>
+                            <span class="meta-sep">|</span>
+                            <span class="meta-label">IP:</span> <button title="Click to copy full IP" onclick={() => copyToClipboard(entry.ipHash || '', 'IP Hash')} class="meta-code">{maskId(entry.ipHash)}</button>
                             {#if entry.editorId || entry.ipHash}
                               <button 
-                                class="btn-prefill-block ml-2" 
+                                class="btn-prefill-block ml-3" 
                                 onclick={() => prefillBlockForm(entry.editorId, entry.ipHash)}
                               >
                                 Stamp Ban
                               </button>
                             {/if}
-                          </p>
+                          </div>
                         </div>
                         {#if entry.action === 'edit'}
                           <button 
@@ -403,7 +416,10 @@
               </li>
             {/each}
             {#if blocks.length === 0}
-              <p class="empty-state">No active blocks</p>
+              <div class="empty-state blocks-empty">
+                <div class="empty-icon text-2xl opacity-20 mb-1">🛡️</div>
+                <p class="font-serif italic opacity-50">No active restrictions</p>
+              </div>
             {/if}
           </ul>
         </aside>
@@ -414,42 +430,77 @@
 
 <style>
   .admin-page {
-    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
   }
 
   .page-header {
     text-align: center;
-    padding: 2rem;
-    margin-bottom: 1.5rem;
+    padding: 1.5rem;
+    margin-bottom: 0.5rem;
+    position: relative;
+    background-image: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+  }
+
+  .header-decoration {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    opacity: 0.2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232C3E50' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2L9 8l1 4 2 2 2-2 1-4-3-6zM12 22v-8M9 22h6'/%3E%3C/svg%3E");
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+
+  .header-decoration.left { left: 2rem; }
+  .header-decoration.right { right: 2rem; transform: translateY(-50%) scaleX(-1); }
+
+  .header-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--color-border);
+    margin: 0.75rem auto;
+    position: relative;
+  }
+
+  .header-divider::after {
+    content: '◈';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--color-paper);
+    padding: 0 0.5rem;
+    font-size: 0.6rem;
+    color: var(--color-border);
   }
 
   .page-header h1 {
     margin: 0;
-    font-size: 1.75rem;
-    color: var(--color-text);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-ink-blue);
   }
 
   .header-subtitle {
-    margin: 0.5rem 0 0;
-    font-size: 0.875rem;
+    margin: 0;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
     color: var(--color-text-muted);
-  }
-
-  .error-banner {
-    padding: 0.75rem 1rem;
-    margin-bottom: 1rem;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    border-radius: 4px;
-    color: #b91c1c;
-    font-size: 0.875rem;
+    font-weight: 500;
   }
 
   .content-grid {
     display: grid;
-    grid-template-columns: 200px 1fr 280px;
-    gap: 1.5rem;
+    grid-template-columns: 260px 1fr 320px;
+    gap: 2rem;
     align-items: start;
+    min-height: 700px;
   }
 
   @media (max-width: 1200px) {
@@ -476,41 +527,66 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: 1rem;
+  }
+
+  .card-list-item {
+    perspective: 1000px;
   }
 
   .card-item {
     width: 100%;
-    padding: 0.625rem 0.75rem;
+    position: relative;
+    padding: 0;
     text-align: left;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 2px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    overflow: hidden;
   }
 
   .card-item:hover {
-    background: var(--color-paper-dark);
+    transform: translateX(4px) translateY(-2px);
+    box-shadow: 0 4px 12px rgba(93, 64, 55, 0.1);
   }
 
   .card-item.selected {
-    background: var(--color-sky-blue);
+    transform: translateX(8px);
     border-color: var(--color-ink-blue);
+    box-shadow: -4px 4px 12px rgba(44, 62, 80, 0.12);
+  }
+
+  .card-accent {
+    width: 4px;
+    background: var(--color-border);
+    transition: background 0.3s ease;
+  }
+
+  .card-item.selected .card-accent {
+    background: var(--color-ink-blue);
+  }
+
+  .card-content {
+    padding: 0.75rem 1rem;
+    flex: 1;
   }
 
   .card-key {
     display: block;
     font-size: 0.65rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.1em;
     color: var(--color-text-muted);
+    margin-bottom: 0.125rem;
   }
 
   .card-title {
     display: block;
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 600;
     color: var(--color-text);
   }
 
@@ -522,27 +598,26 @@
   .detail-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 1.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-border);
+    align-items: center;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px solid var(--color-paper-edge);
   }
 
   .detail-header h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.5rem;
+    font-weight: 700;
   }
 
   .detail-key {
     margin: 0.25rem 0 0;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     color: var(--color-text-muted);
   }
 
-  .detail-key code {
+  .bg-paper-dark {
     background: var(--color-paper-dark);
-    padding: 0.125rem 0.375rem;
-    border-radius: 2px;
   }
 
   .section-title {
@@ -552,27 +627,55 @@
     color: var(--color-text);
   }
 
+  .content-paper {
+    padding: 2rem;
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.4), transparent),
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-blend-mode: overlay;
+    position: relative;
+    border-radius: 2px;
+  }
+
   .content-preview {
     margin: 0;
-    padding: 1rem;
-    background: var(--color-paper-dark);
-    border-radius: 4px;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    white-space: pre-wrap;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--color-text);
+    position: relative;
+    z-index: 1;
   }
 
   .detail-meta {
-    margin: 0.75rem 0 0;
+    margin: 1.25rem 0 0;
     font-size: 0.75rem;
     color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
   }
 
-  .detail-meta code {
+  .meta-code {
     background: var(--color-paper-dark);
-    padding: 0.125rem 0.25rem;
-    border-radius: 2px;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 0.7rem;
+    color: var(--color-ink-blue);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .meta-code:hover {
+    background: var(--color-paper);
+    border-color: var(--color-ink-blue);
+    color: var(--color-ink-blue);
+  }
+
+  .meta-date {
+    opacity: 0.8;
   }
 
   .detail-content {
@@ -593,66 +696,99 @@
   }
 
   .history-item {
-    padding: 0.875rem;
-    background: var(--color-paper-dark);
+    padding: 1.25rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
     border-radius: 4px;
-    border-left: 3px solid var(--color-border);
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    transition: all 0.2s ease;
+  }
+
+  .history-item:hover {
+    border-color: var(--color-border);
+    box-shadow: 0 4px 12px rgba(93, 64, 55, 0.08);
+    transform: translateY(-1px);
   }
 
   .history-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
   }
 
   .history-action {
-    font-size: 0.65rem;
+    font-size: 0.6rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 0.125rem 0.5rem;
-    border-radius: 2px;
-    background: var(--color-paper);
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.75rem;
+    border-radius: 99px;
   }
 
   .history-action.action-edit {
+    background: #eef2ff;
     color: var(--color-ink-blue);
-    border: 1px solid var(--color-ink-blue);
+    border: 1px solid #c7d2fe;
   }
 
   .history-action.action-admin_reset {
+    background: #fffbe6;
     color: #b45309;
-    border: 1px solid #b45309;
+    border: 1px solid #ffe58f;
   }
 
   .history-action.action-admin_rollback {
+    background: #f5f3ff;
     color: #7c3aed;
-    border: 1px solid #7c3aed;
+    border: 1px solid #ddd6fe;
   }
 
   .history-date {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 500;
     color: var(--color-text-muted);
   }
 
   .history-body {
-    font-size: 0.8rem;
+    font-size: 0.875rem;
+  }
+
+  .history-label {
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
   }
 
   .history-change {
-    margin: 0 0 0.25rem;
+    margin: 0 0 0.75rem;
+    line-height: 1.4;
   }
 
   .history-meta {
-    margin: 0;
-    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     color: var(--color-text-muted);
+    font-size: 0.75rem;
+    background: var(--color-paper-edge);
+    padding: 0.375rem 0.75rem;
+    border-radius: 4px;
+    width: fit-content;
   }
 
-  .history-meta code {
-    background: var(--color-paper);
-    padding: 0.125rem 0.25rem;
-    border-radius: 2px;
+  .meta-label {
+    opacity: 0.7;
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .meta-sep {
+    opacity: 0.2;
   }
 
   .btn-rollback {
@@ -723,46 +859,61 @@
   }
 
   .admin-input {
-    padding: 0.375rem 0.5rem;
-    font-size: 0.8rem;
-    border: 1px solid var(--color-border);
-    border-radius: 2px;
-    background: var(--color-paper);
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    border: none;
+    border-bottom: 1.5px solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+    transition: all 0.2s ease;
   }
 
   .admin-input:focus {
     outline: none;
-    border-color: var(--color-ink-blue);
+    border-bottom-color: var(--color-ink-blue);
+    background: rgba(44, 62, 80, 0.02);
   }
 
   .btn-block {
-    padding: 0.5rem;
+    padding: 0.75rem;
     font-size: 0.8rem;
-    background: #b91c1c;
-    border: none;
-    border-radius: 2px;
-    color: white;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: #fffbeb;
+    border: 2px double #991b1b;
+    border-radius: 4px;
+    color: #991b1b;
     cursor: pointer;
-    transition: background 0.15s ease;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
   }
 
   .btn-block:hover:not(:disabled) {
-    background: #991b1b;
+    transform: rotate(1deg) scale(1.02);
+    box-shadow: 0 4px 12px rgba(153, 27, 27, 0.15);
   }
 
   .btn-reset {
     padding: 0.375rem 0.75rem;
-    font-size: 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
     background: transparent;
-    border: 1px solid #b45309;
-    border-radius: 2px;
+    border: 1.5px solid #b45309;
+    border-radius: 4px;
     color: #b45309;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.2s ease;
+    opacity: 0.7;
   }
 
   .btn-reset:hover:not(:disabled) {
     background: #fffbeb;
+    opacity: 1;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(180, 83, 9, 0.1);
   }
 
   .block-list {
@@ -821,11 +972,24 @@
   }
 
   .empty-state {
-    padding: 2rem;
+    padding: 3rem 1rem;
     text-align: center;
     color: var(--color-text-muted);
     font-size: 0.875rem;
-    font-style: italic;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .history-empty {
+    background-color: var(--color-paper-edge);
+    border-style: dashed;
+    margin-top: 1rem;
+  }
+
+  .blocks-empty {
+    padding: 2rem 1rem;
   }
 
   button:disabled {

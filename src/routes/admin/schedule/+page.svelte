@@ -1125,8 +1125,8 @@
   }
   .days-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
     padding: 0.25rem;
   }
 
@@ -1208,19 +1208,20 @@
     font-weight: 500;
   }
   .slot-meta {
-    display: grid;
-    grid-template-columns: 80px 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     align-items: center;
   }
   .time-input {
-    width: 100%;
+    width: 75px;
     font-size: 0.75rem;
     padding: 0.375rem 0.5rem;
     text-align: center;
   }
   .type-select {
-    width: 100%;
+    flex: 1;
+    min-width: 100px;
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
