@@ -12,6 +12,7 @@ export const ATMOSPHERE_CONFIG = {
     // Layer 2: Quote Parallax
     QUOTE_OPACITY: 0.15,
     QUOTE_PARALLAX_STRENGTH: 0.1, // Multiplier for scroll
+    QUOTE_DRIFT_SPEED: 0.5, // Constant drift pixels per frame
     QUOTE_FONT_SIZE: '1.6rem',
 
     // Layer 3: Dust Motes
@@ -89,7 +90,9 @@ export const PARALLAX_QUOTES_LEFT = [
     "There is no 'I' in 'Cult', but there is a 'U' and a 'L' which stands for U're a Loser.",
     "Why buy a bookshelf when you can just pile books until they reach critical mass?",
     "The feet metrics don't lie, but the socks certainly try to hide the truth.",
-    "If I stop talking for more than 5 seconds, the universe might actually start making sense."
+    "If I stop talking for more than 5 seconds, the universe might actually start making sense.",
+    "Are you fucking drunk ?",
+    "Being nice it's not optional"
 ];
 
 export const PARALLAX_QUOTES_RIGHT = [
@@ -99,5 +102,7 @@ export const PARALLAX_QUOTES_RIGHT = [
     "The BL tropes are the only thing holding the fabric of reality together.",
     "I speak at a frequency only understandable by people who have never touched grass.",
     "75% accuracy? That's better odds than most weather forecasts.",
-    "Is a sandwich still a sandwich if you eat it while staring at a drawing of two guys holding hands?"
+    "Is a sandwich still a sandwich if you eat it while staring at a drawing of two guys holding hands?",
+    "No you are fucking drunk!",
+    "You guys are not allowed to not be nice",
 ];

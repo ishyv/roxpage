@@ -6,12 +6,21 @@
   import PaperGrainOverlay from "./assets/PaperGrainOverlay.svelte";
   import BackgroundAtmosphere from "./assets/BackgroundAtmosphere.svelte";
   import PageTurnOverlay from "./assets/PageTurnOverlay.svelte";
+  import IndexTabsRail from "./assets/IndexTabsRail.svelte";
+  
+  // Effects
+  import { PaintDrops, CursorTool } from "$lib/effects";
+
+  // Decor
+  import ToolRack from "$lib/decor/ToolRack.svelte";
+  import PaperTray from "$lib/decor/PaperTray.svelte";
 
   // Layout
   import BookSpread from "./BookSpread.svelte";
 
   // Sections
   import Nav from "./sections/Nav.svelte";
+  import UtilityBar from "./UtilityBar.svelte";
   import Hero from "./sections/Hero.svelte";
   import About from "./sections/About.svelte";
   import Lore from "./sections/Lore.svelte";
@@ -19,6 +28,7 @@
   import Gallery from "./sections/Gallery.svelte";
   import Links from "./sections/Links.svelte";
   import Footer from "./sections/Footer.svelte";
+  import { uiState } from "./ui-state.svelte";
 
   interface ScheduleData {
     days: any[];
@@ -96,10 +106,19 @@
 
   <div class="rox-page {className}">
   <BackgroundAtmosphere />
+  <ToolRack />
+  <PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
   <PaperGrainOverlay opacity={0.25} />
   <PageTurnOverlay />
+  <IndexTabsRail />
+  <PaintDrops />
+  <CursorTool />
 
   <Nav />
+  <UtilityBar 
+    isPaperTrayExpanded={uiState.isPaperTrayExpanded} 
+    onTogglePaperTray={() => uiState.isPaperTrayExpanded = !uiState.isPaperTrayExpanded} 
+  />
 
   <main bind:this={sectionsContainer}>
     <BookSpread>
@@ -142,6 +161,7 @@
     background: var(--color-paper);
     font-family: var(--font-family-sans);
     color: var(--color-text);
+    position: relative;
   }
 
   @media (max-width: 768px) {
@@ -157,6 +177,12 @@
   :global(.gallery-spread) {
     margin-top: 0 !important;
     padding-top: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  :global(.gallery-spread::before) {
+    display: none !important;
   }
 
   /* Selection color matching theme */

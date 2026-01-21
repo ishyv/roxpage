@@ -1,6 +1,6 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
-  import OrnamentStamp from "../assets/OrnamentStamp.svelte";
+  import { SketchLine, MarginNote } from "$lib/effects";
   import ScheduleLegendTag from "./ScheduleLegendTag.svelte";
 
   interface StreamSlot {
@@ -34,7 +34,7 @@
   }
 
   let {
-    title = "Mostly-Accurate Schedule",
+    title = "Weekly Planner",
     schedule = [
       { dayLabel: "Monday", dateLabel: "—", slots: [{ title: "Chat Brainwash + Bad Games", time: "9:00 PM-ish", type: "chaos" }] },
       { dayLabel: "Tuesday", dateLabel: "—", slots: [{ title: "Buffering IRL", time: "", type: "off" }] },
@@ -83,66 +83,119 @@
     return category?.color ?? 'var(--color-warm-gray)';
   }
 
-  function getCategoryName(type: string | undefined): string {
-    if (!type) return 'Unknown';
-    const category = categoriesByKey[type];
-    if (category) return category.name;
-    return type.charAt(0).toUpperCase() + type.slice(1);
-  }
-
   const accuracyPercent = $derived(Math.round((accuracyRate ?? 0.75) * 100));
+
+  // Split schedule into left (Mon-Wed) and right (Thu-Sun) pages
+  const leftPageDays = $derived(schedule.slice(0, 3));
+  const rightPageDays = $derived(schedule.slice(3, 7));
 </script>
 
-<section id="schedule" class="schedule-section {className} relative overflow-hidden">
-  <OrnamentStamp id="sched-ornament-tl" position="top-left" motif="laurel" scale={1.4} opacity={0.06} offsetY="2%" offsetX="2%" />
-  <OrnamentStamp id="sched-ornament-br" position="bottom-right" variant="stamp" motif="vintageSeal" scale={1.2} opacity={0.05} offsetY="5%" offsetX="5%" />
-
-  <div class="schedule-container relative z-10">
-    <div class="schedule-header">
-      <h2 class="schedule-title font-serif" use:reveal>{title}</h2>
-      <div class="due-date-label font-sans" use:reveal={{ delay: 200 }}>
-        <span>Approx. Spawn Times</span>
-        <span class="timezone">{approxSpawnText}</span>
-        <span class="timezone">{accuracyPercent}% accuracy rate</span>
+<section id="schedule" class="schedule-section {className}">
+  <div class="schedule-container">
+    <!-- Planner header -->
+    <div class="planner-header" use:reveal={{ delay: 100 }}>
+      <h2 class="planner-title font-serif">
+        {title}
+        <SketchLine mode="underline" delay={200} color="var(--color-ink-muted)" />
+      </h2>
+      <div class="planner-meta font-sans">
+        <span class="meta-badge">{approxSpawnText}</span>
+        <span class="meta-accuracy">{accuracyPercent}% accuracy</span>
       </div>
     </div>
 
-    <div class="schedule-wrapper" use:reveal={{ delay: 300, y: 0, duration: 1000 }}>
-      <div class="schedule-timeline"></div>
-      <div class="schedule-grid">
-        {#each schedule as day, i}
-          <div 
-            class="day-card paper-surface depth-1 paper-tilt" 
-            class:off={day.slots[0]?.type === "off"}
-            use:reveal={{ delay: 400 + (i * 80), x: i % 2 === 0 ? -6 : 6, y: 10 }}
-          >
-            <div class="day-header">
-              <span class="day-name font-serif">{day.dayLabel}</span>
-              <span class="day-date font-sans">{day.dateLabel ?? '—'}</span>
-            </div>
+    <!-- Planner spread: two-page layout -->
+    <div class="planner-spread" use:reveal={{ delay: 200, y: 15 }}>
+      <!-- Spine/binding decoration -->
+      <div class="planner-spine" aria-hidden="true">
+        <div class="spine-rings">
+          {#each Array(5) as _}
+            <div class="spine-ring"></div>
+          {/each}
+        </div>
+      </div>
 
-            <div class="day-slots">
-              {#each day.slots as slot}
-                <div
-                  class="slot-item"
-                  style="--slot-color: {getCategoryColor(slot.type)}"
-                >
+      <!-- Left page: Mon-Wed -->
+      <div class="planner-page page-left">
+        <div class="page-ruled-lines" aria-hidden="true"></div>
+        <div class="page-margin" aria-hidden="true"></div>
+        
+        <div class="page-days">
+          {#each leftPageDays as day, i}
+            <div 
+              class="day-row" 
+              class:off={day.slots[0]?.type === "off"}
+              class:stream-day={day.slots[0]?.type !== "off"}
+              use:reveal={{ delay: 300 + (i * 100), x: -10 }}
+            >
+              <div class="day-marker" style="--marker-color: {getCategoryColor(day.slots[0]?.type)}"></div>
+              <div class="day-info">
+                <span class="day-label font-serif">{day.dayLabel}</span>
+                <span class="day-date font-sans">{day.dateLabel ?? '—'}</span>
+              </div>
+              <div class="day-content">
+                {#each day.slots as slot}
                   {#if slot.type === "off"}
                     <span class="slot-off font-sans">{slot.title}</span>
                   {:else}
-                    <span class="slot-time font-sans">{slot.time}</span>
-                    <span class="slot-title font-sans">{slot.title}</span>
+                    <div class="slot-active">
+                      <span class="slot-time font-sans">{slot.time}</span>
+                      <span class="slot-title font-sans">{slot.title}</span>
+                    </div>
                   {/if}
-                </div>
-              {/each}
+                {/each}
+              </div>
             </div>
-          </div>
-        {/each}
+          {/each}
+        </div>
+        
+        <!-- Scribble margin note -->
+        <MarginNote text="sleep schedule: 404" position="bottom-left" delay={600} />
+      </div>
+
+      <!-- Right page: Thu-Sun -->
+      <div class="planner-page page-right">
+        <div class="page-ruled-lines" aria-hidden="true"></div>
+        <div class="page-margin" aria-hidden="true"></div>
+        
+        <div class="page-days">
+          {#each rightPageDays as day, i}
+            <div 
+              class="day-row" 
+              class:off={day.slots[0]?.type === "off"}
+              class:stream-day={day.slots[0]?.type !== "off"}
+              use:reveal={{ delay: 400 + (i * 100), x: 10 }}
+            >
+              <div class="day-marker" style="--marker-color: {getCategoryColor(day.slots[0]?.type)}"></div>
+              <div class="day-info">
+                <span class="day-label font-serif">{day.dayLabel}</span>
+                <span class="day-date font-sans">{day.dateLabel ?? '—'}</span>
+              </div>
+              <div class="day-content">
+                {#each day.slots as slot}
+                  {#if slot.type === "off"}
+                    <span class="slot-off font-sans">{slot.title}</span>
+                  {:else}
+                    <div class="slot-active">
+                      <span class="slot-time font-sans">{slot.time}</span>
+                      <span class="slot-title font-sans">{slot.title}</span>
+                    </div>
+                  {/if}
+                {/each}
+              </div>
+            </div>
+          {/each}
+        </div>
+
+        <!-- Handwritten annotation -->
+        <div class="handwritten-note font-serif" use:reveal={{ delay: 800, rotate: -2 }}>
+          * Times approximate
+        </div>
       </div>
     </div>
 
     <!-- Legend -->
-    <div class="schedule-legend" use:reveal={{ delay: 600 }}>
+    <div class="schedule-legend" use:reveal={{ delay: 700 }}>
       {#each legendCategories as category}
         <ScheduleLegendTag 
           categoryKey={category.key}
@@ -156,20 +209,9 @@
 
 <style>
   .schedule-section {
-    padding: 4rem 1.5rem;
+    padding: 4rem 1rem;
     background: var(--color-paper-warm);
     position: relative;
-  }
-
-  /* Subtle screentone pattern in background */
-  .schedule-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(circle, var(--color-ink) 0.5px, transparent 0.5px);
-    background-size: 8px 8px;
-    opacity: 0.02;
-    pointer-events: none;
   }
 
   .schedule-container {
@@ -178,45 +220,17 @@
     position: relative;
   }
 
-  .schedule-wrapper {
-    position: relative;
-  }
-
-  .schedule-timeline {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--color-rule-blue);
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 1.5s var(--motion-ease-premium, cubic-bezier(0.2, 0.8, 0.2, 1));
-    z-index: 0;
-    display: none;
-    opacity: 0.5;
-  }
-
-  .schedule-wrapper:global(.reveal-active) .schedule-timeline {
-    transform: scaleY(1);
-  }
-
-  @media (min-width: 1024px) {
-    .schedule-timeline {
-      display: block;
-    }
-  }
-
-  .schedule-header {
+  /* Planner header */
+  .planner-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-end;
     gap: 1rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
 
-  .schedule-title {
+  .planner-title {
     font-size: 1.75rem;
     font-weight: 600;
     color: var(--color-ink);
@@ -225,8 +239,7 @@
     display: inline-block;
   }
 
-  /* Marker highlight on title */
-  .schedule-title::after {
+  .planner-title::after {
     content: '';
     position: absolute;
     bottom: 2px;
@@ -234,120 +247,222 @@
     right: -4px;
     height: 8px;
     background: var(--color-postit-yellow);
-    opacity: 0.5;
+    opacity: 0.4;
     z-index: -1;
     border-radius: 2px;
   }
 
-  .due-date-label {
+  .planner-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+    gap: 0.25rem;
+  }
+
+  .meta-badge {
     font-size: 0.7rem;
     color: var(--color-ink-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    padding: 6px 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .meta-accuracy {
+    font-size: 0.6rem;
+    color: var(--color-ink-faint);
+  }
+
+  /* Planner spread - two pages side by side */
+  .planner-spread {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
     background: var(--color-paper);
-    border: 1px dashed var(--color-border);
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    box-shadow: var(--shadow-panel);
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .planner-spread {
+      flex-direction: row;
+    }
+  }
+
+  /* Spine/binding in center */
+  .planner-spine {
+    display: none;
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, 
+      var(--color-paper-edge) 0%, 
+      var(--color-paper-dark) 30%,
+      var(--color-paper-dark) 70%,
+      var(--color-paper-edge) 100%
+    );
+    z-index: 5;
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 768px) {
+    .planner-spine {
+      display: block;
+    }
+  }
+
+  .spine-rings {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    height: 100%;
+    padding: 1.5rem 0;
+    align-items: center;
+  }
+
+  .spine-ring {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--color-ink-muted);
+    border-radius: 50%;
+    background: var(--color-paper);
+    opacity: 0.4;
+  }
+
+  /* Individual pages */
+  .planner-page {
+    flex: 1;
+    position: relative;
+    padding: 1.5rem;
+    min-height: 280px;
+  }
+
+  @media (min-width: 768px) {
+    .page-left {
+      padding-right: 2rem;
+    }
+    .page-right {
+      padding-left: 2rem;
+    }
+  }
+
+  /* Ruled lines background */
+  .page-ruled-lines {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      var(--color-rule-blue-soft) 27px,
+      var(--color-rule-blue-soft) 28px
+    );
+    background-size: 100% 28px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* Margin line */
+  .page-margin {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-margin-red-soft);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .page-left .page-margin {
+    left: 3rem;
+  }
+
+  .page-right .page-margin {
+    left: 2.5rem;
+  }
+
+  /* Day rows */
+  .page-days {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .day-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px dashed var(--color-border);
+    transition: all var(--transition-smooth);
+  }
+
+  .day-row:last-child {
+    border-bottom: none;
+  }
+
+  .day-row.off {
+    opacity: 0.5;
+  }
+
+  .day-row.stream-day {
+    background: linear-gradient(90deg, rgba(255,245,157,0.1) 0%, transparent 50%);
+    margin: 0 -0.5rem;
+    padding: 0.625rem 0.5rem;
     border-radius: 2px;
   }
 
-  .timezone {
-    font-size: 0.6rem;
-    opacity: 0.8;
-  }
-
-  .schedule-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.875rem;
-  }
-
-  @media (min-width: 640px) {
-    .schedule-grid {
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    }
-  }
-
-  .day-card {
-    background: var(--color-paper);
-    border: 1px solid var(--color-border);
-    border-radius: 3px;
-    padding: 1rem;
-    transition: all var(--transition-smooth);
-    display: flex;
-    flex-direction: column;
+  .day-marker {
+    width: 4px;
     height: 100%;
-    position: relative;
+    min-height: 32px;
+    background: var(--marker-color, var(--color-border));
+    border-radius: 2px;
+    flex-shrink: 0;
   }
 
-  /* Top edge highlight */
-  .day-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.8);
+  .day-info {
+    min-width: 80px;
+    flex-shrink: 0;
   }
 
-  @media (max-width: 768px) {
-    .day-card {
-      background: var(--color-paper-glass);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-    }
-  }
-
-  .day-card:hover:not(.off) {
-    box-shadow: var(--shadow-page-hover);
-    transform: translateY(-2px);
-  }
-
-  .day-card.off {
-    opacity: 0.5;
-    background: var(--color-paper-edge);
-  }
-
-  .day-header {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 0.625rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .day-name {
-    font-size: 1rem;
+  .day-label {
+    display: block;
+    font-size: 0.9rem;
     font-weight: 600;
     color: var(--color-ink);
   }
 
   .day-date {
+    display: block;
     font-size: 0.6rem;
     color: var(--color-ink-muted);
-    letter-spacing: 0.02em;
   }
 
-  .day-slots {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  .day-content {
+    flex: 1;
   }
 
-  .slot-item {
+  .slot-off {
+    font-size: 0.75rem;
+    color: var(--color-ink-faint);
+    font-style: italic;
+  }
+
+  .slot-active {
     display: flex;
     flex-direction: column;
-    padding-left: 0.625rem;
-    border-left: 3px solid var(--slot-color, var(--color-accent-coral));
-    border-radius: 0 2px 2px 0;
-    background: linear-gradient(to right, rgba(0,0,0,0.01), transparent 20%);
+    gap: 0.125rem;
   }
 
   .slot-time {
-    font-size: 0.6rem;
+    font-size: 0.65rem;
     font-weight: 600;
     color: var(--color-ink-muted);
     letter-spacing: 0.02em;
@@ -357,34 +472,74 @@
     font-size: 0.8rem;
     color: var(--color-ink);
     line-height: 1.4;
-    font-weight: 500;
   }
 
-  .slot-off {
+  /* Handwritten note annotation */
+  .handwritten-note {
+    position: absolute;
+    bottom: 1rem;
+    right: 1.5rem;
     font-size: 0.75rem;
-    color: var(--color-ink-faint);
     font-style: italic;
+    color: var(--color-ink-muted);
+    opacity: 0.6;
+    transform: rotate(-2deg);
   }
 
+  /* Legend */
   .schedule-legend {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.625rem;
     margin-top: 1.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px dashed var(--color-border);
+    padding-top: 1rem;
   }
 
-  @media (max-width: 480px) {
-    .schedule-legend {
-      gap: 0.5rem;
+  /* Responsive */
+  @media (max-width: 768px) {
+    .planner-page {
+      padding: 1rem;
+      min-height: auto;
+    }
+
+    .page-left {
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .page-left .page-margin,
+    .page-right .page-margin {
+      left: 2rem;
+    }
+
+    .day-info {
+      min-width: 70px;
+    }
+
+    .handwritten-note {
+      position: relative;
+      bottom: auto;
+      right: auto;
+      margin-top: 1rem;
+      text-align: right;
     }
   }
 
   @media (min-width: 1024px) {
-    .schedule-grid {
-      grid-template-columns: repeat(7, 1fr);
+    .schedule-section {
+      padding: 5rem 2rem;
+    }
+
+    .planner-page {
+      padding: 2rem;
+    }
+
+    .page-left {
+      padding-right: 2.5rem;
+    }
+
+    .page-right {
+      padding-left: 2.5rem;
     }
   }
 </style>

@@ -47,6 +47,7 @@
 		"@types/seedrandom": "^3.0.8",
 		"dotenv": "^17.2.3",
 		"gsap": "^3.14.2",
+		"interactjs": "^1.10.27",
 		"mongodb": "^7.0.0",
 		"seedrandom": "^3.0.5",
 		"svelte-fa": "^4.0.4"

@@ -4,7 +4,7 @@
     class?: string;
   }
 
-  let { opacity = 0.03, class: className = "" }: Props = $props();
+  let { opacity = 0.07, class: className = "" }: Props = $props();
 </script>
 
 <div class="paper-grain-overlay {className}" style="--grain-opacity: {opacity}">

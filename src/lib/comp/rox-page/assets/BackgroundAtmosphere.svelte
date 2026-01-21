@@ -54,31 +54,49 @@
     }
 
     if (!prefersReducedMotion && ATMOSPHERE_CONFIG.ENABLE_QUOTE_PARALLAX) {
-      // Parallax effect using GSAP
-      const handleScroll = () => {
-        const scrollY = window.scrollY;
+      let driftOffset = 0;
+      let leftCycleH = 0;
+      let rightCycleH = 0;
 
+      const updateHeights = () => {
         if (leftColumn) {
-          gsap.to(leftColumn, {
-            y: scrollY * -ATMOSPHERE_CONFIG.QUOTE_PARALLAX_STRENGTH,
-            duration: 0.5,
-            ease: "power1.out",
-            overwrite: "auto",
-          });
+          const gap = parseFloat(getComputedStyle(leftColumn).gap) || 0;
+          leftCycleH = (leftColumn.scrollHeight + gap) / 5;
         }
-
         if (rightColumn) {
-          gsap.to(rightColumn, {
-            y: scrollY * ATMOSPHERE_CONFIG.QUOTE_PARALLAX_STRENGTH,
-            duration: 0.5,
-            ease: "power1.out",
-            overwrite: "auto",
-          });
+          const gap = parseFloat(getComputedStyle(rightColumn).gap) || 0;
+          rightCycleH = (rightColumn.scrollHeight + gap) / 5;
         }
       };
 
-      window.addEventListener("scroll", handleScroll, { passive: true });
-      return () => window.removeEventListener("scroll", handleScroll);
+      // Initial calculation after a brief delay to ensure layout is ready
+      setTimeout(updateHeights, 200);
+      window.addEventListener("resize", updateHeights);
+
+      const updatePositions = () => {
+        driftOffset += ATMOSPHERE_CONFIG.QUOTE_DRIFT_SPEED;
+        const scrollY = window.scrollY;
+
+        if (leftColumn && leftCycleH) {
+          const rawY =
+            -(scrollY * ATMOSPHERE_CONFIG.QUOTE_PARALLAX_STRENGTH) - driftOffset;
+          const wrappedY = gsap.utils.wrap(-leftCycleH, 0, rawY);
+          gsap.set(leftColumn, { y: wrappedY });
+        }
+
+        if (rightColumn && rightCycleH) {
+          const rawY =
+            scrollY * ATMOSPHERE_CONFIG.QUOTE_PARALLAX_STRENGTH + driftOffset;
+          const wrappedY = gsap.utils.wrap(-rightCycleH, 0, rawY);
+          gsap.set(rightColumn, { y: wrappedY });
+        }
+      };
+
+      gsap.ticker.add(updatePositions);
+      return () => {
+        gsap.ticker.remove(updatePositions);
+        window.removeEventListener("resize", updateHeights);
+      };
     }
   });
 </script>

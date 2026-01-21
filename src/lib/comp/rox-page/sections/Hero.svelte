@@ -1,18 +1,45 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
+  import { fade } from "svelte/transition";
   import gsap from "gsap";
-  import BookmarkSvg from "../assets/BookmarkSvg.svelte";
   import Fa from "svelte-fa";
   import {
     faDiscord,
     faTwitch,
     faYoutube,
   } from "@fortawesome/free-brands-svg-icons";
-  import { faBookmark } from "@fortawesome/free-solid-svg-icons";
+  import { faBookmark, faClock, faHeart } from "@fortawesome/free-solid-svg-icons";
   import { reveal } from "$lib/motion/reveal";
-  import OrnamentStamp from "../assets/OrnamentStamp.svelte";
+  import { SketchLine, BrushSwipe, PaletteStrip, MarginNote } from "$lib/effects";
+  import PlayingCardFrame from "$lib/ui/PlayingCardFrame.svelte";
 
-  const PORTRAIT_SRC = "\\rox_page_assets\\rox_facing_up_nobg.png";
+  const ASSETS_DIR = "\\rox_page_assets\\";
+  const PORTRAITS_SRC = [`${ASSETS_DIR}portrait_1.png`, `${ASSETS_DIR}portrait_2.png`, `${ASSETS_DIR}portrait_3.png`];
+  let currentPortraits = $state([...PORTRAITS_SRC]);
+
+  async function handlePortraitClick() {
+    // Tactile "shuffle" feedback
+    gsap.to(".portrait-stack", {
+      scale: 0.94,
+      rotationX: -5,
+      duration: 0.15,
+      ease: "power2.out",
+      onComplete: async () => {
+        // Swap mid-animation
+        const [first, ...rest] = currentPortraits;
+        currentPortraits = [...rest, first];
+        
+        await tick();
+        
+        gsap.to(".portrait-stack", {
+          scale: 1,
+          rotationX: 0,
+          duration: 0.4,
+          ease: "elastic.out(1, 0.75)"
+        });
+      }
+    });
+  }
 
   interface Props {
     name?: string;
@@ -30,7 +57,8 @@
     class: className = "",
   }: Props = $props();
 
-  let displayedTagline = $state(tagline);
+  // svelte-ignore state_referenced_locally
+    let displayedTagline = $state(tagline);
   let animationInterval: any;
 
   $effect(() => {
@@ -66,90 +94,212 @@
   function handleMouseLeave() {
     animateTagline(tagline);
   }
+
+  // Sticky notes data for right side
+  const stickyNotes = [
+    { text: "Mon · Wed · Thu", subtext: "~9PM GMT+8", color: "yellow", rotation: -2, size: "medium" },
+    { text: "BL / Fujo", subtext: "enthusiast", color: "pink", rotation: 3, size: "small" },
+    { text: "Bad Gamer™", subtext: "certified", color: "blue", rotation: -1, size: "small" },
+  ];
 </script>
 
 <section id="hero" class="hero-section {className}">
-  <OrnamentStamp id="hero-ornament-tr" position="top-right" motif="fleuron" scale={1.2} opacity={0.08} offsetY="5%" offsetX="5%" />
-  <OrnamentStamp id="hero-ornament-bl" position="bottom-left" motif="cornerFiligree" scale={1.1} rotation={180} opacity={0.05} offsetY="10%" offsetX="2%" />
+  <!-- Binder holes on left edge -->
+  <div class="binder-holes-decoration" aria-hidden="true">
+    {#each Array(6) as _, i}
+      <div class="binder-hole" style="--delay: {i * 50}ms"></div>
+    {/each}
+  </div>
 
-  <div class="hero-book-spread">
-    <!-- Faint ink blot effect -->
-    <div class="ink-blot-container" use:reveal={{ delay: 100, duration: 1000, y: 0, scale: 0.9 }}>
-       <div class="ink-blot"></div>
+  <!-- Margin doodle cluster top-right -->
+  <div class="margin-doodles" aria-hidden="true" use:reveal={{ delay: 800, duration: 1000, scale: 0.8 }}>
+    <svg viewBox="0 0 80 80" class="doodle-svg">
+      <circle cx="15" cy="20" r="6" fill="var(--color-accent-coral)" opacity="0.15"/>
+      <circle cx="45" cy="12" r="4" fill="var(--color-accent-lavender)" opacity="0.12"/>
+      <path d="M60 25 L68 35 L52 35 Z" fill="var(--color-gold-foil)" opacity="0.1"/>
+      <path d="M20 50 Q35 40 50 55" stroke="var(--color-accent-lavender)" stroke-width="2" fill="none" opacity="0.08"/>
+      <circle cx="65" cy="55" r="5" fill="var(--color-accent-coral)" opacity="0.1"/>
+    </svg>
+  </div>
+
+  <div class="hero-notebook-spread">
+    <!-- LEFT PAGE: Cover Label Card -->
+    <div class="cover-page" use:reveal={{ delay: 100, x: -20 }}>
+      <div class="cover-card paper-surface depth-2">
+        <!-- Tape corners -->
+        <div class="tape-corner tape-tl"></div>
+        <div class="tape-corner tape-tr"></div>
+        
+        <!-- Brush stroke behind name -->
+        <div class="brush-stroke-bg" aria-hidden="true"></div>
+        
+        <div class="cover-content">
+          <span class="notebook-label font-sans" use:reveal={{ delay: 200 }}>
+            <BrushSwipe color="var(--color-accent-coral)" delay={400} />
+            ✦ NOTEBOOK NO. 420 ✦
+          </span>
+          <h1 class="hero-name font-serif" use:reveal={{ delay: 300, y: 15 }}>
+            {name}
+            <SketchLine mode="underline" delay={500} color="var(--color-ink)" />
+          </h1>
+          <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+          <p 
+            class="hero-tagline font-serif" 
+            onmouseenter={handleMouseEnter} 
+            onmouseleave={handleMouseLeave}
+            use:reveal={{ delay: 400, y: 10 }}
+          >
+            "{displayedTagline}"
+          </p>
+          <p class="hero-intro font-sans" use:reveal={{ delay: 500, y: 10 }}>{intro}</p>
+
+          <div class="hero-ctas">
+            <a
+              href="https://www.twitch.tv/roxxannexp"
+              class="hero-cta cta-primary btn-press"
+              use:reveal={{ delay: 600, y: 8 }}
+            >
+              <Fa icon={faTwitch} />
+              <span>Watch Stream</span>
+            </a>
+            <a href="#lore" class="hero-cta cta-secondary btn-press" use:reveal={{ delay: 650, y: 8 }}>
+              <Fa icon={faBookmark} />
+              <span>Read Lore</span>
+            </a>
+            <a
+              href="https://discord.com/invite/YJgjHhy3b2"
+              class="hero-cta cta-tertiary btn-press"
+              use:reveal={{ delay: 700, y: 8 }}
+            >
+              <Fa icon={faDiscord} />
+              <span>Discord</span>
+            </a>
+            <a
+              href="https://www.youtube.com/@RoxxanneXP"
+              class="hero-cta cta-tertiary btn-press"
+              use:reveal={{ delay: 750, y: 8 }}
+            >
+              <Fa icon={faYoutube} />
+              <span>YouTube</span>
+            </a>
+          </div>
+          
+          <!-- Palette strip -->
+          <div class="palette-row" use:reveal={{ delay: 800 }}>
+            <PaletteStrip size="sm" delay={850} />
+          </div>
+        </div>
+        
+        <!-- Tape corners bottom -->
+        <div class="tape-corner tape-bl"></div>
+        <div class="tape-corner tape-br"></div>
+        
+        <!-- Margin note -->
+        <MarginNote text="commission fund: $0 / $1,000,000" position="bottom-right" delay={900} />
+      </div>
     </div>
 
-    <!-- Left Page: Content -->
-    <div class="hero-page hero-left">
-      <div class="page-content">
-        <span class="chapter-label font-sans" use:reveal={{ delay: 100 }}>Chapter I</span>
-        <h1 class="hero-name font-serif" use:reveal={{ delay: 200, y: 15 }}>{name}</h1>
-        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <p 
-          class="hero-tagline font-serif" 
-          onmouseenter={handleMouseEnter} 
-          onmouseleave={handleMouseLeave}
-          use:reveal={{ delay: 300, y: 15 }}
+    <!-- RIGHT PAGE: Portrait + Sticky Note Stack -->
+    <div class="notes-page">
+      <!-- Portrait with photo corners -->
+      <div class="portrait-area" use:reveal={{ delay: 300, x: 20, scale: 0.98 }}>
+        <div class="portrait-stack">
+          <!-- Back stack layer 2 (deepest) - Queen of Diamonds -->
+          <div 
+            class="stack-back stack-2" 
+            aria-hidden="true"
+          >
+          
+            <PlayingCardFrame rank="Q" suit="diamond" variant="vintage" showCorners={true}>
+              {#key currentPortraits[2]}
+                {#if currentPortraits[2]}
+                  <img 
+                    in:fade={{ duration: 300, delay: 50 }} 
+                    src={currentPortraits[2]} 
+                    alt="" 
+                    class="stack-image" 
+                  />
+                {:else}
+                  <div class="stack-paper"></div>
+                {/if}
+              {/key}
+            </PlayingCardFrame>
+          </div>
+
+          <!-- Back stack layer 1 - King of Hearts -->
+          <div 
+            class="stack-back stack-1" 
+            aria-hidden="true"
+          >
+            <PlayingCardFrame rank="K" suit="heart" variant="vintage" showCorners={true}>
+              {#key currentPortraits[1]}
+                {#if currentPortraits[1]}
+                  <img 
+                    in:fade={{ duration: 300, delay: 25 }} 
+                    src={currentPortraits[1]} 
+                    alt="" 
+                    class="stack-image" 
+                  />
+                {:else}
+                  <div class="stack-paper"></div>
+                {/if}
+              {/key}
+            </PlayingCardFrame>
+          </div>
+
+          <!-- Main Portrait - Ace of Spades -->
+          <!-- svelte-ignore a11y_click_events_have_key_events -->
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div class="portrait-photo" onclick={handlePortraitClick}>
+            <PlayingCardFrame rank="A" suit="spade" variant="casino" showCorners={true} gloss={true}>
+              {#key currentPortraits[0]}
+                <img
+                  in:fade={{ duration: 400 }}
+                  class="portrait-image"
+                  src={currentPortraits[0]}
+                  alt={`${name} portrait`}
+                  loading="eager"
+                  decoding="async"
+                  fetchpriority="high"
+                />
+              {/key}
+            </PlayingCardFrame>
+            
+            <!-- Photo corners (decorative overlay on card) -->
+            <div class="photo-corner corner-tl"></div>
+            <div class="photo-corner corner-tr"></div>
+            <div class="photo-corner corner-bl"></div>
+            <div class="photo-corner corner-br"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sticky note cluster -->
+      <div class="sticky-cluster">
+        {#each stickyNotes as note, i}
+          <div 
+            class="sticky-note sticky-{note.color} sticky-{note.size}"
+            style="--rotation: {note.rotation}deg"
+            use:reveal={{ delay: 500 + (i * 100), y: 15, scale: 0.95 }}
+          >
+            <span class="sticky-text font-sans">{note.text}</span>
+            {#if note.subtext}
+              <span class="sticky-subtext font-sans">{note.subtext}</span>
+            {/if}
+          </div>
+        {/each}
+        
+        <!-- Tip jar sticky -->
+        <div 
+          class="sticky-note sticky-orange sticky-small tip-jar-note"
+          style="--rotation: 2deg"
+          use:reveal={{ delay: 800, y: 15, scale: 0.95 }}
         >
-          {displayedTagline}
-        </p>
-        <p class="hero-intro font-sans" use:reveal={{ delay: 400, y: 15 }}>{intro}</p>
-
-        <div class="hero-ctas">
-          <a
-            href="https://www.twitch.tv/roxxannexp"
-            class="hero-cta cta-primary btn-press"
-            use:reveal={{ delay: 500, y: 10 }}
-          >
-            <Fa icon={faTwitch} class="twitch-icon mr-4" />
-            <span>Watch Stream</span>
-          </a>
-          <a href="#lore" class="hero-cta cta-secondary btn-press" use:reveal={{ delay: 600, y: 10 }}>
-            <Fa icon={faBookmark} class="youtube-icon mr-4" />
-            <span>Read Lore</span>
-          </a>
-          <a
-            href="https://discord.com/invite/YJgjHhy3b2"
-            class="hero-cta cta-tertiary btn-press"
-            use:reveal={{ delay: 700, y: 10 }}
-          >
-            <Fa icon={faDiscord} class="discord-icon mr-4" />
-            <span>Join Discord</span>
-          </a>
-          <a
-            href="https://www.youtube.com/@RoxxanneXP"
-            class="hero-cta cta-tertiary btn-press"
-            use:reveal={{ delay: 800, y: 10 }}
-          >
-            <Fa icon={faYoutube} class="youtube-icon mr-4" />
-            <span>View More</span>
+          <a href="https://ko-fi.com/roxxannexp" class="tip-link">
+            <Fa icon={faHeart} />
+            <span>Ko-fi</span>
           </a>
         </div>
-      </div>
-    </div>
-
-    <!-- Floating Bookmark -->
-    <div class="floating-bookmark" use:reveal={{ delay: 1200, y: -20, duration: 800 }}>
-      <div class="bookmark-sway">
-        <BookmarkSvg class="bookmark-asset" />
-      </div>
-    </div>
-
-    <!-- Right Page: Portrait -->
-    <div class="hero-page hero-right" use:reveal={{ delay: 300, x: 20, scale: 0.98, duration: 800 }}>
-      <div class="portrait-frame paper-tilt">
-        <div class="portrait-matte depth-3">
-          <img
-            class="portrait-image"
-            src={PORTRAIT_SRC}
-            alt={`${name} portrait`}
-            loading="eager"
-            decoding="async"
-            fetchpriority="high"
-          />
-        </div>
-        <!-- Paper tape decorations -->
-        <div class="paper-tape tape-tl"></div>
-        <div class="paper-tape tape-br"></div>
       </div>
     </div>
   </div>
@@ -157,16 +307,16 @@
 
 <style>
   .hero-section {
-    min-height: 80vh;
+    min-height: 85vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 4rem 1.5rem;
+    padding: 4rem 1.5rem 4rem 3rem;
     overflow: hidden;
     position: relative;
   }
 
-  /* Notebook ruled background for hero */
+  /* Notebook ruled background */
   .hero-section::before {
     content: '';
     position: absolute;
@@ -180,7 +330,7 @@
         var(--color-rule-blue-soft) 28px
       );
     background-size: 100% 28px;
-    opacity: 0.4;
+    opacity: 0.35;
     pointer-events: none;
   }
 
@@ -188,124 +338,173 @@
   .hero-section::after {
     content: '';
     position: absolute;
-    left: max(24px, 5%);
+    left: 48px;
     top: 0;
     bottom: 0;
     width: 1px;
     background: var(--color-margin-red-soft);
-    opacity: 0.5;
+    opacity: 0.4;
     pointer-events: none;
   }
 
-  .hero-book-spread {
+  /* Binder holes */
+  .binder-holes-decoration {
+    position: absolute;
+    left: 16px;
+    top: 10%;
+    bottom: 10%;
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
-    max-width: 1200px;
+    justify-content: space-between;
+    z-index: 2;
+  }
+
+  .binder-hole {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-paper-dark);
+    border: 1px solid var(--color-border);
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  /* Margin doodles */
+  .margin-doodles {
+    position: absolute;
+    top: 8%;
+    right: 5%;
+    width: 80px;
+    height: 80px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .doodle-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Main spread layout */
+  .hero-notebook-spread {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    max-width: 1100px;
     width: 100%;
     position: relative;
     z-index: 1;
   }
 
   @media (min-width: 1024px) {
-    .hero-book-spread {
+    .hero-notebook-spread {
       flex-direction: row;
-      gap: 4rem;
+      gap: 3rem;
+      align-items: flex-start;
     }
   }
 
-  .hero-page {
-    flex: 1;
-    width: 100%;
+  /* LEFT: Cover card */
+  .cover-page {
+    flex: 1.2;
   }
 
-  .hero-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .cover-card {
+    position: relative;
+    padding: 2rem 1.5rem;
+    background: var(--color-paper);
   }
 
-  .page-content {
-    max-width: 100%;
+  .cover-content {
+    position: relative;
+    z-index: 2;
   }
 
-  @media (min-width: 1024px) {
-    .page-content {
-      max-width: 480px;
-    }
+  /* Tape corners */
+  .tape-corner {
+    position: absolute;
+    width: 48px;
+    height: 18px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(248,246,242,0.85) 50%, rgba(255,255,255,0.6) 100%);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    z-index: 10;
+    opacity: 0.9;
+    transition: opacity var(--transition-smooth);
   }
 
-  .chapter-label {
+  .tape-corner:hover {
+    opacity: 1;
+  }
+
+  .tape-tl { top: -6px; left: 8%; transform: rotate(-4deg); }
+  .tape-tr { top: -6px; right: 8%; transform: rotate(5deg); }
+  .tape-bl { bottom: -6px; left: 12%; transform: rotate(3deg); }
+  .tape-br { bottom: -6px; right: 10%; transform: rotate(-2deg); }
+
+  /* Brush stroke behind name */
+  .brush-stroke-bg {
+    position: absolute;
+    top: 3.5rem;
+    left: -0.5rem;
+    width: 180px;
+    height: 40px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'%3E%3Cpath d='M10 25 Q50 10 100 22 T190 18' stroke='%23E07B67' stroke-width='18' fill='none' stroke-linecap='round' opacity='0.12'/%3E%3C/svg%3E") no-repeat;
+    background-size: contain;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .notebook-label {
     display: inline-block;
-    font-size: 0.7rem;
+    position: relative;
+    font-size: 0.65rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--color-accent-coral);
-    margin-bottom: 0.75rem;
-    padding: 3px 10px;
-    background: linear-gradient(to bottom, transparent 40%, rgba(224, 123, 103, 0.15) 40%, rgba(224, 123, 103, 0.15) 85%, transparent 85%);
-    border-radius: 2px;
+    color: var(--color-ink-muted);
+    margin-bottom: 0.5rem;
   }
 
   .hero-name {
-    font-size: clamp(2.5rem, 8vw, 4rem);
+    font-size: clamp(2.8rem, 10vw, 4.5rem);
     font-weight: 600;
     color: var(--color-ink);
-    line-height: 1.1;
-    margin: 0 0 0.75rem 0;
+    line-height: 1;
+    margin: 0 0 0.5rem 0;
     position: relative;
-    display: inline-block;
-  }
-
-  /* Brush underline on name */
-  .hero-name::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 60%;
-    height: 6px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cpath d='M0 6 Q20 2 40 5 T80 3 T100 5' stroke='%23E07B67' stroke-width='2.5' fill='none' stroke-linecap='round' opacity='0.5'/%3E%3C/svg%3E") no-repeat;
-    background-size: 100% 100%;
   }
 
   .hero-tagline {
-    font-size: clamp(1.125rem, 3.5vw, 1.5rem);
+    font-size: clamp(1rem, 3vw, 1.25rem);
     font-weight: 400;
     font-style: italic;
     color: var(--color-ink-soft);
-    margin: 0 0 1.5rem 0;
+    margin: 0 0 1.25rem 0;
     line-height: 1.4;
   }
 
   .hero-intro {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--color-ink-soft);
     line-height: 1.7;
-    margin: 0 0 2rem 0;
+    margin: 0 0 1.5rem 0;
+    max-width: 420px;
   }
 
   .hero-ctas {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.625rem;
-  }
-
-  @media (min-width: 640px) {
-    .hero-ctas {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
   }
 
   .hero-cta {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0.625rem 1rem;
-    border-radius: 3px;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2px;
     font-family: var(--font-family-sans);
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     font-weight: 500;
     text-decoration: none;
     transition: all var(--transition-smooth);
@@ -321,7 +520,6 @@
   .cta-primary:hover {
     background: var(--color-ink-soft);
     transform: translateY(-1px);
-    box-shadow: var(--shadow-page-hover);
   }
 
   .cta-secondary {
@@ -333,7 +531,6 @@
   .cta-secondary:hover {
     background: #d66a55;
     transform: translateY(-1px);
-    box-shadow: var(--shadow-page-hover);
   }
 
   .cta-tertiary {
@@ -345,7 +542,6 @@
   .cta-tertiary:hover {
     background: var(--color-paper-dark);
     border-color: var(--color-ink-muted);
-    transform: translateY(-1px);
   }
 
   .hero-cta:focus-visible {
@@ -353,29 +549,125 @@
     outline-offset: 2px;
   }
 
-  /* Portrait side */
-  .hero-right {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
+  /* Fixed: Constrain icon sizes to prevent them from growing too big */
+  .hero-cta :global(svg),
+  .tip-link :global(svg) {
+    width: 1.5em;
+    height: 1.5em;
+    flex-shrink: 0;
   }
 
-  .portrait-frame {
+  /* RIGHT: Notes page */
+  .notes-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* Portrait area */
+  .portrait-area {
     position: relative;
-    max-width: min(360px, 85vw);
+    padding: 2rem 1.5rem; /* Space for stack offsets */
+    display: flex;
+    justify-content: center;
+  }
+
+  .portrait-stack {
+    position: relative;
+    width: 280px;
+    height: auto;
+    perspective: 1000px;
+  }
+
+  .portrait-photo {
+    position: relative;
     width: 100%;
     aspect-ratio: 3/4;
+    z-index: 10;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: transform;
+    cursor: pointer;
   }
 
-  .portrait-matte {
+  /* Make sure the card frame behaves as the visual container */
+  .portrait-photo :global(.playing-card-frame) {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), var(--shadow-page);
+    transition: box-shadow 0.4s ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .portrait-stack:hover .portrait-photo {
+      transform: translateY(-8px) rotate(0.5deg);
+    }
+    
+    .portrait-stack:hover .portrait-photo :global(.playing-card-frame) {
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18), var(--shadow-lift);
+    }
+  }
+
+  .stack-back {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    background: var(--color-paper);
-    border: 6px solid var(--color-paper);
-    box-shadow: var(--shadow-panel), 0 0 0 1px var(--color-border);
-    border-radius: 2px;
+    
+    /* Configurable variables for resting and hover */
+    --x: var(--x-base);
+    --y: var(--y-base);
+    --r: var(--r-base);
+    --o: var(--o-base);
+    
+    opacity: var(--o);
+    transform: translate3d(var(--x), var(--y), 0) rotate(var(--r)) scale(var(--s));
+    transition: 
+      transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), 
+      opacity 0.4s ease;
+    will-change: transform;
+    pointer-events: none;
+    user-select: none;
     overflow: hidden;
+  }
+
+  .stack-1 { 
+    z-index: 5;
+    --x-base: -18px; --y-base: 12px; --r-base: -6deg; --o-base: 0.45; --s: 1.03;
+    --x-hover: -48px; --y-hover: 4px; --r-hover: -12deg; --o-hover: 0.6;
+    transition-delay: 0.02s;
+  }
+  
+  .stack-2 { 
+    z-index: 1; 
+    --x-base: 22px; --y-base: 18px; --r-base: 7deg; --o-base: 0.35; --s: 1.06;
+    --x-hover: 52px; --y-hover: 24px; --r-hover: 15deg; --o-hover: 0.5;
+    transition-delay: 0.05s;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .portrait-stack:hover .stack-back {
+      --x: var(--x-hover);
+      --y: var(--y-hover);
+      --r: var(--r-hover);
+      --o: var(--o-hover);
+    }
+  }
+
+  .stack-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(0.05) contrast(0.95);
+  }
+
+  .stack-paper {
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+      transparent,
+      transparent 12px,
+      rgba(0, 0, 0, 0.02) 12px,
+      rgba(0, 0, 0, 0.02) 13px
+    );
   }
 
   .portrait-image {
@@ -385,88 +677,183 @@
     display: block;
   }
 
-  .paper-tape {
+  /* Photo corners */
+  .photo-corner {
     position: absolute;
-    width: clamp(44px, 12vw, 56px);
-    height: clamp(16px, 4vw, 20px);
-    background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(245,243,239,0.85) 50%, rgba(255,255,255,0.6) 100%);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-    z-index: 10;
+    width: 20px;
+    height: 20px;
+    z-index: 5;
   }
 
-  .tape-tl {
-    top: -8px;
-    left: 12%;
-    transform: rotate(-6deg);
-  }
-
-  .tape-br {
-    bottom: -8px;
-    right: 12%;
-    transform: rotate(4deg);
-  }
-
-  /* Floating Bookmark - now more like a sticky tab */
-  .floating-bookmark {
+  .photo-corner::before,
+  .photo-corner::after {
+    content: '';
     position: absolute;
-    top: -0.5rem;
-    right: 8%;
-    width: 18px;
-    z-index: 10;
-    display: block;
+    background: var(--color-paper-dark);
+    border: 1px solid var(--color-border);
   }
 
-  .bookmark-sway {
-    animation: sway 8s ease-in-out infinite;
-    transform-origin: top center;
+  .photo-corner.corner-tl { top: -4px; left: -4px; }
+  .photo-corner.corner-tl::before { width: 16px; height: 6px; top: 0; left: 0; }
+  .photo-corner.corner-tl::after { width: 6px; height: 16px; top: 0; left: 0; }
+
+  .photo-corner.corner-tr { top: -4px; right: -4px; }
+  .photo-corner.corner-tr::before { width: 16px; height: 6px; top: 0; right: 0; }
+  .photo-corner.corner-tr::after { width: 6px; height: 16px; top: 0; right: 0; }
+
+  .photo-corner.corner-bl { bottom: -4px; left: -4px; }
+  .photo-corner.corner-bl::before { width: 16px; height: 6px; bottom: 0; left: 0; }
+  .photo-corner.corner-bl::after { width: 6px; height: 16px; bottom: 0; left: 0; }
+
+  .photo-corner.corner-br { bottom: -4px; right: -4px; }
+  .photo-corner.corner-br::before { width: 16px; height: 6px; bottom: 0; right: 0; }
+  .photo-corner.corner-br::after { width: 6px; height: 16px; bottom: 0; right: 0; }
+
+  /* Sticky note cluster */
+  .sticky-cluster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    padding: 0.5rem;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .bookmark-sway {
-      animation: none;
+  .sticky-note {
+    padding: 0.75rem 1rem;
+    border-radius: 2px;
+    box-shadow: var(--shadow-sticky);
+    transform: rotate(var(--rotation, 0deg));
+    transition: transform var(--transition-bounce), box-shadow var(--transition-smooth);
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .sticky-note:hover {
+    transform: rotate(0deg) scale(1.03);
+    box-shadow: var(--shadow-lift);
+    z-index: 5;
+  }
+
+  .sticky-yellow { background: var(--color-postit-yellow); }
+  .sticky-pink { background: var(--color-postit-pink); }
+  .sticky-blue { background: var(--color-postit-blue); }
+  .sticky-orange { background: var(--color-postit-orange); }
+  .sticky-green { background: var(--color-postit-green); }
+
+  .sticky-small { padding: 0.5rem 0.75rem; }
+  .sticky-medium { padding: 0.75rem 1rem; }
+
+  .sticky-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .sticky-subtext {
+    font-size: 0.65rem;
+    color: var(--color-ink-soft);
+    opacity: 0.8;
+  }
+
+  .tip-jar-note {
+    cursor: pointer;
+  }
+
+  .tip-link {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    text-decoration: none;
+    color: var(--color-ink);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero-section {
+      padding: 3rem 1rem 3rem 2.5rem;
     }
-  }
 
-  @keyframes sway {
-    0%, 100% { transform: rotate(-0.5deg); }
-    50% { transform: rotate(0.5deg); }
-  }
+    .binder-holes-decoration {
+      left: 8px;
+    }
 
-  /* Doodle cluster - corner decoration */
-  .ink-blot-container {
-    position: absolute;
-    top: 5%;
-    right: 5%;
-    width: 80px;
-    height: 80px;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.06;
-  }
+    .binder-hole {
+      width: 10px;
+      height: 10px;
+    }
 
-  .ink-blot {
-    width: 100%;
-    height: 100%;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='20' cy='20' r='8' fill='%23E07B67'/%3E%3Ccircle cx='50' cy='30' r='5' fill='%239B8BB8'/%3E%3Cpath d='M70 15 L75 25 L65 25 Z' fill='%23D4A84B'/%3E%3Ccircle cx='80' cy='50' r='6' fill='%23E07B67' opacity='0.7'/%3E%3Cpath d='M30 60 Q40 50 50 60' stroke='%239B8BB8' stroke-width='2' fill='none'/%3E%3C/svg%3E");
-    background-size: contain;
-    background-repeat: no-repeat;
+    .hero-section::after {
+      left: 32px;
+    }
+
+    .margin-doodles {
+      width: 60px;
+      height: 60px;
+      top: 5%;
+      right: 3%;
+    }
+
+    .cover-card {
+      background: var(--color-paper-glass);
+      backdrop-filter: blur(4px);
+    }
+
+    .portrait-stack {
+      width: 200px;
+    }
+
+    .stack-back {
+      /* Reduce offsets on mobile */
+      transform: translate(calc(var(--x) * 0.5), calc(var(--y) * 0.5)) rotate(calc(var(--r) * 0.5)) scale(var(--s));
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .sticky-cluster {
+      gap: 0.5rem;
+    }
   }
 
   @media (min-width: 1024px) {
-    .floating-bookmark {
-      width: 24px;
-      right: calc(50% - 12px);
+    .hero-section {
+      padding: 5rem 2rem 5rem 4rem;
     }
-    
-    .ink-blot-container {
+
+    .cover-card {
+      padding: 2.5rem 2rem;
+    }
+
+    .margin-doodles {
       width: 100px;
       height: 100px;
-      opacity: 0.05;
+    }
+
+    .portrait-stack {
+      width: 320px;
     }
   }
 
-  :global(.bookmark-asset) {
-    width: 100%;
-    height: auto;
+  @media (prefers-reduced-motion: reduce) {
+    .portrait-photo,
+    .stack-back,
+    .sticky-note {
+      transition: none !important;
+      animation: none !important;
+      transform: none !important;
+    }
+
+    .portrait-stack:hover .portrait-photo,
+    .portrait-stack:hover .stack-back,
+    .sticky-note:hover {
+      transform: none !important;
+    }
+    
+    .stack-back {
+      /* Keep basic offset but no rotation/extra scale */
+      transform: translate3d(calc(var(--x-base) * 0.5), calc(var(--y-base) * 0.5), 0) !important;
+      opacity: var(--o-base) !important;
+    }
   }
 </style>

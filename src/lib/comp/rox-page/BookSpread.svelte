@@ -147,9 +147,9 @@
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(93, 64, 55, 0.03) 30%,
-      rgba(93, 64, 55, 0.07) 50%,
-      rgba(93, 64, 55, 0.03) 70%,
+      rgba(93, 64, 55, 0.01) 30%,
+      rgba(93, 64, 55, 0.04) 50%,
+      rgba(93, 64, 55, 0.02) 70%,
       transparent 100%
     );
     pointer-events: none;

@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import gsap from "gsap";
   import { reveal } from "$lib/motion/reveal";
+  import { SketchLine, MarginNote } from "$lib/effects";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
 
   // Fixed chapter themes (never editable)
@@ -27,7 +28,7 @@
   }
 
   let {
-    title = "The Reading Corner",
+    title = "The <strike>Reading</strike> Corner",
     loreCards = [],
     class: className = "",
   }: Props = $props();
@@ -160,101 +161,114 @@
   }
 </script>
 
-<section id="lore" class="lore-section {className} relative overflow-hidden">
-  <OrnamentStamp id="lore-ornament-tl" position="top-left" motif="asterism" scale={1.2} opacity={0.06} offsetY="5%" offsetX="2%" />
-  <OrnamentStamp id="lore-ornament-cl" position="center-left" variant="stamp" motif="fleuron" scale={1.4} opacity={0.04} offsetX="0.5%" />
+<section id="lore" class="lore-section {className}">
+  <div class="lore-container">
+    <div class="lore-header" use:reveal={{ delay: 100 }}>
+      <h2 class="lore-title font-serif">
+        {@html title}
+        <SketchLine mode="underline" delay={200} color="var(--color-ink-muted)" />
+      </h2>
+      <p class="lore-subtitle font-sans">If you think about it hard enough reading it's also a form of drawing.</p>
+    </div>
 
-  <div class="lore-container relative z-10">
-    <h2 class="lore-title font-serif" use:reveal>{title}</h2>
-    <p class="lore-subtitle font-sans" use:reveal={{ delay: 200 }}>Unfold the chapters of her story...</p>
-
-    <div class="chapters-list">
-      {#each chapters as chapter, i}
-        <article
-          class="chapter-item theme-{chapter.theme.flourish} paper-surface depth-1 paper-tilt"
-          class:open={openChapter === i}
-          class:depth-2={openChapter === i}
-          style="--chapter-accent: {chapter.theme.color}; --chapter-bg: {chapter.theme.bgTint}"
-          bind:this={chapterEls[i]}
-          use:reveal={{ delay: 300 + (i * 100), x: -10 }}
-        >
-          <!-- SVG Flourishes -->
-          <div class="chapter-flourish" aria-hidden="true">
-            {#if chapter.theme.flourish === 'seal'}
-              <svg viewBox="0 0 100 100" class="flourish-svg seal">
-                <circle cx="50" cy="50" r="40" fill="currentColor" opacity="0.1" />
-                <path d="M50 20 L80 50 L50 80 L20 50 Z" fill="none" stroke="currentColor" stroke-width="2" />
-                <circle cx="50" cy="50" r="15" fill="none" stroke="currentColor" stroke-width="1" />
-              </svg>
-            {:else}
-            {#if chapter.theme.flourish === 'ink'}
-              <svg viewBox="0 0 100 100" class="flourish-svg ink">
-                <path d="M20 50 Q40 10 70 40 T90 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity="0.08" />
-                <circle cx="30" cy="30" r="5" fill="currentColor" opacity="0.1" />
-                <circle cx="70" cy="70" r="8" fill="currentColor" opacity="0.05" />
-              </svg>
-            {:else}
-            {#if chapter.theme.flourish === 'stamp'}
-              <svg viewBox="0 0 100 100" class="flourish-svg stamp">
-                <rect x="25" y="25" width="50" height="50" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 2" />
-                <path d="M40 40 L60 60 M60 40 L40 60" stroke="currentColor" stroke-width="2" />
-              </svg>
-            {:else}
-            {#if chapter.theme.flourish === 'quill'}
-              <svg viewBox="0 0 100 100" class="flourish-svg quill">
-                <path d="M80 20 C60 20 40 40 20 80 L25 85 C45 45 65 25 80 20" fill="currentColor" opacity="0.1" />
-                <path d="M20 80 L25 85" stroke="currentColor" stroke-width="2" />
-              </svg>
-            {/if}{/if}{/if}{/if}
-          </div>
-
+    <!-- Sketchbook tabs layout: tabs on left, content on right -->
+    <div class="sketchbook-layout" use:reveal={{ delay: 200, y: 15 }}>
+      <!-- Vertical tabs on the left -->
+      <div class="chapter-tabs" data-cursor-tool role="tablist" aria-label="Story chapters">
+        {#each chapters as chapter, i}
           <button
-            class="chapter-header"
+            class="chapter-tab"
+            class:active={openChapter === i}
+            style="--tab-color: {chapter.theme.color}"
             onclick={() => toggleChapter(i)}
             onkeydown={(e) => handleKeydown(e, i)}
-            aria-expanded={openChapter === i}
-            aria-controls="chapter-content-{i}"
+            role="tab"
+            aria-selected={openChapter === i}
+            aria-controls="chapter-panel-{i}"
+            use:reveal={{ delay: 300 + (i * 80), x: -15 }}
           >
-            <span class="chapter-number font-serif"
-              >Chapter {chapter.number}</span
-            >
-            <span class="chapter-title font-serif">{chapter.title}</span>
-            <div class="ink-draw-line"></div>
-            <span class="chapter-toggle" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-              >
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </span>
+            <span class="tab-number font-serif">{chapter.number}</span>
+            <span class="tab-title font-sans">{chapter.title}</span>
           </button>
+        {/each}
+      </div>
 
+      <!-- Content panel on the right -->
+      <div class="chapter-panels">
+        {#each chapters as chapter, i}
           <div
-            id="chapter-content-{i}"
-            class="chapter-content"
-            role="region"
-            aria-labelledby="chapter-header-{i}"
+            id="chapter-panel-{i}"
+            class="chapter-panel"
+            class:active={openChapter === i}
+            style="--chapter-accent: {chapter.theme.color}; --chapter-bg: {chapter.theme.bgTint}"
+            bind:this={chapterEls[i]}
+            role="tabpanel"
+            aria-labelledby="chapter-tab-{i}"
           >
-            <div class="content-inner">
-              <p class="font-sans">{chapter.content}</p>
-              <button 
-                class="edit-chapter-btn"
-                onclick={() => openEditModal(chapter)}
-                aria-label="Edit {chapter.title}"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                </svg>
-                <span>Inscribe</span>
-              </button>
+            <!-- Paper texture -->
+            <div class="panel-paper">
+              <div class="paper-lines" aria-hidden="true"></div>
+              <div class="paper-margin" aria-hidden="true"></div>
+              
+              <!-- Chapter flourish decoration -->
+              <div class="chapter-flourish" aria-hidden="true">
+                {#if chapter.theme.flourish === 'seal'}
+                  <svg viewBox="0 0 60 60" class="flourish-svg">
+                    <circle cx="30" cy="30" r="25" fill="currentColor" opacity="0.08" />
+                    <path d="M30 12 L48 30 L30 48 L12 30 Z" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.15" />
+                  </svg>
+                {:else if chapter.theme.flourish === 'ink'}
+                  <svg viewBox="0 0 60 60" class="flourish-svg">
+                    <path d="M10 30 Q25 5 45 25 T55 50" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity="0.1" />
+                  </svg>
+                {:else if chapter.theme.flourish === 'stamp'}
+                  <svg viewBox="0 0 60 60" class="flourish-svg">
+                    <rect x="15" y="15" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2" opacity="0.15" />
+                  </svg>
+                {:else if chapter.theme.flourish === 'quill'}
+                  <svg viewBox="0 0 60 60" class="flourish-svg">
+                    <path d="M50 10 C35 10 20 25 10 50" fill="none" stroke="currentColor" stroke-width="2" opacity="0.1" />
+                  </svg>
+                {/if}
+              </div>
+
+              <div class="panel-content">
+                <div class="content-header">
+                  <span class="chapter-label font-serif">Chapter {chapter.number}</span>
+                  <h3 class="chapter-name font-serif">{chapter.title}</h3>
+                </div>
+                
+                <p class="chapter-text font-sans">{chapter.content}</p>
+                
+                <button 
+                  class="edit-chapter-btn"
+                  onclick={() => openEditModal(chapter)}
+                  aria-label="Edit {chapter.title}"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                  </svg>
+                  <span>Inscribe</span>
+                </button>
+              </div>
             </div>
           </div>
-        </article>
-      {/each}
+        {/each}
+
+        <!-- Empty state when no chapter selected -->
+        {#if openChapter === null}
+          <div class="empty-panel">
+            <div class="empty-content font-sans">
+              <span class="empty-icon">📖</span>
+              <p>Select a chapter tab to begin reading...</p>
+            </div>
+          </div>
+        {/if}
+      </div>
+      
+      <!-- Scribble margin note -->
+      <MarginNote text="(definitely not lore dumping)" position="bottom-right" delay={500} />
     </div>
   </div>
 </section>
@@ -336,91 +350,227 @@
     position: relative;
   }
 
-  /* Notebook ruled lines in background */
-  .lore-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 27px,
-        var(--color-rule-blue-soft) 27px,
-        var(--color-rule-blue-soft) 28px
-      );
-    background-size: 100% 28px;
-    opacity: 0.25;
-    pointer-events: none;
-  }
-
   .lore-container {
-    max-width: 700px;
+    max-width: 900px;
     margin: 0 auto;
     width: 100%;
     position: relative;
-    z-index: 1;
+  }
+
+  .lore-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
   }
 
   .lore-title {
     font-size: clamp(1.6rem, 5vw, 1.875rem);
     font-weight: 600;
     color: var(--color-ink);
-    text-align: center;
     margin: 0 0 0.5rem 0;
+    position: relative;
+    display: inline-block;
   }
 
   .lore-subtitle {
     font-size: 0.8rem;
     color: var(--color-ink-muted);
-    text-align: center;
-    margin: 0 0 2rem 0;
+    margin: 0;
     font-style: italic;
   }
 
-  .chapters-list {
+  /* Sketchbook layout: tabs + content side by side */
+  .sketchbook-layout {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
-  }
-
-  .chapter-item {
-    position: relative;
+    gap: 0;
     background: var(--color-paper);
     border: 1px solid var(--color-border);
-    border-radius: 3px;
+    border-radius: 4px;
+    box-shadow: var(--shadow-panel);
     overflow: hidden;
-    transition: all var(--transition-smooth);
+    min-height: 320px;
   }
 
-  @media (max-width: 768px) {
-    .chapter-item {
-      background: var(--color-paper-glass);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+  @media (min-width: 768px) {
+    .sketchbook-layout {
+      flex-direction: row;
     }
   }
 
-  .chapter-item:hover {
-    box-shadow: var(--shadow-page);
-    transform: translateY(-1px);
+  /* Vertical tabs on the left */
+  .chapter-tabs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    background: var(--color-paper-dark);
+    border-bottom: 1px solid var(--color-border);
   }
 
-  .chapter-item.open {
-    box-shadow: var(--shadow-page-hover);
-    border-color: var(--chapter-accent);
+  @media (min-width: 768px) {
+    .chapter-tabs {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      width: 160px;
+      flex-shrink: 0;
+      border-bottom: none;
+      border-right: 1px solid var(--color-border);
+    }
+  }
+
+  .chapter-tab {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    border-right: 3px solid transparent;
+    cursor: pointer;
+    text-align: left;
+    transition: all var(--transition-smooth);
+    position: relative;
+  }
+
+  @media (min-width: 768px) {
+    .chapter-tab {
+      flex: none;
+      padding: 1rem 1.25rem;
+      border-right: none;
+      border-left: 3px solid transparent;
+    }
+  }
+
+  .chapter-tab::after {
+    content: '';
+    position: absolute;
+    right: -3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 0;
+    background: var(--tab-color);
+    border-radius: 4px 0 0 4px;
+    transition: height var(--transition-smooth);
+    opacity: 0;
+  }
+
+  @media (min-width: 768px) {
+    .chapter-tab::after {
+      right: auto;
+      left: -3px;
+      border-radius: 0 4px 4px 0;
+    }
+  }
+
+  .chapter-tab:hover {
+    background: var(--color-paper);
+  }
+
+  .chapter-tab:hover::after {
+    height: 20px;
+    opacity: 0.3;
+  }
+
+  .chapter-tab.active {
+    background: var(--color-paper);
+    border-color: var(--tab-color);
+  }
+
+  .chapter-tab.active::after {
+    height: 60%;
+    opacity: 0.8;
+  }
+
+  .chapter-tab:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .tab-number {
+    font-size: 0.6rem;
+    font-weight: 600;
+    color: var(--tab-color);
+    letter-spacing: 0.05em;
+    opacity: 0.8;
+  }
+
+  .tab-title {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    line-height: 1.2;
+  }
+
+  .chapter-tab.active .tab-title {
+    color: var(--tab-color);
+  }
+
+  /* Content panels */
+  .chapter-panels {
+    flex: 1;
+    position: relative;
+    min-height: 250px;
+  }
+
+  .chapter-panel {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(10px);
+    transition: all var(--transition-smooth);
+  }
+
+  .chapter-panel.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .panel-paper {
+    height: 100%;
+    position: relative;
+    padding: 1.5rem;
+  }
+
+  /* Ruled lines on panel */
+  .paper-lines {
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 27px,
+      var(--color-rule-blue-soft) 27px,
+      var(--color-rule-blue-soft) 28px
+    );
+    background-size: 100% 28px;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  .paper-margin {
+    position: absolute;
+    left: 2.5rem;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-margin-red-soft);
+    opacity: 0.35;
+    pointer-events: none;
   }
 
   .chapter-flourish {
     position: absolute;
-    top: -15px;
-    right: -15px;
-    width: clamp(50px, 12vw, 80px);
-    height: clamp(50px, 12vw, 80px);
+    top: 1rem;
+    right: 1rem;
+    width: 50px;
+    height: 50px;
     pointer-events: none;
     color: var(--chapter-accent);
     z-index: 0;
-    opacity: 0.4;
   }
 
   .flourish-svg {
@@ -428,152 +578,72 @@
     height: 100%;
   }
 
-  /* Tab-like styling for chapters */
-  .theme-seal { border-radius: 3px; border-left: 3px solid var(--chapter-accent); }
-  .theme-ink { border-radius: 3px; border-left: 3px solid var(--chapter-accent); }
-  .theme-stamp { border-radius: 3px; border: 1px dashed var(--color-border); border-left: 3px solid var(--chapter-accent); }
-  .theme-quill { border-radius: 3px; border-left: 3px solid var(--chapter-accent); }
-
-  .chapter-header {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1.25rem 1rem;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    text-align: left;
-    transition: background var(--transition-smooth);
+  .panel-content {
     position: relative;
     z-index: 1;
+    padding-left: 1rem;
   }
 
-  .chapter-header:hover {
-    background: rgba(0, 0, 0, 0.02);
+  @media (min-width: 768px) {
+    .panel-content {
+      padding-left: 2rem;
+    }
   }
 
-  .chapter-header:focus-visible {
-    outline: 2px solid var(--color-sky-blue);
-    outline-offset: -2px;
+  .content-header {
+    margin-bottom: 1rem;
   }
 
-  .chapter-number {
+  .chapter-label {
+    display: block;
     font-size: 0.65rem;
     font-weight: 600;
     color: var(--chapter-accent);
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    min-width: 64px;
-    padding: 2px 6px;
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 99px;
-    border: 1px solid var(--chapter-accent);
-    text-align: center;
-    flex-shrink: 0;
+    margin-bottom: 0.25rem;
   }
 
-  .chapter-title {
-    flex: 1;
-    font-size: clamp(1rem, 4vw, 1.25rem);
-    font-weight: 500;
-    color: var(--color-text);
-    line-height: 1.2;
-  }
-
-  .chapter-item.open .chapter-title {
-    color: var(--color-ink-blue);
-  }
-
-  .chapter-toggle {
-    width: 20px;
-    height: 20px;
-    color: var(--chapter-accent);
-    transition: transform var(--transition-smooth);
-    flex-shrink: 0;
-  }
-
-  .chapter-toggle svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  .chapter-item.open .chapter-toggle {
-    transform: rotate(180deg);
-  }
-
-  .chapter-content {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows var(--transition-smooth);
-    position: relative;
-    z-index: 1;
-  }
-
-  .chapter-item.open .chapter-content {
-    grid-template-rows: 1fr;
-  }
-
-  .content-inner {
-    overflow: hidden;
-  }
-
-  .content-inner p {
-    padding: 0 1rem 1.5rem;
+  .chapter-name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-ink);
     margin: 0;
-    font-size: 1rem;
+  }
+
+  .chapter-text {
+    font-size: 0.95rem;
     line-height: 1.7;
-    color: var(--color-text);
-    border-top: 1px dashed var(--chapter-accent);
-    padding-top: 1.25rem;
-    opacity: 0.9;
+    color: var(--color-ink-soft);
+    margin: 0 0 1.5rem 0;
+    max-width: 500px;
   }
 
-  /* Page turning visual hint */
-  .chapter-item.open::before {
-    content: "";
+  /* Empty state */
+  .empty-panel {
     position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: var(--chapter-accent);
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  @media (min-width: 640px) {
-    .chapter-header {
-      padding: 1.5rem;
-      gap: 1.5rem;
-    }
-
-    .chapter-number {
-      font-size: 0.7rem;
-      min-width: 80px;
-      padding: 2px 8px;
-    }
-
-    .content-inner p {
-      padding: 0 1.5rem 2rem;
-      padding-top: 1.5rem;
-    }
+  .empty-content {
+    text-align: center;
+    color: var(--color-ink-muted);
   }
 
-  /* Ink Draw Animation */
-  .ink-draw-line {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background: var(--chapter-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 1.2s var(--motion-ease-ink, cubic-bezier(0.4, 0, 0.2, 1));
-    z-index: 2;
+  .empty-icon {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    opacity: 0.5;
   }
 
-  .chapter-item:global(.reveal-active) .ink-draw-line {
-    transform: scaleX(1);
+  .empty-content p {
+    margin: 0;
+    font-size: 0.85rem;
+    font-style: italic;
   }
 
   /* Edit Button */

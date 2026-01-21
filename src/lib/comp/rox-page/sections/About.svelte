@@ -1,319 +1,355 @@
 <script lang="ts">
-  import InkDivider from "../assets/InkDivider.svelte";
   import { reveal } from "$lib/motion/reveal";
-  import OrnamentStamp from "../assets/OrnamentStamp.svelte";
-
-  interface Stat {
-    label: string;
-    value: string;
-  }
+  import { SketchLine, Stamp, MarginNote } from "$lib/effects";
 
   interface Props {
-    title?: string;
-    description?: string;
-    stats?: Stat[];
-    tags?: string[];
     class?: string;
   }
 
-  let {
-    title = "Character Sheet",
-    description = "No words can describe this elitist, degenerate, award-winning yapper. Luckily, the streams can.",
-    stats = [
-      { label: "Streams", value: "~2.1 / year" },
-      { label: "Yapping Proheficiency", value: "Legendary" },
-      { label: "BL Read", value: "∞" },
-      { label: "Favorite Archetype", value: "'Genki'" },
-    ],
-    tags = [
-      "Bookworm",
-      "Yumejoshi",
-      "F. Enjoyer",
-      "Gambler",
-      "Steel Pipe ASMR",
-    ],
-    class: className = "",
-  }: Props = $props();
+  let { class: className = "" }: Props = $props();
+
+  // Sticky notes with different content and styling
+  const stickyNotes = [
+    { 
+      id: "about-main",
+      title: "About", 
+      content: "No words can describe this elitist, degenerate, award-winning yapper. Luckily, the streams can.",
+      color: "yellow",
+      size: "large",
+      rotation: -1,
+      position: "center"
+    },
+    { 
+      id: "likes",
+      title: "Likes", 
+      content: "BL · Anime · Art crimes · Bad games · Yapping",
+      color: "pink",
+      size: "medium",
+      rotation: 3,
+      position: "top-right"
+    },
+    { 
+      id: "fujo",
+      title: "BL/Fujo", 
+      content: "Certified enthusiast. ∞ chapters read.",
+      color: "blue",
+      size: "small",
+      rotation: -2,
+      position: "bottom-left"
+    },
+    { 
+      id: "streams",
+      title: "Streams", 
+      content: "~2.1 / year (quality over quantity)",
+      color: "green",
+      size: "small",
+      rotation: 2,
+      position: "right"
+    },
+    { 
+      id: "fund",
+      title: "💸", 
+      content: "Give me a million dollars.",
+      color: "orange",
+      size: "small",
+      rotation: -3,
+      position: "bottom-right"
+    },
+  ];
+
+  const tags = ["Fujoshi","Book Hater", "Yumejoshi", "F. Enjoyer", "Beggar", "Girlfailure", "Artist"];
 </script>
 
-<section id="about" class="about-section {className} relative overflow-hidden">
-  <OrnamentStamp id="about-ornament-tl" position="top-left" motif="divider" scale={1.5} rotation={-5} opacity={0.07} offsetY="2%" offsetX="2%" />
-  <OrnamentStamp id="about-ornament-cr" position="center-right" motif="filigree" scale={1.3} rotation={90} opacity={0.05} offsetX="1%" />
+<section id="about" class="about-section {className}">
+  <!-- Section label like a tab -->
+  <div class="section-tab" use:reveal={{ delay: 100, y: -10 }}>
+    <span class="tab-text font-sans">
+      Character Sheet
+      <SketchLine mode="underline" delay={300} color="var(--color-ink-muted)" />
+    </span>
+  </div>
 
-  <div class="about-container relative z-10">
-    <div use:reveal={{ duration: 1000, y: 0, scale: 0.95 }}>
-      <InkDivider variant="ornate" />
+  <div class="about-container">
+    <!-- Sticky note cluster - asymmetric layout -->
+    <div class="sticky-cluster" data-cursor-tool>
+      {#each stickyNotes as note, i}
+        <div 
+          class="sticky-note sticky-{note.color} sticky-{note.size} pos-{note.position}"
+          style="--rotation: {note.rotation}deg"
+          use:reveal={{ delay: 200 + (i * 120), y: 20, scale: 0.92 }}
+        >
+          <!-- Sticky fold effect -->
+          <div class="sticky-fold"></div>
+          
+          {#if note.title !== "💸"}
+            <span class="sticky-title font-sans">{note.title}</span>
+          {:else}
+            <span class="sticky-emoji">{note.title}</span>
+          {/if}
+          <p class="sticky-content font-sans">{note.content}</p>
+          
+          <!-- Scribble margin note on the main about card -->
+          {#if note.id === "about-main"}
+            <MarginNote text="(brb drawing)" position="bottom-right" delay={400 + (i * 120)} />
+          {/if}
+          {#if note.id === "fujo"}
+            <MarginNote text="✓ real" position="top-right" delay={450 + (i * 120)} />
+          {/if}
+        </div>
+      {/each}
     </div>
 
-    <div class="index-card depth-2 paper-surface paper-tilt" use:reveal={{ y: 20, duration: 800 }}>
-      <!-- Card header styled like library card -->
-      <div class="card-header">
-        <div class="catalog-number font-sans" use:reveal={{ delay: 200 }}>CAT. NO. 001</div>
-        <h2 class="card-title font-serif" use:reveal={{ delay: 300 }}>{title}</h2>
-        <div class="card-line" use:reveal={{ delay: 400, x: -20, duration: 800 }}></div>
-      </div>
-
-      <div class="card-body">
-        <!-- Main description with margin notes aesthetic -->
-        <div class="description-block" use:reveal={{ delay: 500 }}>
-          <div class="margin-marker"></div>
-          <p class="description-text font-sans">{description}</p>
-        </div>
-
-        <!-- Stats as typewriter-style entries -->
-        <div class="stats-grid">
-          {#each stats as stat, i}
-            <div class="stat-item" use:reveal={{ delay: 600 + (i * 100), y: 10, blur: 2 }}>
-              <span class="stat-label font-sans">{stat.label}</span>
-              <span class="stat-dots"></span>
-              <span class="stat-value font-serif">{stat.value}</span>
-            </div>
-          {/each}
-        </div>
-
-        <!-- Tags as stamped chips -->
-        <div class="tags-section">
-          <span class="tags-label font-sans" use:reveal={{ delay: 800 }}>Subject Tags:</span>
-          <div class="tags-list">
-            {#each tags as tag, i}
-              <span class="tag-chip" use:reveal={{ delay: 900 + (i * 50), scale: 0.9, y: 5 }}>{tag}</span>
-            {/each}
-          </div>
-        </div>
-      </div>
-
-      <!-- Decorative stamp -->
-      <div class="library-stamp" use:reveal={{ delay: 1500, scale: 1.2, rotate: -25, duration: 400 }}>
-        <span>VERIFIED</span>
-      </div>
+    <!-- Tags as small torn paper scraps below -->
+    <div class="tags-row" use:reveal={{ delay: 800 }}>
+      {#each tags as tag, i}
+        <span 
+          class="tag-scrap font-sans" 
+          style="--scrap-rotation: {(i % 2 === 0 ? -1 : 1) * (1 + i * 0.5)}deg"
+          use:reveal={{ delay: 900 + (i * 60), scale: 0.9 }}
+        >
+          {tag}
+        </span>
+      {/each}
     </div>
 
-    <div use:reveal={{ delay: 1000 }}>
-      <InkDivider variant="simple" />
+    <!-- Decorative paperclip -->
+    <div class="paperclip-decoration" aria-hidden="true" use:reveal={{ delay: 1000, rotate: 5 }}>
+      <svg viewBox="0 0 24 60" class="paperclip-svg">
+        <path d="M12 4 C6 4 4 8 4 14 L4 46 C4 52 8 56 14 56 C20 56 20 52 20 46 L20 18 C20 14 18 12 14 12 C10 12 8 14 8 18 L8 42" 
+              fill="none" 
+              stroke="var(--color-ink-muted)" 
+              stroke-width="1.5"
+              stroke-linecap="round"
+              opacity="0.3"/>
+      </svg>
     </div>
   </div>
 </section>
 
 <style>
   .about-section {
-    padding: 4rem 1rem;
-  }
-
-  .about-container {
-    max-width: 800px;
-    margin: 0 auto;
-    width: 100%;
-  }
-
-  .index-card {
+    padding: 3rem 1rem 4rem;
     position: relative;
+    overflow: visible;
+  }
+
+  /* Section tab at top */
+  .section-tab {
+    position: absolute;
+    top: 0;
+    left: 10%;
+    transform: translateY(-50%);
+    z-index: 5;
+  }
+
+  .tab-text {
+    display: inline-block;
+    position: relative;
+    padding: 0.5rem 1.25rem;
     background: var(--color-paper);
     border: 1px solid var(--color-border);
-    box-shadow: var(--shadow-page);
-    padding: 1.5rem;
-    margin: 1rem 0;
-  }
-
-  @media (max-width: 768px) {
-    .index-card {
-      background: var(--color-paper-glass);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-    }
-  }
-
-  /* Lined paper effect */
-  .index-card::before {
-    content: "";
-    position: absolute;
-    left: 1.5rem;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: repeating-linear-gradient(
-      to bottom,
-      transparent,
-      transparent 1.5rem,
-      var(--color-sky-blue) 1.5rem,
-      var(--color-sky-blue) calc(1.5rem + 1px)
-    );
-    opacity: 0.3;
-  }
-
-  .card-header {
-    margin-bottom: 1.25rem;
-    padding-left: 0.75rem;
-  }
-
-  .catalog-number {
-    font-size: 0.625rem;
-    letter-spacing: 0.2em;
-    color: var(--color-warm-gray);
-    text-transform: uppercase;
-    margin-bottom: 0.5rem;
-  }
-
-  .card-title {
-    font-size: clamp(1.5rem, 5vw, 1.75rem);
-    font-weight: 600;
-    color: var(--color-text);
-    margin: 0 0 0.5rem 0;
-  }
-
-  .card-line {
-    height: 2px;
-    background: linear-gradient(90deg, var(--color-text) 0%, transparent 100%);
-    max-width: 151px;
-  }
-
-  .card-body {
-    padding-left: 0.75rem;
-  }
-
-  .description-block {
-    position: relative;
-    margin-bottom: 1.5rem;
-  }
-
-  .margin-marker {
-    position: absolute;
-    left: -0.75rem;
-    top: 0.25rem;
-    width: 6px;
-    height: 6px;
-    background: var(--color-sky-blue);
-    border-radius: 50%;
-    opacity: 0.5;
-  }
-
-  .description-text {
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--color-text);
-    margin: 0;
-  }
-
-  .stats-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-    padding: 1.25rem;
-    background: var(--color-paper-edge);
-    border-radius: 2px;
-  }
-
-  .stat-item {
-    display: flex;
-    align-items: baseline;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
-
-  .stat-label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-text);
-    white-space: nowrap;
-  }
-
-  .stat-dots {
-    flex: 1;
-    border-bottom: 1px dotted var(--color-border);
-    min-width: 20px;
-    opacity: 0.5;
-  }
-
-  .stat-value {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--color-leather);
-  }
-
-  .tags-section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .tags-label {
-    font-size: 0.75rem;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--color-warm-gray);
+    color: var(--color-ink-muted);
+    box-shadow: 0 -2px 4px rgba(0,0,0,0.03);
   }
 
-  .tags-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+  .about-container {
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    position: relative;
   }
 
-  .tag-chip {
-    display: inline-block;
-    padding: 0.3rem 0.625rem;
-    background: transparent;
-    border: 1px solid var(--color-border);
+  /* Sticky note cluster with CSS Grid for positioning */
+  .sticky-cluster {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 1rem;
+    padding: 1rem;
+    min-height: 320px;
+  }
+
+  /* Individual sticky note */
+  .sticky-note {
+    position: relative;
+    padding: 1rem;
     border-radius: 2px;
-    font-family: var(--font-family-sans);
-    font-size: 0.7rem;
-    font-weight: 500;
-    color: var(--color-text);
-    transition: all var(--transition-smooth);
+    box-shadow: var(--shadow-sticky);
+    transform: rotate(var(--rotation, 0deg));
+    transition: transform var(--transition-bounce), box-shadow var(--transition-smooth), z-index 0s;
+    z-index: 1;
   }
 
-  .tag-chip:hover {
-    background: var(--color-text);
-    border-color: var(--color-text);
-    color: var(--color-paper);
-  }
-
-  .library-stamp {
+  /* Sticky fold corner effect */
+  .sticky-fold {
     position: absolute;
-    bottom: 1rem;
-    right: 1rem;
-    width: 48px;
-    height: 48px;
-    border: 2px solid var(--color-leather);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform: rotate(-15deg);
-    opacity: 0.15;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.04) 50%);
     pointer-events: none;
   }
 
-  .library-stamp span {
-    font-family: var(--font-family-sans);
-    font-size: 0.4rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--color-leather);
+  .sticky-note:hover {
+    transform: rotate(0deg) translateY(-4px) scale(1.02);
+    box-shadow: var(--shadow-lift);
+    z-index: 10;
   }
 
-  @media (min-width: 640px) {
-    .index-card {
-      padding: 2.5rem 3rem;
+  /* Colors */
+  .sticky-yellow { background: var(--color-postit-yellow); }
+  .sticky-pink { background: var(--color-postit-pink); }
+  .sticky-blue { background: var(--color-postit-blue); }
+  .sticky-green { background: var(--color-postit-green); }
+  .sticky-orange { background: var(--color-postit-orange); }
+
+  /* Sizes */
+  .sticky-large { 
+    padding: 1.25rem 1.5rem;
+    grid-column: span 6;
+    grid-row: span 2;
+  }
+  .sticky-medium { 
+    padding: 1rem 1.25rem;
+    grid-column: span 4;
+  }
+  .sticky-small { 
+    padding: 0.75rem 1rem;
+    grid-column: span 3;
+  }
+
+  /* Grid positions */
+  .pos-center { grid-column: 1 / 7; grid-row: 1 / 3; }
+  .pos-top-right { grid-column: 7 / 11; grid-row: 1; }
+  .pos-right { grid-column: 9 / 12; grid-row: 2; }
+  .pos-bottom-left { grid-column: 2 / 5; grid-row: 3; }
+  .pos-bottom-right { grid-column: 7 / 10; grid-row: 3; }
+
+  .sticky-title {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    margin-bottom: 0.5rem;
+    opacity: 0.7;
+  }
+
+  .sticky-emoji {
+    display: block;
+    font-size: 1.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .sticky-content {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  .sticky-large .sticky-content {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .sticky-small .sticky-content {
+    font-size: 0.75rem;
+  }
+
+  /* Tags row */
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .tag-scrap {
+    display: inline-block;
+    padding: 0.375rem 0.75rem;
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-radius: 1px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--color-ink-soft);
+    transform: rotate(var(--scrap-rotation, 0deg));
+    transition: all var(--transition-smooth);
+    box-shadow: 1px 1px 3px rgba(0,0,0,0.04);
+  }
+
+  .tag-scrap:hover {
+    transform: rotate(0deg) scale(1.05);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border-color: var(--color-ink);
+  }
+
+  /* Paperclip decoration */
+  .paperclip-decoration {
+    position: absolute;
+    top: -10px;
+    right: 15%;
+    width: 24px;
+    height: 60px;
+    pointer-events: none;
+    z-index: 15;
+  }
+
+  .paperclip-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .sticky-cluster {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      min-height: auto;
     }
 
-    .index-card::before {
-      left: 2.5rem;
+    .sticky-note {
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto;
     }
 
-    .card-header, .card-body {
-      padding-left: 1.5rem;
+    .sticky-large,
+    .sticky-medium,
+    .sticky-small {
+      grid-column: auto;
+      grid-row: auto;
     }
 
-    .margin-marker {
-      left: -1.5rem;
+    .section-tab {
+      left: 5%;
     }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
+    .paperclip-decoration {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .about-section {
+      padding: 4rem 2rem 5rem;
+    }
+
+    .sticky-cluster {
+      gap: 1.25rem;
       padding: 1.5rem;
     }
   }

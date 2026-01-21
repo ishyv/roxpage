@@ -1,6 +1,8 @@
 <script lang="ts">
   import Fa from "svelte-fa";
   import { reveal } from "$lib/motion/reveal";
+  import { MarginNote } from "$lib/effects";
+  import LinkCard from "$lib/ui/LinkCard.svelte";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
   import {
     faDiscord,
@@ -63,117 +65,185 @@
 </script>
 
 <section id="links" class="links-section {className} relative overflow-hidden">
-  <OrnamentStamp id="links-ornament-cr" position="center-right" motif="inkRule" scale={1.8} rotation={90} opacity={0.05} offsetX="2%" />
+  <!-- Glass Grid Backdrop -->
+  <div class="glass-grid-layer" aria-hidden="true">
+    <div class="grid-mesh"></div>
+    <div class="prismatic-beams"></div>
+  </div>
+
+  <!-- Rainbow Drips -->
+  <div class="drip-container" aria-hidden="true">
+    {#each Array(8) as _, i}
+      <div 
+        class="rainbow-drip" 
+        style="
+          --x: {10 + i * 12}%; 
+          --delay: {i * 0.4}s; 
+          --h: {100 + (i % 3) * 50}px;
+          --gradient: linear-gradient(to bottom, transparent, {['#ffb7b2', '#ffdac1', '#e2f0cb', '#b5ead7', '#c7ceea'][i % 5]});
+        "
+      ></div>
+    {/each}
+  </div>
+
+  <OrnamentStamp id="links-ornament-cr" position="center-right" motif="inkRule" scale={1.8} rotation={90} opacity={0.03} offsetX="2%" />
   
   <div class="links-container relative z-10">
     <h2 class="links-title font-serif" use:reveal>{title}</h2>
 
     <div class="links-grid">
       {#each links as link, i}
-        <a
-          href={link.url}
-          class="link-stamp btn-press depth-1 paper-tilt"
-          target="_blank"
-          rel="noopener noreferrer"
-          use:reveal={{ delay: 200 + (i * 50), scale: 0.95, duration: 300 }}
+        <div 
+          class="link-wrapper"
+          use:reveal={{ delay: 200 + (i * 50), scale: 0.9, duration: 400 }}
         >
-          <span class="stamp-icon">
-            {#if typeof link.icon === "string"}
-              {link.icon}
-            {:else}
-              <Fa icon={link.icon} />
-            {/if}
-          </span>
-          <span class="stamp-label font-sans">{link.label}</span>
-        </a>
+          <LinkCard 
+            label={link.label}
+            href={link.url}
+            icon={link.icon}
+            accent={i % 2 === 0 ? 'var(--color-accent-coral)' : 'var(--color-accent-blue)'}
+          />
+        </div>
       {/each}
     </div>
+    
+    <!-- Scribble margin note -->
+    <MarginNote text="stalk responsibly ♡" position="bottom-right" delay={500} />
   </div>
 </section>
 
 <style>
   .links-section {
-    padding: 4rem 1.5rem;
+    padding: 6rem 1.5rem;
     background: var(--color-paper-edge);
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  /* Glass Grid System */
+  .glass-grid-layer {
+    position: absolute;
+    inset: 1.5rem;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 20px;
+    z-index: 0;
+    overflow: hidden;
+    box-shadow: 
+      inset 0 0 40px rgba(255, 255, 255, 0.3),
+      0 12px 32px rgba(0, 0, 0, 0.04);
+  }
+
+  .grid-mesh {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.5;
+  }
+
+  .prismatic-beams {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 30%, rgba(255, 183, 178, 0.1), transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(181, 234, 215, 0.1), transparent 40%);
+    filter: blur(40px);
+  }
+
+  /* Rainbow Drips Animation */
+  .drip-container {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .rainbow-drip {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: 3px;
+    height: var(--h);
+    background: var(--gradient);
+    opacity: 0.6;
+    border-radius: 0 0 100px 100px;
+    transform-origin: top;
+    animation: drip-flow 4s ease-in-out infinite alternate;
+    animation-delay: var(--delay);
+    filter: blur(0.5px);
+  }
+
+  @keyframes drip-flow {
+    0% { transform: scaleY(0.8) translateY(0); opacity: 0.3; }
+    100% { transform: scaleY(1.2) translateY(10px); opacity: 0.7; }
   }
 
   .links-container {
-    max-width: 600px;
+    max-width: 800px;
     margin: 0 auto;
     text-align: center;
+    position: relative;
   }
 
   .links-title {
-    font-size: 1.75rem;
-    font-weight: 600;
-    color: var(--color-text);
-    margin: 0 0 2rem 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    margin: 0 0 4rem 0;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   }
 
   .links-grid {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 1rem;
-  }
-
-  .link-stamp {
-    display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.875rem 1.5rem;
-    background: var(--color-paper);
-    border: 1px solid var(--color-border);
-    border-radius: 2px;
-    text-decoration: none;
-    color: var(--color-text);
-    position: relative;
-    overflow: hidden;
+    gap: 2.5rem;
+  }
+  
+  .link-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.3s var(--transition-bounce);
   }
 
-  /* Stamp edge effect */
-  .link-stamp::before {
-    content: "";
-    position: absolute;
-    inset: 2px;
-    border: 1px dashed var(--color-border);
-    border-radius: 1px;
-    pointer-events: none;
+  .link-wrapper:hover {
+    transform: scale(1.05) translateY(-5px);
   }
 
-  .link-stamp:hover {
-    background: var(--color-text);
-    color: var(--color-paper);
-    border-color: var(--color-text);
-  }
-
-  .link-stamp:hover::before {
-    border-color: rgba(247, 243, 234, 0.2);
-  }
-
-  .link-stamp:focus-visible {
-    outline: 2px solid var(--color-sky-blue);
-    outline-offset: 2px;
-  }
-
-  .stamp-icon {
-    font-size: 1.25rem;
-  }
-
-  .stamp-label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.05em;
-  }
-
-  @media (max-width: 480px) {
-    .links-grid {
-      flex-direction: column;
+  @media (max-width: 768px) {
+    .links-section {
+      padding: 4rem 1rem;
+    }
+    
+    .glass-grid-layer {
+      inset: 0.75rem;
     }
 
-    .link-stamp {
-      width: 100%;
-      justify-content: center;
+    .links-grid {
+      gap: 1.5rem;
+    }
+
+    .rainbow-drip {
+      width: 2px;
+      opacity: 0.4;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rainbow-drip {
+      animation: none !important;
+    }
+    .link-wrapper:hover {
+      transform: none !important;
     }
   }
 </style>
+          

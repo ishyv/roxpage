@@ -10,7 +10,7 @@
 
   let {
     vtuberName = "Rox",
-    version = "v1.0.0",
+    version = "v2.0.0",
     credits = "Hyvn't",
     class: className = "",
   }: Props = $props();
