@@ -1,6 +1,8 @@
 import { galleryItems } from "$lib/generated/gallery.generated";
 import { getLatestPublished } from "$lib/server/schedules";
+import { getAllCards } from "$lib/server/lore";
 import type { WeeklySchedule } from "$lib/server/schedules-types";
+import type { LoreCard } from "$lib/server/lore-types";
 
 const DEFAULT_SCHEDULE: Omit<WeeklySchedule, 'id' | 'createdAtISO' | 'updatedAtISO' | 'publishedAtISO'> = {
     weekStartISO: '',
@@ -21,6 +23,7 @@ const DEFAULT_SCHEDULE: Omit<WeeklySchedule, 'id' | 'createdAtISO' | 'updatedAtI
 
 export const load = async () => {
     let schedule: WeeklySchedule | typeof DEFAULT_SCHEDULE = DEFAULT_SCHEDULE;
+    let loreCards: LoreCard[] = [];
 
     try {
         const published = await getLatestPublished();
@@ -31,9 +34,16 @@ export const load = async () => {
         console.error('Failed to fetch schedule, using fallback:', error);
     }
 
+    try {
+        loreCards = await getAllCards();
+    } catch (error) {
+        console.error('Failed to fetch lore cards:', error);
+    }
+
     return { 
         galleryItems,
-        schedule
+        schedule,
+        loreCards
     };
 };
 

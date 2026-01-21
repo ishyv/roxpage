@@ -4,56 +4,68 @@
   import { reveal } from "$lib/motion/reveal";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
 
-  interface Chapter {
-    number: string;
+  // Fixed chapter themes (never editable)
+  const CHAPTER_THEMES = {
+    prologue: { number: "I", color: "#D4918C", bgTint: "rgba(212, 145, 140, 0.05)", flourish: 'seal' as const },
+    interlude: { number: "II", color: "#4A5A6A", bgTint: "rgba(74, 90, 106, 0.05)", flourish: 'ink' as const },
+    bygones: { number: "III", color: "#C9A857", bgTint: "rgba(201, 168, 87, 0.05)", flourish: 'stamp' as const },
+    epilogue: { number: "IV", color: "#4A4068", bgTint: "rgba(74, 64, 104, 0.05)", flourish: 'quill' as const },
+  };
+
+  type LoreKey = keyof typeof CHAPTER_THEMES;
+
+  interface LoreCard {
+    key: LoreKey;
     title: string;
     content: string;
-    theme: {
-      color: string;
-      bgTint: string;
-      flourish: 'seal' | 'ink' | 'stamp' | 'quill';
-    };
   }
 
   interface Props {
     title?: string;
-    chapters?: Chapter[];
+    loreCards?: LoreCard[];
     class?: string;
   }
 
   let {
     title = "The Reading Corner",
-    chapters = [
-      {
-        number: "I",
-        title: "Prologue",
-        content: "Yet to be written...",
-        theme: { color: "#D4918C", bgTint: "rgba(212, 145, 140, 0.05)", flourish: 'seal' }
-      },
-      {
-        number: "II",
-        title: "Interlude",
-        content: "Yet to be written...",
-        theme: { color: "#4A5A6A", bgTint: "rgba(74, 90, 106, 0.05)", flourish: 'ink' }
-      },
-      {
-        number: "III",
-        title: "Bygones",
-        content: "Yet to be written...",
-        theme: { color: "#C9A857", bgTint: "rgba(201, 168, 87, 0.05)", flourish: 'stamp' }
-      },
-      {
-        number: "IV",
-        title: "Epilogue",
-        content: "Yet to be written...",
-        theme: { color: "#4A4068", bgTint: "rgba(74, 64, 104, 0.05)", flourish: 'quill' }
-      },
-    ],
+    loreCards = [],
     class: className = "",
   }: Props = $props();
 
+  // Local state so edits can update UI immediately without a page reload
+  let cards = $state<LoreCard[]>([]);
+
+  // Keep local state in sync when parent provides new data (e.g. navigation)
+  $effect(() => {
+    cards = loreCards;
+  });
+
+  // Merge DB cards with fixed themes
+  let chapters = $derived(
+    (['prologue', 'interlude', 'bygones', 'epilogue'] as LoreKey[]).map(key => {
+      const card = cards.find(c => c.key === key);
+      const theme = CHAPTER_THEMES[key];
+      return {
+        key,
+        number: theme.number,
+        title: card?.title || key.charAt(0).toUpperCase() + key.slice(1),
+        content: card?.content || "Yet to be written...",
+        theme: { color: theme.color, bgTint: theme.bgTint, flourish: theme.flourish }
+      };
+    })
+  );
+
   let openChapter = $state<number | null>(null);
   let chapterEls: HTMLElement[] = [];
+
+  // Edit modal state
+  let editModalOpen = $state(false);
+  let editingKey = $state<LoreKey | null>(null);
+  let editTitle = $state("");
+  let editContent = $state("");
+  let editLoading = $state(false);
+  let editError = $state<string | null>(null);
+  let editRetryAfter = $state<number | null>(null);
 
   function toggleChapter(index: number) {
     const wasOpen = openChapter === index;
@@ -80,6 +92,70 @@
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       toggleChapter(index);
+    }
+  }
+
+  function openEditModal(chapter: typeof chapters[number]) {
+    editingKey = chapter.key;
+    editTitle = chapter.title;
+    editContent = chapter.content;
+    editError = null;
+    editRetryAfter = null;
+    editModalOpen = true;
+  }
+
+  function closeEditModal() {
+    editModalOpen = false;
+    editingKey = null;
+    editTitle = "";
+    editContent = "";
+    editError = null;
+    editRetryAfter = null;
+  }
+
+  async function submitEdit() {
+    if (!editingKey || editLoading) return;
+
+    editLoading = true;
+    editError = null;
+    editRetryAfter = null;
+
+    try {
+      const res = await fetch(`/api/lore/${editingKey}/edit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: editTitle, content: editContent })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        editError = data.error || 'Failed to save changes';
+        if (data.retryAfterSeconds) {
+          editRetryAfter = data.retryAfterSeconds;
+        }
+        return;
+      }
+
+      // Update local state with new card data
+      const existingIndex = cards.findIndex(c => c.key === editingKey);
+      if (existingIndex >= 0) {
+        cards = cards.map((c) => (c.key === editingKey ? data.card : c));
+      } else {
+        cards = [...cards, data.card];
+      }
+
+      closeEditModal();
+    } catch (err) {
+      editError = 'Network error. Please try again.';
+    } finally {
+      editLoading = false;
+    }
+  }
+
+  function handleModalKeydown(e: KeyboardEvent) {
+    if (e.key === 'Escape') {
+      closeEditModal();
     }
   }
 </script>
@@ -164,6 +240,17 @@
           >
             <div class="content-inner">
               <p class="font-sans">{chapter.content}</p>
+              <button 
+                class="edit-chapter-btn"
+                onclick={() => openEditModal(chapter)}
+                aria-label="Edit {chapter.title}"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
+                <span>Inscribe</span>
+              </button>
             </div>
           </div>
         </article>
@@ -171,6 +258,76 @@
     </div>
   </div>
 </section>
+
+<!-- Edit Modal -->
+{#if editModalOpen}
+  <div 
+    class="edit-modal-backdrop"
+    onclick={(e) => {
+      if (e.target === e.currentTarget) closeEditModal();
+    }}
+    onkeydown={handleModalKeydown}
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="edit-modal-title"
+    tabindex="-1"
+  >
+    <div class="edit-modal paper-surface depth-2" role="document">
+      <header class="edit-modal-header">
+        <h3 id="edit-modal-title" class="font-serif">Revise the Chapter</h3>
+        <button class="edit-modal-close" onclick={closeEditModal} aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="edit-modal-body">
+        {#if editError}
+          <div class="edit-error">
+            <p>{editError}</p>
+            {#if editRetryAfter}
+              <p class="retry-hint">Try again in {editRetryAfter} seconds</p>
+            {/if}
+          </div>
+        {/if}
+
+        <label class="edit-field">
+          <span class="edit-label font-serif">Title</span>
+          <input 
+            type="text" 
+            bind:value={editTitle}
+            maxlength="80"
+            class="edit-input"
+            placeholder="Chapter title..."
+          />
+          <span class="edit-hint">{editTitle.length}/80</span>
+        </label>
+
+        <label class="edit-field">
+          <span class="edit-label font-serif">Content</span>
+          <textarea 
+            bind:value={editContent}
+            maxlength="2000"
+            rows="8"
+            class="edit-textarea"
+            placeholder="Write your story..."
+          ></textarea>
+          <span class="edit-hint">{editContent.length}/2000</span>
+        </label>
+      </div>
+
+      <footer class="edit-modal-footer">
+        <button class="edit-btn-cancel" onclick={closeEditModal} disabled={editLoading}>
+          Discard
+        </button>
+        <button class="edit-btn-submit" onclick={submitEdit} disabled={editLoading || !editTitle.trim() || !editContent.trim()}>
+          {editLoading ? 'Saving...' : 'Commit Changes'}
+        </button>
+      </footer>
+    </div>
+  </div>
+{/if}
 
 <style>
   .lore-section {
@@ -394,5 +551,202 @@
 
   .chapter-item:global(.reveal-active) .ink-draw-line {
     transform: scaleX(1);
+  }
+
+  /* Edit Button */
+  .edit-chapter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 1rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    font-family: var(--font-serif);
+    color: var(--color-text-muted);
+    background: transparent;
+    border: 1px dashed var(--color-border);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+  }
+
+  .edit-chapter-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .edit-chapter-btn:hover {
+    color: var(--color-ink-blue);
+    border-color: var(--color-ink-blue);
+    background: rgba(43, 92, 255, 0.03);
+  }
+
+  /* Edit Modal */
+  .edit-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+  }
+
+  .edit-modal {
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--color-paper);
+    border: 1px solid var(--color-paper-edge);
+    border-radius: 4px;
+  }
+
+  .edit-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .edit-modal-header h3 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .edit-modal-close {
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    background: transparent;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all var(--transition-smooth);
+  }
+
+  .edit-modal-close:hover {
+    background: var(--color-paper-dark);
+    color: var(--color-text);
+  }
+
+  .edit-modal-body {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .edit-error {
+    padding: 0.75rem 1rem;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 4px;
+    color: #b91c1c;
+    font-size: 0.875rem;
+  }
+
+  .edit-error p {
+    margin: 0;
+  }
+
+  .retry-hint {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  .edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  .edit-label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .edit-input,
+  .edit-textarea {
+    padding: 0.625rem 0.75rem;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--color-text);
+    background: var(--color-paper);
+    border: 1px solid var(--color-border);
+    border-radius: 2px;
+    transition: border-color var(--transition-smooth);
+  }
+
+  .edit-input:focus,
+  .edit-textarea:focus {
+    outline: none;
+    border-color: var(--color-ink-blue);
+  }
+
+  .edit-textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.6;
+  }
+
+  .edit-hint {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    text-align: right;
+  }
+
+  .edit-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.625rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-paper-dark);
+  }
+
+  .edit-btn-cancel,
+  .edit-btn-submit {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+    font-family: var(--font-serif);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+  }
+
+  .edit-btn-cancel {
+    background: transparent;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  .edit-btn-cancel:hover:not(:disabled) {
+    background: var(--color-paper);
+    color: var(--color-text);
+  }
+
+  .edit-btn-submit {
+    background: var(--color-ink-blue);
+    border: 1px solid var(--color-ink-blue);
+    color: white;
+  }
+
+  .edit-btn-submit:hover:not(:disabled) {
+    background: #1e4bcc;
+  }
+
+  .edit-btn-submit:disabled,
+  .edit-btn-cancel:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 </style>

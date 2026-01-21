@@ -10,6 +10,7 @@
     </a>
     <div class="nav-links font-sans">
       <a href="/admin/schedule" class="nav-link">Schedule</a>
+      <a href="/admin/lore" class="nav-link">Lore</a>
       <a href="/" target="_blank" class="nav-link nav-link-external">View Site →</a>
     </div>
   </nav>

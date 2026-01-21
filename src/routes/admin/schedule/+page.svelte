@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
 
   interface StreamSlot {
     title: string;
@@ -40,6 +41,7 @@
     isSystem?: boolean;
   }
 
+  let adminAuth: AdminAuth;
   let token = $state('');
   let weeks = $state<WeekSummary[]>([]);
   let selectedWeek = $state<WeeklySchedule | null>(null);
@@ -338,18 +340,24 @@
     return categoryColors()[key] || categoryColors()['off'] || '#95A5A6';
   }
 
-  onMount(() => {
-    const saved = localStorage.getItem('admin_token');
-    if (saved) token = saved;
-  });
+  function handleConnect(t: string) {
+    token = t;
+    loadWeeks();
+    loadCategories();
+  }
 
-  $effect(() => {
-    if (token) {
-      localStorage.setItem('admin_token', token);
-      loadWeeks();
-      loadCategories();
-    }
-  });
+  function handleDisconnect() {
+    token = '';
+    weeks = [];
+    selectedWeek = null;
+    categories = [];
+  }
+
+  async function handleAuthFailure(res: Response): Promise<boolean> {
+    if (res.status !== 401 && res.status !== 403) return false;
+    adminAuth?.handleAuthFailure();
+    return true;
+  }
   
   // Reset live edit mode when selecting a different week
   $effect(() => {
@@ -390,24 +398,12 @@
     <div class="header-ornament"></div>
   </header>
 
-  {#if error}<div class="alert alert-error paper-surface">{error}</div>{/if}
-  {#if successMsg}<div class="alert alert-success paper-surface">{successMsg}</div>{/if}
+  <AdminAuth bind:this={adminAuth} onConnect={handleConnect} onDisconnect={handleDisconnect}>
+    {#snippet children()}
+      {#if error}<div class="alert alert-error paper-surface">{error}</div>{/if}
+      {#if successMsg}<div class="alert alert-success paper-surface">{successMsg}</div>{/if}
 
-  <!-- Token Section -->
-  <div class="token-section paper-surface depth-1">
-    <label class="token-label font-sans">
-      <span>Admin Token</span>
-      <input type="password" bind:value={token} placeholder="Enter your token..." class="admin-input" />
-    </label>
-    {#if token}
-      <button class="btn-secondary" onclick={() => loadWeeks()} disabled={loading}>
-        {loading ? '...' : 'Refresh'}
-      </button>
-    {/if}
-  </div>
-
-  {#if token}
-    <div class="content-grid">
+      <div class="content-grid">
       <!-- Weeks Panel (Book Spines) -->
       <aside class="weeks-panel paper-surface depth-1">
         <div class="panel-header">
@@ -693,8 +689,9 @@
           {/if}
         </ul>
       </aside>
-    </div>
-  {/if}
+      </div>
+    {/snippet}
+  </AdminAuth>
 </div>
 
 <style>
@@ -749,27 +746,6 @@
     background: #f0fdf4;
     border: 1px solid #bbf7d0;
     color: #166534;
-  }
-
-  /* ========== TOKEN SECTION ========== */
-  .token-section {
-    display: flex;
-    gap: 1rem;
-    align-items: flex-end;
-    margin-bottom: 1.5rem;
-    padding: 1rem;
-  }
-  .token-label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--color-text-muted);
-  }
-  .token-label input {
-    width: 280px;
   }
 
   /* ========== FORM ELEMENTS ========== */

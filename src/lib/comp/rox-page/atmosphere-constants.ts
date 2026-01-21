@@ -86,7 +86,7 @@ export const PARALLAX_QUOTES_LEFT = [
     "If the protagonist is 6'2 and the love interest is 6'1, that's basically a height difference trope.",
     "I'm not yapping, I'm just narrating the 4th dimension of the conversation.",
     "The ink wells are filled with the tears of those who missed the 9PM GMT+8 stream.",
-    "There is no 'I' in 'Cult', but there is a 'U' and a 'L' which stands for 'Ultra Lore'.",
+    "There is no 'I' in 'Cult', but there is a 'U' and a 'L' which stands for U're a Loser.",
     "Why buy a bookshelf when you can just pile books until they reach critical mass?",
     "The feet metrics don't lie, but the socks certainly try to hide the truth.",
     "If I stop talking for more than 5 seconds, the universe might actually start making sense."

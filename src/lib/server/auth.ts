@@ -1,5 +1,7 @@
 import type { RequestEvent } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
+import dotenv from 'dotenv';
+dotenv.config();    
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 

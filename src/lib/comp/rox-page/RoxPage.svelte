@@ -27,13 +27,20 @@
     timezone?: string;
   }
 
+  interface LoreCardData {
+    key: 'prologue' | 'interlude' | 'bygones' | 'epilogue';
+    title: string;
+    content: string;
+  }
+
   interface Props {
     galleryItems?: any[];
     schedule?: ScheduleData;
+    loreCards?: LoreCardData[];
     class?: string;
   }
 
-  let { galleryItems = [], schedule, class: className = "" }: Props = $props();
+  let { galleryItems = [], schedule, loreCards = [], class: className = "" }: Props = $props();
 
   let sectionsContainer: HTMLElement;
 
@@ -95,7 +102,7 @@
       </div>
 
       <div class="reveal-section">
-        <Lore />
+        <Lore loreCards={loreCards} />
       </div>
     </BookSpread>
 
