@@ -1,5 +1,5 @@
 import { ObjectId } from 'mongodb';
-import { collections } from './db';
+import { collections, getDb } from './db';
 import {
     type StreamType,
     type StreamSlot,
@@ -9,8 +9,26 @@ import {
     toWeeklySchedule
 } from './schedules-types';
 
-const VALID_STREAM_TYPES: StreamType[] = ['chaos', 'art', 'yap', 'off'];
 const DAY_LABELS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/**
+ * Check if a YYYY-MM-DD date string is a Monday (UTC-safe).
+ * Returns true if the date is a Monday, false otherwise.
+ */
+function isMondayUTC(isoString: string): boolean {
+    const match = isoString.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return false;
+    const [, year, month, day] = match;
+    const date = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day)));
+    return date.getUTCDay() === 1; // 1 = Monday
+}
+
+async function getValidCategoryKeys(): Promise<Set<string>> {
+    const db = await getDb();
+    const col = db.collection('schedule_categories');
+    const categories = await col.find({}, { projection: { key: 1 } }).toArray();
+    return new Set(categories.map(c => c.key as string));
+}
 
 // ============ Validation ============
 
@@ -25,15 +43,15 @@ export interface ValidationResult {
     normalized?: Partial<WeeklyScheduleDoc>;
 }
 
-function normalizeStreamType(type: string): StreamType | null {
+function normalizeStreamType(type: string, allowedKeys: Set<string>): string | null {
     const lower = type.toLowerCase().trim();
-    if (VALID_STREAM_TYPES.includes(lower as StreamType)) {
-        return lower as StreamType;
+    if (allowedKeys.has(lower)) {
+        return lower;
     }
     return null;
 }
 
-export function validateWeeklyScheduleInput(input: unknown): ValidationResult {
+export async function validateWeeklyScheduleInput(input: unknown): Promise<ValidationResult> {
     const errors: ValidationError[] = [];
 
     if (!input || typeof input !== 'object') {
@@ -41,10 +59,17 @@ export function validateWeeklyScheduleInput(input: unknown): ValidationResult {
     }
 
     const data = input as Record<string, unknown>;
+    
+    const allowedKeys = await getValidCategoryKeys();
+    if (allowedKeys.size === 0) {
+        return { valid: false, errors: [{ field: 'root', message: 'No categories found. Please ensure default categories are initialized.' }] };
+    }
 
-    // weekStartISO validation: YYYY-MM-DD
+    // weekStartISO validation: YYYY-MM-DD and must be a Monday
     if (typeof data.weekStartISO !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.weekStartISO)) {
         errors.push({ field: 'weekStartISO', message: 'Must be a valid date string (YYYY-MM-DD)' });
+    } else if (!isMondayUTC(data.weekStartISO)) {
+        errors.push({ field: 'weekStartISO', message: `weekStartISO must be a Monday (${data.weekStartISO})` });
     }
 
     // timezone validation
@@ -128,17 +153,18 @@ export function validateWeeklyScheduleInput(input: unknown): ValidationResult {
                     if (typeof slot.type !== 'string') {
                         errors.push({ field: `days[${i}].slots[${j}].type`, message: 'type is required' });
                     } else {
-                        const normalizedType = normalizeStreamType(slot.type);
+                        const normalizedType = normalizeStreamType(slot.type, allowedKeys);
                         if (!normalizedType) {
+                            const allowedList = Array.from(allowedKeys).sort().join(', ');
                             errors.push({
                                 field: `days[${i}].slots[${j}].type`,
-                                message: `Invalid type "${slot.type}". Must be one of: ${VALID_STREAM_TYPES.join(', ')}`
+                                message: `Unknown category key "${slot.type}". Create it first or select an existing category. Available: ${allowedList}`
                             });
                         } else {
                             normalizedSlots.push({
                                 title: (slot.title as string).trim(),
                                 time: slot.time ? (slot.time as string).trim() : undefined,
-                                type: normalizedType
+                                type: normalizedType as StreamType
                             });
                         }
                     }

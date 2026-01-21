@@ -16,6 +16,17 @@ export const GET: RequestHandler = async (event) => {
     }
 };
 
+/**
+ * Check if a YYYY-MM-DD date string is a Monday (UTC-safe).
+ */
+function isMondayUTC(isoString: string): boolean {
+    const match = isoString.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return false;
+    const [, year, month, day] = match;
+    const date = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day)));
+    return date.getUTCDay() === 1; // 1 = Monday
+}
+
 export const POST: RequestHandler = async (event) => {
     const authError = requireAdminAuth(event);
     if (authError) return authError;
@@ -27,6 +38,10 @@ export const POST: RequestHandler = async (event) => {
         
         if (!weekStartISO || typeof weekStartISO !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(weekStartISO)) {
             return json({ error: 'weekStartISO is required (YYYY-MM-DD)' }, { status: 400 });
+        }
+        
+        if (!isMondayUTC(weekStartISO)) {
+            return json({ error: `weekStartISO must be a Monday (${weekStartISO})` }, { status: 400 });
         }
         
         if (!timezone || typeof timezone !== 'string') {

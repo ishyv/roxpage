@@ -3,60 +3,48 @@
 
   interface Props {
     children: import('svelte').Snippet;
-    onConnect?: (token: string) => void;
+    onConnect?: () => void;
     onDisconnect?: () => void;
   }
 
   let { children, onConnect, onDisconnect }: Props = $props();
 
-  const ADMIN_TOKEN_STORAGE_KEY = 'rox_admin_token';
-
-  let token = $state('');
+  let tokenInput = $state('');
   let loading = $state(false);
   let error = $state<string | null>(null);
   let connected = $state(false);
 
-  function authHeaders() {
-    return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
-  }
-
-  function persistToken() {
-    try {
-      localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
-    } catch {
-      // ignore
-    }
-  }
-
-  function clearPersistedToken() {
-    try {
-      localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-  }
-
+  /**
+   * Login: sends token to server, which validates and sets httpOnly session cookie.
+   * The token is never stored client-side or sent in subsequent requests.
+   */
   async function connect() {
-    if (!token.trim()) {
+    if (!tokenInput.trim()) {
       error = 'Please enter an admin token.';
       return;
     }
     loading = true;
     error = null;
     try {
-      // Validate token by calling a simple admin endpoint
-      const res = await fetch('/api/admin/lore/cards', { headers: authHeaders() });
-      if (res.status === 401 || res.status === 403) {
-        clearPersistedToken();
+      const res = await fetch('/api/admin/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: tokenInput })
+      });
+      
+      if (res.status === 401) {
         error = 'Invalid admin token.';
         return;
       }
       if (!res.ok) {
-        throw new Error('Failed to validate token');
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Login failed');
       }
+      
+      // Session cookie is now set by server
       connected = true;
-      persistToken();
-      onConnect?.(token);
+      tokenInput = ''; // Clear input, token is not needed anymore
+      onConnect?.();
     } catch (e: any) {
       error = e.message || 'Connection failed';
     } finally {
@@ -64,47 +52,55 @@
     }
   }
 
-  function disconnect() {
-    clearPersistedToken();
-    token = '';
+  /**
+   * Logout: clears the httpOnly session cookie server-side.
+   */
+  async function disconnect() {
+    try {
+      await fetch('/api/admin/auth/logout', { method: 'POST' });
+    } catch {
+      // ignore logout errors
+    }
+    tokenInput = '';
     error = null;
     connected = false;
     onDisconnect?.();
   }
 
+  /**
+   * Check if there's an existing valid session on mount.
+   */
+  async function checkSession() {
+    try {
+      const res = await fetch('/api/admin/auth/check');
+      if (res.ok) {
+        connected = true;
+        onConnect?.();
+      }
+    } catch {
+      // No valid session
+    }
+  }
+
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter' && token.trim() && !loading) {
+    if (e.key === 'Enter' && tokenInput.trim() && !loading) {
       connect();
     }
   }
 
   onMount(() => {
-    try {
-      const saved = localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY);
-      if (saved) {
-        token = saved;
-        connect();
-      }
-    } catch {
-      // ignore
-    }
+    checkSession();
   });
-
-  // Expose authHeaders for child pages
-  export function getAuthHeaders() {
-    return authHeaders();
-  }
-
-  export function getToken() {
-    return token;
-  }
 
   export function isConnected() {
     return connected;
   }
 
+  /**
+   * Called when an API request returns 401/403.
+   * Clears session state and shows re-login prompt.
+   */
   export function handleAuthFailure() {
-    clearPersistedToken();
     connected = false;
     error = 'Session expired. Please reconnect.';
   }
@@ -124,7 +120,7 @@
       <div class="auth-form">
         <input
           type="password"
-          bind:value={token}
+          bind:value={tokenInput}
           onkeydown={handleKeydown}
           placeholder="Enter admin token..."
           class="auth-input"
@@ -133,7 +129,7 @@
         <button 
           class="auth-btn" 
           onclick={connect} 
-          disabled={loading || !token.trim()}
+          disabled={loading || !tokenInput.trim()}
         >
           {loading ? '...' : 'Connect'}
         </button>

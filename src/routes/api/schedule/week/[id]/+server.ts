@@ -33,10 +33,17 @@ export const PUT: RequestHandler = async (event) => {
         // Check for allowPublished flag via query param
         const allowPublished = event.url.searchParams.get('allowPublished') === '1';
         
-        const validation = validateWeeklyScheduleInput(body);
+        const validation = await validateWeeklyScheduleInput(body);
         
         if (!validation.valid) {
-            return json({ error: 'Validation failed', details: validation.errors }, { status: 400 });
+            console.error('Validation failed for week update:', validation.errors);
+            return json({ 
+                error: 'Validation failed', 
+                details: validation.errors,
+                message: validation.errors.length > 0 
+                    ? `${validation.errors[0].field}: ${validation.errors[0].message}` 
+                    : 'Invalid input'
+            }, { status: 400 });
         }
 
         const result = await updateWeek(id, validation.normalized!, { allowPublished });

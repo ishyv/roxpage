@@ -1,6 +1,7 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
+  import ScheduleLegendTag from "./ScheduleLegendTag.svelte";
 
   interface StreamSlot {
     title: string;
@@ -15,12 +16,20 @@
     slots: StreamSlot[];
   }
 
+  interface ScheduleCategory {
+    key: string;
+    name: string;
+    color: string;
+    order: number;
+  }
+
   interface Props {
     title?: string;
     schedule?: ScheduleDay[];
     approxSpawnText?: string;
     accuracyRate?: number;
     timezone?: string;
+    categories?: ScheduleCategory[];
     class?: string;
   }
 
@@ -38,15 +47,48 @@
     approxSpawnText = "Mon / Wed / Thu · Around 9PM GMT+8",
     accuracyRate = 0.75,
     timezone = "GMT+8",
+    categories = [],
     class: className = "",
   }: Props = $props();
 
-  const typeColors: Record<string, string> = {
-    chaos: "var(--color-ink-blue)",
-    art: "var(--color-gold-foil)",
-    yap: "var(--color-leather)",
-    off: "var(--color-warm-gray)",
-  };
+  const categoriesByKey = $derived.by(() => {
+    const map: Record<string, ScheduleCategory> = {};
+    for (const cat of categories) {
+      map[cat.key] = cat;
+    }
+    return map;
+  });
+
+  const usedCategoryKeys = $derived.by(() => {
+    const keys = new Set<string>();
+    for (const day of schedule) {
+      for (const slot of day.slots) {
+        if (slot.type && slot.type !== 'off') {
+          keys.add(slot.type);
+        }
+      }
+    }
+    return keys;
+  });
+
+  const legendCategories = $derived.by(() => {
+    return categories
+      .filter(cat => usedCategoryKeys.has(cat.key))
+      .sort((a, b) => a.order - b.order);
+  });
+
+  function getCategoryColor(type: string | undefined): string {
+    if (!type) return 'var(--color-warm-gray)';
+    const category = categoriesByKey[type];
+    return category?.color ?? 'var(--color-warm-gray)';
+  }
+
+  function getCategoryName(type: string | undefined): string {
+    if (!type) return 'Unknown';
+    const category = categoriesByKey[type];
+    if (category) return category.name;
+    return type.charAt(0).toUpperCase() + type.slice(1);
+  }
 
   const accuracyPercent = $derived(Math.round((accuracyRate ?? 0.75) * 100));
 </script>
@@ -83,7 +125,7 @@
               {#each day.slots as slot}
                 <div
                   class="slot-item"
-                  style="--slot-color: {typeColors[slot.type || 'reading']}"
+                  style="--slot-color: {getCategoryColor(slot.type)}"
                 >
                   {#if slot.type === "off"}
                     <span class="slot-off font-sans">{slot.title}</span>
@@ -100,19 +142,14 @@
     </div>
 
     <!-- Legend -->
-    <div class="schedule-legend">
-      <span class="legend-item">
-        <span class="legend-dot" style="background: var(--color-ink-blue)"></span>
-        <span class="font-sans">Chaos / Bad Games</span>
-      </span>
-      <span class="legend-item">
-        <span class="legend-dot" style="background: var(--color-gold-foil)"></span>
-        <span class="font-sans">Art Crimes</span>
-      </span>
-      <span class="legend-item">
-        <span class="legend-dot" style="background: var(--color-leather)"></span>
-        <span class="font-sans">Yap (Profesional)</span>
-      </span>
+    <div class="schedule-legend" use:reveal={{ delay: 600 }}>
+      {#each legendCategories as category}
+        <ScheduleLegendTag 
+          categoryKey={category.key}
+          name={category.name}
+          color={category.color}
+        />
+      {/each}
     </div>
   </div>
 </section>
@@ -289,24 +326,16 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 1.5rem;
+    gap: 0.75rem;
     margin-top: 2rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--color-border);
   }
 
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--color-text);
-  }
-
-  .legend-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
+  @media (max-width: 480px) {
+    .schedule-legend {
+      gap: 0.5rem;
+    }
   }
 
   @media (min-width: 1024px) {

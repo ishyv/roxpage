@@ -1,8 +1,10 @@
 import { galleryItems } from "$lib/generated/gallery.generated";
 import { getLatestPublished } from "$lib/server/schedules";
 import { getAllCards } from "$lib/server/lore";
+import { listCategories } from "$lib/server/categories";
 import type { WeeklySchedule } from "$lib/server/schedules-types";
 import type { LoreCard } from "$lib/server/lore-types";
+import type { ScheduleCategory } from "$lib/server/categories-types";
 
 const DEFAULT_SCHEDULE: Omit<WeeklySchedule, 'id' | 'createdAtISO' | 'updatedAtISO' | 'publishedAtISO'> = {
     weekStartISO: '',
@@ -24,6 +26,7 @@ const DEFAULT_SCHEDULE: Omit<WeeklySchedule, 'id' | 'createdAtISO' | 'updatedAtI
 export const load = async () => {
     let schedule: WeeklySchedule | typeof DEFAULT_SCHEDULE = DEFAULT_SCHEDULE;
     let loreCards: LoreCard[] = [];
+    let categories: ScheduleCategory[] = [];
 
     try {
         const published = await getLatestPublished();
@@ -40,10 +43,17 @@ export const load = async () => {
         console.error('Failed to fetch lore cards:', error);
     }
 
+    try {
+        categories = await listCategories();
+    } catch (error) {
+        console.error('Failed to fetch categories:', error);
+    }
+
     return { 
         galleryItems,
         schedule,
-        loreCards
+        loreCards,
+        categories
     };
 };
 

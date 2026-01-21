@@ -4,4 +4,4 @@
   let { data } = $props();
 </script>
 
-<RoxPage galleryItems={data.galleryItems} schedule={data.schedule} loreCards={data.loreCards} />
+<RoxPage galleryItems={data.galleryItems} schedule={data.schedule} loreCards={data.loreCards} categories={data.categories} />

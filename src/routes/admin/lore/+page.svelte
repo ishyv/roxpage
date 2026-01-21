@@ -33,7 +33,7 @@
   }
 
   let adminAuth: AdminAuth;
-  let token = $state('');
+  let authenticated = $state(false);
   let loading = $state(false);
   let error = $state<string | null>(null);
 
@@ -73,8 +73,10 @@
     });
   }
 
+  // With cookie-based auth, we just need Content-Type header.
+  // The httpOnly session cookie is sent automatically by the browser.
   function authHeaders() {
-    return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+    return { 'Content-Type': 'application/json' };
   }
 
   async function handleAuthFailure(res: Response): Promise<boolean> {
@@ -211,14 +213,14 @@
     return id.slice(0, 4) + '…' + id.slice(-4);
   }
 
-  function handleConnect(t: string) {
-    token = t;
+  function handleConnect() {
+    authenticated = true;
     loadCards();
     loadBlocks();
   }
 
   function handleDisconnect() {
-    token = '';
+    authenticated = false;
     cards = [];
     blocks = [];
     selectedCard = null;

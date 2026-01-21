@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  // Auth handled by AdminAuth component
   import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
+  import { loadDraft, saveDraft, clearDraft, debounce, extractEditableDTO, type ScheduleDraft } from '$lib/draft-storage';
 
   interface StreamSlot {
     title: string;
@@ -42,7 +43,7 @@
   }
 
   let adminAuth: AdminAuth;
-  let token = $state('');
+  let authenticated = $state(false);
   let weeks = $state<WeekSummary[]>([]);
   let selectedWeek = $state<WeeklySchedule | null>(null);
   let loading = $state(false);
@@ -50,12 +51,17 @@
   let successMsg = $state('');
   let showNewForm = $state(false);
   let newWeekStart = $state('');
+  let newWeekStartError = $state('');
   let newTimezone = $state('GMT+8');
   let cloneFromLatest = $state(true);
   
   // Live edit mode for published weeks
   let liveEditMode = $state(false);
   let showLiveEditConfirm = $state(false);
+  
+  // Draft autosave state
+  let hasLocalDraft = $state(false);
+  let draftLoaded = $state(false);
 
   // Categories state
   let categories = $state<ScheduleCategory[]>([]);
@@ -77,16 +83,19 @@
     return map;
   });
 
+  // With cookie-based auth, we just need Content-Type header.
+  // The httpOnly session cookie is sent automatically by the browser.
   function authHeaders() {
-    return { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' };
+    return { 'Content-Type': 'application/json' };
   }
 
   async function loadWeeks() {
-    if (!token) return;
+    if (!authenticated) return;
     loading = true;
     error = '';
     try {
       const res = await fetch('/api/schedule/weeks', { headers: authHeaders() });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to load');
       weeks = await res.json();
     } catch (e: any) { error = e.message; }
@@ -94,19 +103,99 @@
   }
 
   async function loadWeek(id: string) {
-    if (!token) return;
+    if (!authenticated) return;
     loading = true;
     error = '';
+    draftLoaded = false;
+    hasLocalDraft = false;
+    
     try {
       const res = await fetch(`/api/schedule/week/${id}`, { headers: authHeaders() });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to load');
-      selectedWeek = await res.json();
+      const serverWeek = await res.json();
+      
+      // Check for local draft
+      const mode = serverWeek.status === 'published' ? 'live' : 'draft';
+      const localDraft = loadDraft(id, mode);
+      
+      if (localDraft) {
+        // Apply local draft over server data
+        selectedWeek = {
+          ...serverWeek,
+          weekStartISO: localDraft.weekStartISO,
+          timezone: localDraft.timezone,
+          accuracyRate: localDraft.accuracyRate,
+          approxSpawnText: localDraft.approxSpawnText,
+          days: localDraft.days.map((d, i) => ({
+            ...serverWeek.days[i],
+            ...d
+          }))
+        };
+        hasLocalDraft = true;
+        draftLoaded = true;
+      } else {
+        selectedWeek = serverWeek;
+      }
     } catch (e: any) { error = e.message; }
     finally { loading = false; }
   }
+  
+  /**
+   * Get current draft mode based on selected week status.
+   */
+  function getCurrentDraftMode(): 'live' | 'draft' {
+    return selectedWeek?.status === 'published' ? 'live' : 'draft';
+  }
+  
+  /**
+   * Save current edits to localStorage (debounced).
+   */
+  const debouncedSaveDraft = debounce(() => {
+    if (!selectedWeek || !canEdit()) return;
+    const dto = extractEditableDTO(selectedWeek);
+    saveDraft(selectedWeek.id, getCurrentDraftMode(), dto);
+    hasLocalDraft = true;
+  }, 300);
+  
+  /**
+   * Trigger draft autosave on any edit.
+   */
+  function onFieldChange() {
+    debouncedSaveDraft();
+  }
+  
+  /**
+   * Discard local draft and reload from server.
+   */
+  function discardLocalDraft() {
+    if (!selectedWeek) return;
+    clearDraft(selectedWeek.id, getCurrentDraftMode());
+    hasLocalDraft = false;
+    draftLoaded = false;
+    loadWeek(selectedWeek.id);
+  }
+  
+  /**
+   * Clear draft for current week (called on successful save).
+   */
+  function clearCurrentDraft() {
+    if (!selectedWeek) return;
+    clearDraft(selectedWeek.id, getCurrentDraftMode());
+    hasLocalDraft = false;
+    draftLoaded = false;
+  }
 
   async function createWeek() {
-    if (!token || !newWeekStart || !newTimezone) return;
+    if (!authenticated || !newWeekStart || !newTimezone) return;
+    
+    // Validate before submitting
+    validateNewWeekStart();
+    if (newWeekStartError) {
+      error = newWeekStartError;
+      return;
+    }
+    
     loading = true;
     error = '';
     try {
@@ -114,6 +203,7 @@
         method: 'POST', headers: authHeaders(),
         body: JSON.stringify({ weekStartISO: newWeekStart, timezone: newTimezone, cloneFromLatest })
       });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to create');
       const created = await res.json();
       showNewForm = false;
@@ -127,7 +217,7 @@
   }
 
   async function saveWeek() {
-    if (!token || !selectedWeek) return;
+    if (!authenticated || !selectedWeek) return;
     // For published weeks, require live edit mode
     if (selectedWeek.status === 'published' && !liveEditMode) return;
     
@@ -139,22 +229,41 @@
         ? `/api/schedule/week/${selectedWeek.id}?allowPublished=1`
         : `/api/schedule/week/${selectedWeek.id}`;
       
+      // Sanitize payload: send only editable fields, strip dateLabel and other computed/metadata fields
+      const payload = {
+        weekStartISO: selectedWeek.weekStartISO,
+        timezone: selectedWeek.timezone,
+        accuracyRate: selectedWeek.accuracyRate,
+        approxSpawnText: selectedWeek.approxSpawnText,
+        days: selectedWeek.days.map(day => ({
+          dow: day.dow,
+          dayLabel: day.dayLabel,
+          // dateLabel is computed, do NOT send it
+          slots: day.slots.map(slot => ({
+            title: slot.title,
+            time: slot.time || undefined, // ensure empty string becomes undefined
+            type: slot.type
+          }))
+        }))
+      };
+      
       const res = await fetch(url, {
         method: 'PUT', headers: authHeaders(),
-        body: JSON.stringify({
-          weekStartISO: selectedWeek.weekStartISO,
-          timezone: selectedWeek.timezone,
-          accuracyRate: selectedWeek.accuracyRate,
-          approxSpawnText: selectedWeek.approxSpawnText,
-          days: selectedWeek.days
-        })
+        body: JSON.stringify(payload)
       });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || JSON.stringify(data.details));
+        // Show detailed validation errors if available
+        if (data.details && Array.isArray(data.details)) {
+          const firstError = data.details[0];
+          throw new Error(`${data.error}: ${firstError.field} - ${firstError.message}`);
+        }
+        throw new Error(data.error || 'Save failed');
       }
       selectedWeek = await res.json();
       await loadWeeks();
+      clearCurrentDraft(); // Clear local draft on successful save
       successMsg = liveEditMode ? 'Live changes saved!' : 'Saved!';
       setTimeout(() => successMsg = '', 3000);
     } catch (e: any) { error = e.message; }
@@ -162,13 +271,14 @@
   }
   
   async function cloneToDraft() {
-    if (!token || !selectedWeek) return;
+    if (!authenticated || !selectedWeek) return;
     loading = true;
     error = '';
     try {
       const res = await fetch(`/api/schedule/week/${selectedWeek.id}?action=clone`, {
         method: 'POST', headers: authHeaders()
       });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to clone');
       const cloned = await res.json();
       await loadWeeks();
@@ -194,12 +304,18 @@
   }
   
   function exitLiveEdit() {
+    if (selectedWeek && hasLocalDraft) {
+      if (!confirm('Discard unsaved local changes?')) return;
+      clearDraft(selectedWeek.id, 'live');
+    }
     liveEditMode = false;
+    hasLocalDraft = false;
+    draftLoaded = false;
     if (selectedWeek) loadWeek(selectedWeek.id); // Reload to discard unsaved changes
   }
 
   async function publishWeek() {
-    if (!token || !selectedWeek) return;
+    if (!authenticated || !selectedWeek) return;
     if (!confirm('Publish this schedule? It will become live.')) return;
     loading = true;
     error = '';
@@ -207,7 +323,9 @@
       const res = await fetch(`/api/schedule/week/${selectedWeek.id}/publish`, {
         method: 'POST', headers: authHeaders()
       });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed');
+      clearCurrentDraft(); // Clear local draft on successful publish
       await loadWeeks();
       await loadWeek(selectedWeek.id);
       successMsg = 'Published!';
@@ -217,7 +335,7 @@
   }
 
   async function deleteWeek() {
-    if (!token || !selectedWeek || selectedWeek.status === 'published') return;
+    if (!authenticated || !selectedWeek || selectedWeek.status === 'published') return;
     if (!confirm('Delete this draft?')) return;
     loading = true;
     error = '';
@@ -225,6 +343,7 @@
       const res = await fetch(`/api/schedule/week/${selectedWeek.id}`, {
         method: 'DELETE', headers: authHeaders()
       });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed');
       selectedWeek = null;
       await loadWeeks();
@@ -242,22 +361,25 @@
   function addSlot(di: number) {
     if (!canEdit()) return;
     selectedWeek!.days[di].slots = [...selectedWeek!.days[di].slots, { title: '', time: '', type: 'off' }];
+    onFieldChange();
   }
 
   function removeSlot(di: number, si: number) {
     if (!canEdit()) return;
     if (selectedWeek!.days[di].slots.length > 1) {
       selectedWeek!.days[di].slots = selectedWeek!.days[di].slots.filter((_, i) => i !== si);
+      onFieldChange();
     }
   }
 
   // ========== CATEGORY FUNCTIONS ==========
   async function loadCategories() {
-    if (!token) return;
+    if (!authenticated) return;
     categoryLoading = true;
     categoryError = '';
     try {
       const res = await fetch('/api/schedule/categories', { headers: authHeaders() });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to load categories');
       categories = await res.json();
     } catch (e: any) { categoryError = e.message; }
@@ -265,7 +387,7 @@
   }
 
   async function createCategory() {
-    if (!token || !newCategoryName.trim()) return;
+    if (!authenticated || !newCategoryName.trim()) return;
     categoryLoading = true;
     categoryError = '';
     try {
@@ -273,6 +395,7 @@
         method: 'POST', headers: authHeaders(),
         body: JSON.stringify({ name: newCategoryName.trim(), color: newCategoryColor })
       });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || data.details?.join(', ') || 'Failed to create');
@@ -288,7 +411,7 @@
   }
 
   async function updateCategorySubmit() {
-    if (!token || !editingCategory) return;
+    if (!authenticated || !editingCategory) return;
     categoryLoading = true;
     categoryError = '';
     try {
@@ -296,6 +419,7 @@
         method: 'PUT', headers: authHeaders(),
         body: JSON.stringify({ name: editingCategory.name, color: editingCategory.color })
       });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || 'Failed to update');
@@ -309,7 +433,7 @@
   }
 
   async function deleteCategory(cat: ScheduleCategory) {
-    if (!token || cat.isSystem) return;
+    if (!authenticated || cat.isSystem) return;
     if (!confirm(`Delete category "${cat.name}"?`)) return;
     categoryLoading = true;
     categoryError = '';
@@ -317,6 +441,7 @@
       const res = await fetch(`/api/schedule/categories/${cat.id}`, {
         method: 'DELETE', headers: authHeaders()
       });
+      if (await handleAuthFailure(res)) return;
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.error || 'Failed to delete');
@@ -340,14 +465,81 @@
     return categoryColors()[key] || categoryColors()['off'] || '#95A5A6';
   }
 
-  function handleConnect(t: string) {
-    token = t;
+  // ========== DATE UTILITIES (UTC-SAFE) ==========
+  /**
+   * Parse YYYY-MM-DD string into UTC Date to avoid timezone off-by-one bugs.
+   */
+  function parseISODate(isoString: string): Date | null {
+    const match = isoString.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return null;
+    const [, year, month, day] = match;
+    return new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day)));
+  }
+
+  /**
+   * Add days to a UTC date.
+   */
+  function addDays(date: Date, days: number): Date {
+    const result = new Date(date);
+    result.setUTCDate(result.getUTCDate() + days);
+    return result;
+  }
+
+  /**
+   * Format date as "Mon DD" (e.g. "Jan 20").
+   */
+  function formatDayDate(date: Date): string {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return `${months[date.getUTCMonth()]} ${date.getUTCDate()}`;
+  }
+
+  /**
+   * Compute the date for a specific day of the week based on weekStartISO and dow.
+   */
+  function computeDayDate(weekStartISO: string, dow: number): string {
+    const weekStart = parseISODate(weekStartISO);
+    if (!weekStart) return '—';
+    const dayDate = addDays(weekStart, dow);
+    return formatDayDate(dayDate);
+  }
+
+  /**
+   * Check if a YYYY-MM-DD date string is a Monday (UTC-safe).
+   */
+  function isMondayUTC(isoString: string): boolean {
+    const match = isoString.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return false;
+    const [, year, month, day] = match;
+    const date = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day)));
+    return date.getUTCDay() === 1; // 1 = Monday
+  }
+
+  /**
+   * Validate the new week start date when it changes.
+   */
+  function validateNewWeekStart() {
+    newWeekStartError = '';
+    if (!newWeekStart) return;
+    
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(newWeekStart)) {
+      newWeekStartError = 'Invalid date format';
+      return;
+    }
+    
+    if (!isMondayUTC(newWeekStart)) {
+      newWeekStartError = 'Week start must be a Monday';
+      return;
+    }
+  }
+
+  function handleConnect() {
+    authenticated = true;
     loadWeeks();
     loadCategories();
   }
 
   function handleDisconnect() {
-    token = '';
+    authenticated = false;
     weeks = [];
     selectedWeek = null;
     categories = [];
@@ -417,7 +609,16 @@
           <div class="new-form">
             <label class="form-label font-sans">
               <span>Week Start (Monday)</span>
-              <input type="date" bind:value={newWeekStart} class="admin-input" />
+              <input 
+                type="date" 
+                bind:value={newWeekStart} 
+                onchange={validateNewWeekStart}
+                class="admin-input" 
+                class:input-error={newWeekStartError}
+              />
+              {#if newWeekStartError}
+                <span class="field-error">{newWeekStartError}</span>
+              {/if}
             </label>
             <label class="form-label font-sans">
               <span>Timezone</span>
@@ -427,7 +628,7 @@
               <input type="checkbox" bind:checked={cloneFromLatest} />
               <span>Clone from latest published</span>
             </label>
-            <button class="btn-primary" onclick={createWeek} disabled={loading || !newWeekStart}>
+            <button class="btn-primary" onclick={createWeek} disabled={loading || !newWeekStart || !!newWeekStartError}>
               Create Volume
             </button>
           </div>
@@ -514,6 +715,21 @@
               <span class="font-sans"><strong>Live Edit Mode</strong> — Changes will affect the public site immediately</span>
             </div>
           {/if}
+          
+          <!-- Local Draft Indicator -->
+          {#if hasLocalDraft && canEdit()}
+            <div class="local-draft-banner">
+              <span class="draft-icon">💾</span>
+              <span class="font-sans">
+                {#if draftLoaded}
+                  <strong>Unsaved local draft loaded</strong> — Changes restored from browser storage
+                {:else}
+                  <strong>Unsaved changes</strong> — Auto-saved locally
+                {/if}
+              </span>
+              <button class="btn-discard" onclick={discardLocalDraft}>Discard local draft</button>
+            </div>
+          {/if}
 
           <!-- Meta Fields -->
           <div class="meta-section">
@@ -521,15 +737,15 @@
             <div class="meta-fields">
               <label class="form-label font-sans">
                 <span>Timezone</span>
-                <input type="text" bind:value={selectedWeek.timezone} disabled={!canEdit()} class="admin-input" />
+                <input type="text" bind:value={selectedWeek.timezone} disabled={!canEdit()} oninput={onFieldChange} class="admin-input" />
               </label>
               <label class="form-label font-sans">
                 <span>Accuracy Rate (0-1)</span>
-                <input type="number" step="0.01" min="0" max="1" bind:value={selectedWeek.accuracyRate} disabled={!canEdit()} class="admin-input" />
+                <input type="number" step="0.01" min="0" max="1" bind:value={selectedWeek.accuracyRate} disabled={!canEdit()} oninput={onFieldChange} class="admin-input" />
               </label>
               <label class="form-label font-sans">
                 <span>Spawn Text</span>
-                <input type="text" bind:value={selectedWeek.approxSpawnText} disabled={!canEdit()} class="admin-input" />
+                <input type="text" bind:value={selectedWeek.approxSpawnText} disabled={!canEdit()} oninput={onFieldChange} class="admin-input" />
               </label>
             </div>
           </div>
@@ -542,13 +758,9 @@
                 <div class="day-card paper-surface depth-1">
                   <div class="day-header">
                     <span class="day-name font-serif">{day.dayLabel}</span>
-                    <input 
-                      type="text" 
-                      bind:value={day.dateLabel} 
-                      placeholder="—" 
-                      disabled={!canEdit()} 
-                      class="date-input admin-input" 
-                    />
+                    <span class="day-date-label" title="{selectedWeek.weekStartISO} + {day.dow} days">
+                      {computeDayDate(selectedWeek.weekStartISO, day.dow)}
+                    </span>
                   </div>
                   <div class="slots-list">
                     {#each day.slots as slot, si}
@@ -560,6 +772,7 @@
                             bind:value={slot.title} 
                             placeholder="Activity title" 
                             disabled={!canEdit()} 
+                            oninput={onFieldChange}
                             class="admin-input slot-title-input" 
                           />
                           <div class="slot-meta">
@@ -568,9 +781,10 @@
                               bind:value={slot.time} 
                               placeholder="Time" 
                               disabled={!canEdit()} 
+                              oninput={onFieldChange}
                               class="admin-input time-input" 
                             />
-                            <select bind:value={slot.type} disabled={!canEdit()} class="admin-select type-select">
+                            <select bind:value={slot.type} disabled={!canEdit()} onchange={onFieldChange} class="admin-select type-select">
                               {#each categories as cat}
                                 <option value={cat.key}>{cat.name}</option>
                               {/each}
@@ -768,6 +982,19 @@
     color: var(--color-text-muted);
     opacity: 0.6;
     cursor: not-allowed;
+  }
+  .admin-input.input-error {
+    border-color: #dc2626;
+    background: #fef2f2;
+  }
+  .admin-input.input-error:focus {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+  }
+  .field-error {
+    color: #dc2626;
+    font-size: 0.75rem;
+    margin-top: -0.25rem;
   }
   .admin-select {
     padding: 0.375rem 0.5rem;
@@ -1098,6 +1325,32 @@
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.5; transform: scale(0.9); }
   }
+  .local-draft-banner {
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    background: #fefce8;
+    border: 1px solid #fde047;
+    border-radius: var(--radius-soft);
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+  }
+  .draft-icon {
+    font-size: 1rem;
+  }
+  .btn-discard {
+    margin-left: auto;
+    padding: 0.25rem 0.625rem;
+    font-size: 0.75rem;
+    background: transparent;
+    border: 1px solid #ca8a04;
+    color: #a16207;
+    border-radius: var(--radius-soft);
+  }
+  .btn-discard:hover {
+    background: #fef9c3;
+  }
 
   /* ========== SECTIONS ========== */
   .section-title {
@@ -1162,12 +1415,15 @@
     color: var(--color-ink-blue);
     text-transform: capitalize;
   }
-  .date-input {
-    width: 80px;
-    padding: 0.375rem 0.5rem;
-    font-size: 0.75rem;
-    text-align: right;
+  .day-date-label {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.7rem;
     font-weight: 500;
+    color: var(--color-text-muted);
+    background: var(--color-paper-dark);
+    border-radius: 2px;
+    font-family: var(--font-mono, monospace);
+    letter-spacing: 0.02em;
   }
 
   /* ========== SLOTS ========== */

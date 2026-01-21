@@ -85,7 +85,6 @@
   }
 
   .nav-link-external {
-    color: var(--color-paper);
     opacity: 0.7;
   }
 

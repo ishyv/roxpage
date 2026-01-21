@@ -33,14 +33,22 @@
     content: string;
   }
 
+  interface CategoryData {
+    key: string;
+    name: string;
+    color: string;
+    order: number;
+  }
+
   interface Props {
     galleryItems?: any[];
     schedule?: ScheduleData;
     loreCards?: LoreCardData[];
+    categories?: CategoryData[];
     class?: string;
   }
 
-  let { galleryItems = [], schedule, loreCards = [], class: className = "" }: Props = $props();
+  let { galleryItems = [], schedule, loreCards = [], categories = [], class: className = "" }: Props = $props();
 
   let sectionsContainer: HTMLElement;
 
@@ -112,6 +120,7 @@
         approxSpawnText={schedule?.approxSpawnText}
         accuracyRate={schedule?.accuracyRate}
         timezone={schedule?.timezone}
+        categories={categories}
       />
     </div>
 
