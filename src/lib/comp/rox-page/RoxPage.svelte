@@ -20,12 +20,20 @@
   import Links from "./sections/Links.svelte";
   import Footer from "./sections/Footer.svelte";
 
+  interface ScheduleData {
+    days: any[];
+    approxSpawnText?: string;
+    accuracyRate?: number;
+    timezone?: string;
+  }
+
   interface Props {
     galleryItems?: any[];
+    schedule?: ScheduleData;
     class?: string;
   }
 
-  let { galleryItems = [], class: className = "" }: Props = $props();
+  let { galleryItems = [], schedule, class: className = "" }: Props = $props();
 
   let sectionsContainer: HTMLElement;
 
@@ -92,7 +100,12 @@
     </BookSpread>
 
     <div class="reveal-section">
-      <Schedule />
+      <Schedule 
+        schedule={schedule?.days}
+        approxSpawnText={schedule?.approxSpawnText}
+        accuracyRate={schedule?.accuracyRate}
+        timezone={schedule?.timezone}
+      />
     </div>
 
     <BookSpread class="gallery-spread">

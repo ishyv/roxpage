@@ -1,0 +1,59 @@
+import { MongoClient, ServerApiVersion, type Db, type Collection } from 'mongodb';
+import type { WeeklyScheduleDoc } from './schedules-types';
+import type { ScheduleCategoryDoc } from './categories-types';
+import dotenv from 'dotenv';
+dotenv.config();
+
+const DB_URI = process.env.DB_URI;
+const DB_NAME = "RoxPageMonoDB";
+
+if (!DB_URI) {
+    throw new Error("DB_URI environment variable is not set");
+}
+
+// Cache MongoClient in globalThis to avoid reconnections on each request (Vercel/serverless)
+const globalWithMongo = globalThis as typeof globalThis & {
+    _mongoClient?: MongoClient;
+    _mongoClientPromise?: Promise<MongoClient>;
+};
+
+function getClientPromise(): Promise<MongoClient> {
+    if (globalWithMongo._mongoClientPromise) {
+        return globalWithMongo._mongoClientPromise;
+    }
+
+    const client = new MongoClient(DB_URI!, {
+        serverApi: {
+            version: ServerApiVersion.v1,
+            strict: true,
+            deprecationErrors: true,
+        },
+        maxPoolSize: 10,
+    });
+
+    globalWithMongo._mongoClientPromise = client.connect();
+    return globalWithMongo._mongoClientPromise;
+}
+
+export async function getDb(): Promise<Db> {
+    const client = await getClientPromise();
+    return client.db(DB_NAME);
+}
+
+export const collections = {
+    async weeklySchedules(): Promise<Collection<WeeklyScheduleDoc>> {
+        const db = await getDb();
+        return db.collection<WeeklyScheduleDoc>("weekly_schedules");
+    },
+    async scheduleCategories(): Promise<Collection<ScheduleCategoryDoc>> {
+        const db = await getDb();
+        return db.collection<ScheduleCategoryDoc>("schedule_categories");
+    }
+};
+
+// Initialize indexes (call once on startup or deploy)
+export async function ensureIndexes(): Promise<void> {
+    const col = await collections.weeklySchedules();
+    await col.createIndex({ status: 1, publishedAt: -1 });
+    await col.createIndex({ weekStartISO: 1 }, { unique: true });
+}

@@ -4,67 +4,40 @@
 
   interface StreamSlot {
     title: string;
-    time: string;
+    time?: string;
     type?: string;
   }
 
   interface ScheduleDay {
-    day: string;
-    date: string;
+    dow?: number;
+    dayLabel: string;
+    dateLabel?: string;
     slots: StreamSlot[];
   }
 
   interface Props {
     title?: string;
     schedule?: ScheduleDay[];
+    approxSpawnText?: string;
+    accuracyRate?: number;
+    timezone?: string;
     class?: string;
   }
 
   let {
     title = "Mostly-Accurate Schedule",
     schedule = [
-      {
-        day: "Monday",
-        date: "—",
-        slots: [
-          { title: "Chat Brainwash + Bad Games", time: "9:00 PM-ish", type: "chaos" },
-        ],
-      },
-      {
-        day: "Tuesday",
-        date: "—",
-        slots: [{ title: "Buffering IRL", time: "", type: "off" }],
-      },
-      {
-        day: "Wednesday",
-        date: "—",
-        slots: [
-          { title: "BL/Anime Art Crimes", time: "9:00 PM-ish", type: "art" },
-        ],
-      },
-      {
-        day: "Thursday",
-        date: "—",
-        slots: [
-          { title: "Lore? Maybe. Snacks? Yes.", time: "9:00 PM-ish", type: "Yap" },
-        ],
-      },
-      {
-        day: "Friday",
-        date: "—",
-        slots: [{ title: "Patch Notes + Recovery", time: "", type: "off" }],
-      },
-      {
-        day: "Saturday",
-        date: "—",
-        slots: [{ title: "Side Quest Roulette", time: "", type: "off" }],
-      },
-      {
-        day: "Sunday",
-        date: "—",
-        slots: [{ title: "Cult Meeting Adjourned", time: "", type: "off" }],
-      },
+      { dayLabel: "Monday", dateLabel: "—", slots: [{ title: "Chat Brainwash + Bad Games", time: "9:00 PM-ish", type: "chaos" }] },
+      { dayLabel: "Tuesday", dateLabel: "—", slots: [{ title: "Buffering IRL", time: "", type: "off" }] },
+      { dayLabel: "Wednesday", dateLabel: "—", slots: [{ title: "BL/Anime Art Crimes", time: "9:00 PM-ish", type: "art" }] },
+      { dayLabel: "Thursday", dateLabel: "—", slots: [{ title: "Lore? Maybe. Snacks? Yes.", time: "9:00 PM-ish", type: "yap" }] },
+      { dayLabel: "Friday", dateLabel: "—", slots: [{ title: "Patch Notes + Recovery", time: "", type: "off" }] },
+      { dayLabel: "Saturday", dateLabel: "—", slots: [{ title: "Side Quest Roulette", time: "", type: "off" }] },
+      { dayLabel: "Sunday", dateLabel: "—", slots: [{ title: "Cult Meeting Adjourned", time: "", type: "off" }] },
     ],
+    approxSpawnText = "Mon / Wed / Thu · Around 9PM GMT+8",
+    accuracyRate = 0.75,
+    timezone = "GMT+8",
     class: className = "",
   }: Props = $props();
 
@@ -74,6 +47,8 @@
     yap: "var(--color-leather)",
     off: "var(--color-warm-gray)",
   };
+
+  const accuracyPercent = Math.round((accuracyRate ?? 0.75) * 100);
 </script>
 
 <section id="schedule" class="schedule-section {className} relative overflow-hidden">
@@ -85,8 +60,8 @@
       <h2 class="schedule-title font-serif" use:reveal>{title}</h2>
       <div class="due-date-label font-sans" use:reveal={{ delay: 200 }}>
         <span>Approx. Spawn Times</span>
-        <span class="timezone">Mon / Wed / Thu · Around 9PM GMT+8</span>
-        <span class="timezone">75% accuracy rate</span>
+        <span class="timezone">{approxSpawnText}</span>
+        <span class="timezone">{accuracyPercent}% accuracy rate</span>
       </div>
     </div>
 
@@ -100,8 +75,8 @@
             use:reveal={{ delay: 400 + (i * 80), x: i % 2 === 0 ? -6 : 6, y: 10 }}
           >
             <div class="day-header">
-              <span class="day-name font-serif">{day.day}</span>
-              <span class="day-date font-sans">{day.date}</span>
+              <span class="day-name font-serif">{day.dayLabel}</span>
+              <span class="day-date font-sans">{day.dateLabel ?? '—'}</span>
             </div>
 
             <div class="day-slots">
