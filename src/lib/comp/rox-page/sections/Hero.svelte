@@ -307,13 +307,20 @@
 
 <style>
   .hero-section {
-    min-height: 85vh;
+    min-height: 85svh;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 4rem 1.5rem 4rem 3rem;
     overflow: hidden;
     position: relative;
+  }
+
+  /* Fallback for older Safari versions that don't support svh */
+  @supports not (min-height: 85svh) {
+    .hero-section {
+      min-height: 85%;
+    }
   }
 
   /* Notebook ruled background */
@@ -798,7 +805,7 @@
 
     .cover-card {
       background: var(--color-paper-glass);
-      backdrop-filter: blur(4px);
+      /* backdrop-filter: blur(4px); */
     }
 
     .portrait-stack {

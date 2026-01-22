@@ -159,11 +159,18 @@
 
 <style>
   .rox-page {
-    min-height: 100vh;
+    min-height: 100svh;
     background: var(--color-paper);
     font-family: var(--font-family-sans);
     color: var(--color-text);
     position: relative;
+  }
+
+  /* Fallback for older Safari versions that don't support svh */
+  @supports not (min-height: 100svh) {
+    .rox-page {
+      min-height: 100%;
+    }
   }
 
   @media (max-width: 768px) {
