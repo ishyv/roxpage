@@ -81,15 +81,22 @@
     padding: 2rem 1rem;
     width: 100%;
     max-width: 1400px;
-    min-height: 100vh;
+    min-height: 100svh;
     box-sizing: border-box;
+  }
+
+  /* Fallback for older Safari versions that don't support svh */
+  @supports not (min-height: 100svh) {
+    .book-spread {
+      min-height: 100vh;
+    }
   }
 
   @media (max-width: 768px) {
     .book-spread {
       background: var(--color-paper-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      /* backdrop-filter: blur(8px); */
+      /* -webkit-backdrop-filter: blur(8px); */
     }
   }
 
