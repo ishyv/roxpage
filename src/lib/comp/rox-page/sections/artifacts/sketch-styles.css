@@ -1,0 +1,121 @@
+/* ==============================================
+   SKETCH STYLE SYSTEM
+   Pencil/graphite linework styling for SVGs
+   ============================================== */
+
+/* Sketch tokens - use these in components */
+:root {
+  /* Pencil stroke colors - graphite tones, not pure black */
+  --sketch-stroke: #4a4a52;
+  --sketch-stroke-soft: #6b6b75;
+  --sketch-stroke-faint: #9090a0;
+  
+  /* Stroke widths for hand-drawn feel */
+  --sketch-width: 1.5;
+  --sketch-width-thin: 1;
+  --sketch-width-bold: 2;
+  
+  /* Opacity for layered strokes */
+  --sketch-opacity: 0.85;
+  --sketch-opacity-soft: 0.5;
+  --sketch-opacity-ghost: 0.25;
+  
+  /* Hatch pattern for shading */
+  --sketch-hatch-gap: 3px;
+}
+
+/* Base sketch SVG styling */
+.sketch-svg {
+  fill: none;
+  stroke: var(--sketch-stroke);
+  stroke-width: var(--sketch-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: var(--sketch-opacity);
+  
+  /* Slight softening for pencil effect */
+  filter: url(#sketch-pencil-filter);
+}
+
+/* Softer sketch variant */
+.sketch-svg-soft {
+  stroke: var(--sketch-stroke-soft);
+  opacity: var(--sketch-opacity-soft);
+}
+
+/* Ghost/construction line variant */
+.sketch-svg-ghost {
+  stroke: var(--sketch-stroke-faint);
+  stroke-width: var(--sketch-width-thin);
+  opacity: var(--sketch-opacity-ghost);
+  stroke-dasharray: 2 4;
+}
+
+/* Sketch path - individual path styling */
+.sketch-path {
+  fill: none;
+  stroke: var(--sketch-stroke);
+  stroke-width: var(--sketch-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Double-pass effect for hand-drawn realism */
+.sketch-path-double {
+  /* Use with a duplicate path offset slightly */
+  stroke: var(--sketch-stroke-soft);
+  stroke-width: calc(var(--sketch-width) * 0.7);
+  opacity: 0.4;
+}
+
+/* Hatch shading pattern */
+.sketch-hatch {
+  fill: none;
+  stroke: var(--sketch-stroke-faint);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 3;
+  opacity: 0.35;
+}
+
+/* Scribble accent lines */
+.sketch-scribble {
+  fill: none;
+  stroke: var(--sketch-stroke-soft);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+/* Hover state - darken strokes */
+.sketch-hover-darken:hover .sketch-path,
+.sketch-hover-darken:hover .sketch-svg {
+  stroke: var(--sketch-stroke);
+  opacity: 1;
+  transition: opacity 0.2s ease, stroke 0.2s ease;
+}
+
+/* Draw-in animation for accent paths */
+@keyframes sketch-draw-in {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sketch-animate-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.sketch-hover-darken:hover .sketch-animate-draw {
+  animation: sketch-draw-in 0.4s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sketch-hover-darken:hover .sketch-animate-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
