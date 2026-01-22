@@ -14,6 +14,7 @@
   // Decor
   import ToolRack from "$lib/decor/ToolRack.svelte";
   import PaperTray from "$lib/decor/PaperTray.svelte";
+  import LightSweep from "$lib/decor/LightSweep.svelte";
 
   // Layout
   import BookSpread from "./BookSpread.svelte";
@@ -106,6 +107,7 @@
 
   <div class="rox-page {className}">
   <BackgroundAtmosphere />
+  <LightSweep intensity="medium" warmth="warm" durationMs={14000} />
   <ToolRack />
   <PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
   <PaperGrainOverlay opacity={0.25} />

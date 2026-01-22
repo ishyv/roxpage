@@ -159,8 +159,8 @@
               class="hero-cta cta-primary btn-press"
               use:reveal={{ delay: 600, y: 8 }}
             >
-              <Fa icon={faTwitch} />
-              <span>Watch Stream</span>
+              <Fa icon={faTwitch} class="text-white"/>
+              <span class="text-white">Watch Stream</span>
             </a>
             <a href="#lore" class="hero-cta cta-secondary btn-press" use:reveal={{ delay: 650, y: 8 }}>
               <Fa icon={faBookmark} />

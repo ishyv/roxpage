@@ -105,9 +105,9 @@
               stroke-width="0.3"
               stroke-opacity="0.15"
             />
-            <!-- Wood tip -->
+            <!-- Wood tip (as trapezoid to meet graphite) -->
             <polygon
-              points="0,-15 -5,0 5,0"
+              points="-5,0 5,0 2,-15 -2,-15"
               fill="#D4A574"
               stroke="var(--color-ink)"
               stroke-width="0.4"
@@ -116,7 +116,7 @@
             />
             <!-- Graphite tip -->
             <polygon
-              points="0,-22 -2,-15 2,-15"
+              points="-2,-15 2,-15 0,-22"
               fill="#374151"
             />
             <!-- Pencil stripe -->

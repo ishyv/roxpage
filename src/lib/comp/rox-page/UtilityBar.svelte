@@ -91,7 +91,7 @@
 <style>
   .utility-bar {
     position: absolute;
-    top: 56px;
+    top: 64px;
     z-index: 90;
     width: 100%;
     pointer-events: none;
@@ -322,7 +322,7 @@
       display: flex;
       justify-content: center;
       overflow: visible;
-      top: 51px; /* Adjust for mobile nav height */
+      top:64px; /* Adjust for mobile nav height */
       height: auto;
       min-height: 48px;
     }

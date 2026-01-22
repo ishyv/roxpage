@@ -15,11 +15,11 @@
 @theme {
   /* ========== NOTEBOOK THEME TOKENS ========== */
   
-  /* Paper & Base Surfaces */
-  --color-paper: #FDFCFA;           /* Clean off-white notebook paper */
-  --color-paper-warm: #FAF8F5;      /* Slightly warm white */
-  --color-paper-edge: #F5F3EF;      /* Edge/shadow tint */
-  --color-paper-dark: #EDEAE4;      /* Darker paper for contrast */
+  /* Paper & Base Surfaces - now point to breathing dynamic tokens */
+  --color-paper: var(--color-paper-dyn, #FDFCFA);
+  --color-paper-warm: var(--color-paper-warm-dyn, #FAF8F5);
+  --color-paper-edge: var(--color-paper-edge-dyn, #F5F3EF);
+  --color-paper-dark: var(--color-paper-dark-dyn, #EDEAE4);
   --color-paper-glass: rgba(253, 252, 250, 0.92);
   
   /* Notebook Rules & Margins */
@@ -28,17 +28,21 @@
   --color-margin-red: #E8A5A5;      /* Margin line red (muted) */
   --color-margin-red-soft: #F0C4C4; /* Softer margin for subtle use */
   
-  /* Ink & Text */
-  --color-ink: #1F2937;             /* Deep charcoal ink */
-  --color-ink-soft: #374151;        /* Softer ink for body */
-  --color-ink-muted: #6B7280;       /* Muted ink for secondary */
+  /* Ink & Text - now point to breathing dynamic tokens */
+  --color-ink: var(--color-ink-dyn, #1F2937);
+  --color-ink-soft: var(--color-ink-soft-dyn, #374151);
+  --color-ink-muted: var(--color-ink-muted-dyn, #6B7280);
   --color-ink-faint: #9CA3AF;       /* Very light ink */
   --color-text: var(--color-ink);
   --color-text-muted: var(--color-ink-muted);
   
-  /* Primary Accents */
-  --color-accent-coral: #E07B67;    /* Warm coral marker */
-  --color-accent-lavender: #9B8BB8; /* Soft lavender/fujo accent */
+  /* High-contrast text tokens for guaranteed readability */
+  --color-text-on-paper: var(--color-text-on-paper, #1a1f2e);
+  --color-text-on-dark: var(--color-text-on-dark, #f8f7f5);
+  
+  /* Primary Accents - now point to breathing dynamic tokens */
+  --color-accent-coral: var(--color-accent-coral-dyn, #E07B67);
+  --color-accent-lavender: var(--color-accent-lavender-dyn, #9B8BB8);
   --color-accent-peach: #F5B895;    /* Peachy highlight */
   
   /* Sticky Note Colors */
@@ -56,20 +60,20 @@
   --color-swatch-blue: #64B5F6;
   --color-swatch-purple: #BA68C8;
   
-  /* Functional Colors */
-  --color-border: #E5E7EB;          /* Clean border */
-  --color-border-soft: #F3F4F6;     /* Softer border */
+  /* Functional Colors - now point to breathing dynamic tokens */
+  --color-border: var(--color-border-dyn, #E5E7EB);
+  --color-border-soft: var(--color-border-soft-dyn, #F3F4F6);
   --color-focus: #93C5FD;           /* Focus ring */
   --color-success: #86EFAC;
   --color-error: #FCA5A5;
   
-  /* Legacy aliases for compatibility */
+  /* Legacy aliases for compatibility - now point to breathing dynamic tokens */
   --color-ink-blue: #4B5563;
   --color-ink-light: #6B7280;
   --color-warm-gray: var(--color-border);
   --color-sky-blue: var(--color-rule-blue);
-  --color-leather: #8B7355;
-  --color-gold-foil: #D4A84B;
+  --color-leather: var(--color-leather-dyn, #8B7355);
+  --color-gold-foil: var(--color-gold-foil-dyn, #D4A84B);
   --color-accent-pink: var(--color-accent-coral);
   --color-purple-deep: var(--color-accent-lavender);
 
@@ -646,8 +650,123 @@ body {
   scrollbar-gutter: stable;
 }
 
+/* =========================================================================
+   BREATHING LIGHT SYSTEM
+   Subtle ambient lighting fluctuation across the entire site.
+   Only animates 2 root overlay variables; all dynamic tokens derive from them.
+   ========================================================================= */
+
 :root {
   color-scheme: light;
+
+  /* -------- Animated Overlays (the only things that animate) -------- */
+  --light-overlay: rgba(255, 255, 255, 0.05);
+  --warm-overlay: rgba(255, 232, 216, 0.04);
+  
+  /* Intensity knobs (more noticeable values) */
+  --light-amt: 8%;
+  --warm-amt: 5%;
+  
+  /* -------- Dynamic Tokens (derived via color-mix) -------- */
+  /* Paper: shifts slightly with light and warmth */
+  --color-paper-dyn: color-mix(in oklab,
+    color-mix(in oklab, #FDFCFA calc(100% - var(--light-amt)), var(--light-overlay)),
+    var(--warm-overlay) var(--warm-amt)
+  );
+  --color-paper-warm-dyn: color-mix(in oklab,
+    color-mix(in oklab, #FAF8F5 calc(100% - var(--light-amt)), var(--light-overlay)),
+    var(--warm-overlay) var(--warm-amt)
+  );
+  --color-paper-edge-dyn: color-mix(in oklab,
+    color-mix(in oklab, #F5F3EF calc(100% - var(--light-amt)), var(--light-overlay)),
+    var(--warm-overlay) var(--warm-amt)
+  );
+  --color-paper-dark-dyn: color-mix(in oklab,
+    color-mix(in oklab, #EDEAE4 calc(100% - var(--light-amt)), var(--light-overlay)),
+    var(--warm-overlay) var(--warm-amt)
+  );
+  
+  /* Ink: warmth shift preserving contrast */
+  --color-ink-dyn: color-mix(in oklab, #1F2937 96%, var(--warm-overlay));
+  --color-ink-soft-dyn: color-mix(in oklab, #374151 96%, var(--warm-overlay));
+  --color-ink-muted-dyn: color-mix(in oklab, #6B7280 95%, var(--warm-overlay));
+  
+  /* High-contrast text tokens (always readable) */
+  --color-text-on-paper: color-mix(in oklab, #1a1f2e 97%, var(--warm-overlay));
+  --color-text-on-dark: color-mix(in oklab, #f8f7f5 97%, var(--light-overlay));
+  
+  /* Accents: micro-shift for cohesion */
+  --color-accent-coral-dyn: color-mix(in oklab, #E07B67 96%, var(--light-overlay));
+  --color-accent-lavender-dyn: color-mix(in oklab, #9B8BB8 96%, var(--warm-overlay));
+  --color-gold-foil-dyn: color-mix(in oklab, #D4A84B 97%, var(--light-overlay));
+  --color-leather-dyn: color-mix(in oklab, #8B7355 97%, var(--warm-overlay));
+  
+  /* Borders: respond to lighting subtly */
+  --color-border-dyn: color-mix(in oklab, #E5E7EB 94%, var(--warm-overlay));
+  --color-border-soft-dyn: color-mix(in oklab, #F3F4F6 94%, var(--light-overlay));
+}
+
+/* -------- Breathing Animation (CSS-only, faster cycle) -------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    animation: ambient-breathing 14s ease-in-out infinite;
+  }
+
+  @keyframes ambient-breathing {
+    0%, 100% {
+      /* Warm, bright */
+      --light-overlay: rgba(255, 255, 255, 0.06);
+      --warm-overlay: rgba(255, 225, 200, 0.05);
+      --light-amt: 8%;
+      --warm-amt: 5%;
+    }
+    33% {
+      /* Neutral, dimmer */
+      --light-overlay: rgba(0, 0, 0, 0.035);
+      --warm-overlay: rgba(210, 220, 240, 0.04);
+      --light-amt: 6%;
+      --warm-amt: 4%;
+    }
+    66% {
+      /* Cool, bright */
+      --light-overlay: rgba(235, 245, 255, 0.055);
+      --warm-overlay: rgba(190, 210, 255, 0.045);
+      --light-amt: 9%;
+      --warm-amt: 6%;
+    }
+  }
+}
+
+/* -------- Reduced Motion: disable breathing, use static base values -------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --light-overlay: transparent;
+    --warm-overlay: transparent;
+    --light-amt: 0%;
+    --warm-amt: 0%;
+    animation: none !important;
+  }
+}
+
+/* -------- Fallback for browsers without color-mix() -------- */
+@supports not (color: color-mix(in oklab, white, black)) {
+  :root {
+    --color-paper-dyn: #FDFCFA;
+    --color-paper-warm-dyn: #FAF8F5;
+    --color-paper-edge-dyn: #F5F3EF;
+    --color-paper-dark-dyn: #EDEAE4;
+    --color-ink-dyn: #1F2937;
+    --color-ink-soft-dyn: #374151;
+    --color-ink-muted-dyn: #6B7280;
+    --color-accent-coral-dyn: #E07B67;
+    --color-accent-lavender-dyn: #9B8BB8;
+    --color-gold-foil-dyn: #D4A84B;
+    --color-leather-dyn: #8B7355;
+    --color-border-dyn: #E5E7EB;
+    --color-border-soft-dyn: #F3F4F6;
+    --color-text-on-paper: #1a1f2e;
+    --color-text-on-dark: #f8f7f5;
+  }
 }
 
 /* Enforce light mode and override tufte.css */
