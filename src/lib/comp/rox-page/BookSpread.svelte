@@ -88,7 +88,7 @@
   /* Fallback for older Safari versions that don't support svh */
   @supports not (min-height: 100svh) {
     .book-spread {
-      min-height: 100%;
+      min-height: 100vh;
     }
   }
 

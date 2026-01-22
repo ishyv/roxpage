@@ -319,7 +319,7 @@
   /* Fallback for older Safari versions that don't support svh */
   @supports not (min-height: 85svh) {
     .hero-section {
-      min-height: 85%;
+      min-height: 85vh;
     }
   }
 
