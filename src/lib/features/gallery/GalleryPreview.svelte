@@ -13,7 +13,7 @@
   const previewItems = items.slice(0, maxItems);
 </script>
 
-<section id="gallery-preview" class="gallery-preview-section {className}">
+<section id="gallery" class="gallery-preview-section {className}">
   <div class="gallery-container">
     <!-- Simplified header -->
     <div class="gallery-header" use:reveal={{ delay: 100 }}>
