@@ -106,10 +106,6 @@
                 </div>
               {/if}
             </div>
-
-            {#if item.caption}
-            <!-- <span class="print-caption font-sans">{item.caption}</span> -->
-            {/if}
           </div>
         {/each}
       </div>
