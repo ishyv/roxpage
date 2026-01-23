@@ -1,66 +1,102 @@
-import { galleryItems } from "$lib/generated/gallery.generated";
-import { getLatestPublished } from "$lib/server/schedules";
-import { getAllCards } from "$lib/server/lore";
-import { listCategories } from "$lib/server/categories";
-import type { WeeklySchedule } from "$lib/server/schedules-types";
-import type { LoreCard } from "$lib/server/lore-types";
-import type { ScheduleCategory } from "$lib/server/categories-types";
+import { galleryItems } from '$lib/generated/gallery.generated';
+import { getLatestPublished } from '$lib/server/schedules';
+import { getAllCards } from '$lib/server/lore';
+import { listCategories } from '$lib/server/categories';
+import type { WeeklySchedule } from '$lib/server/schedules-types';
+import type { LoreCard } from '$lib/server/lore-types';
+import type { ScheduleCategory } from '$lib/server/categories-types';
 
-const DEFAULT_SCHEDULE: Omit<WeeklySchedule, 'id' | 'createdAtISO' | 'updatedAtISO' | 'publishedAtISO'> = {
-    weekStartISO: '',
-    timezone: 'GMT+8',
-    accuracyRate: 0.75,
-    approxSpawnText: 'Mon / Wed / Thu · Around 9PM GMT+8',
-    status: 'published',
-    days: [
-        { dow: 0, dayLabel: 'Monday', dateLabel: '—', slots: [{ title: 'Chat Brainwash + Bad Games', time: '9:00 PM-ish', type: 'chaos' }] },
-        { dow: 1, dayLabel: 'Tuesday', dateLabel: '—', slots: [{ title: 'Buffering IRL', time: '', type: 'off' }] },
-        { dow: 2, dayLabel: 'Wednesday', dateLabel: '—', slots: [{ title: 'BL/Anime Art Crimes', time: '9:00 PM-ish', type: 'art' }] },
-        { dow: 3, dayLabel: 'Thursday', dateLabel: '—', slots: [{ title: 'Lore? Maybe. Snacks? Yes.', time: '9:00 PM-ish', type: 'yap' }] },
-        { dow: 4, dayLabel: 'Friday', dateLabel: '—', slots: [{ title: 'Patch Notes + Recovery', time: '', type: 'off' }] },
-        { dow: 5, dayLabel: 'Saturday', dateLabel: '—', slots: [{ title: 'Side Quest Roulette', time: '', type: 'off' }] },
-        { dow: 6, dayLabel: 'Sunday', dateLabel: '—', slots: [{ title: 'Cult Meeting Adjourned', time: '', type: 'off' }] },
-    ]
+const DEFAULT_SCHEDULE: Omit<
+	WeeklySchedule,
+	'id' | 'createdAtISO' | 'updatedAtISO' | 'publishedAtISO'
+> = {
+	weekStartISO: '',
+	timezone: 'GMT+8',
+	accuracyRate: 0.75,
+	approxSpawnText: 'Mon / Wed / Thu · Around 9PM GMT+8',
+	status: 'published',
+	days: [
+		{
+			dow: 0,
+			dayLabel: 'Monday',
+			dateLabel: '—',
+			slots: [{ title: 'Chat Brainwash + Bad Games', time: '9:00 PM-ish', type: 'chaos' }]
+		},
+		{
+			dow: 1,
+			dayLabel: 'Tuesday',
+			dateLabel: '—',
+			slots: [{ title: 'Buffering IRL', time: '', type: 'off' }]
+		},
+		{
+			dow: 2,
+			dayLabel: 'Wednesday',
+			dateLabel: '—',
+			slots: [{ title: 'BL/Anime Art Crimes', time: '9:00 PM-ish', type: 'art' }]
+		},
+		{
+			dow: 3,
+			dayLabel: 'Thursday',
+			dateLabel: '—',
+			slots: [{ title: 'Lore? Maybe. Snacks? Yes.', time: '9:00 PM-ish', type: 'yap' }]
+		},
+		{
+			dow: 4,
+			dayLabel: 'Friday',
+			dateLabel: '—',
+			slots: [{ title: 'Patch Notes + Recovery', time: '', type: 'off' }]
+		},
+		{
+			dow: 5,
+			dayLabel: 'Saturday',
+			dateLabel: '—',
+			slots: [{ title: 'Side Quest Roulette', time: '', type: 'off' }]
+		},
+		{
+			dow: 6,
+			dayLabel: 'Sunday',
+			dateLabel: '—',
+			slots: [{ title: 'Cult Meeting Adjourned', time: '', type: 'off' }]
+		}
+	]
 };
 
 export const load = async () => {
-    let schedule: WeeklySchedule | typeof DEFAULT_SCHEDULE = DEFAULT_SCHEDULE;
-    let loreCards: LoreCard[] = [];
-    let categories: ScheduleCategory[] = [];
+	let schedule: WeeklySchedule | typeof DEFAULT_SCHEDULE = DEFAULT_SCHEDULE;
+	let loreCards: LoreCard[] = [];
+	let categories: ScheduleCategory[] = [];
 
-    try {
-        const published = await getLatestPublished();
-        if (published) {
-            schedule = published;
-        }
-    } catch (error) {
-        console.error('Failed to fetch schedule, using fallback:', error);
-    }
+	try {
+		const published = await getLatestPublished();
+		if (published) {
+			schedule = published;
+		}
+	} catch (error) {
+		console.error('Failed to fetch schedule, using fallback:', error);
+	}
 
-    try {
-        loreCards = await getAllCards();
-    } catch (error) {
-        console.error('Failed to fetch lore cards:', error);
-    }
+	try {
+		loreCards = await getAllCards();
+	} catch (error) {
+		console.error('Failed to fetch lore cards:', error);
+	}
 
-    try {
-        categories = await listCategories();
-    } catch (error) {
-        console.error('Failed to fetch categories:', error);
-    }
+	try {
+		categories = await listCategories();
+	} catch (error) {
+		console.error('Failed to fetch categories:', error);
+	}
 
-    return { 
-        galleryItems,
-        schedule,
-        loreCards,
-        categories
-    };
+	return {
+		galleryItems,
+		schedule,
+		loreCards,
+		categories
+	};
 };
-
 
 // import { readdir } from 'node:fs/promises';
 // import { join } from 'node:path';
-
 
 // export const load = async () => {
 //     const galleryPath = 'static/rox_page_assets/gallery';

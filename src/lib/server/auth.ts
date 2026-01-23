@@ -2,7 +2,7 @@ import type { RequestEvent } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
 import crypto from 'crypto';
 import dotenv from 'dotenv';
-dotenv.config();    
+dotenv.config();
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const SESSION_COOKIE_NAME = 'rox_admin_session';
@@ -10,22 +10,22 @@ const SESSION_SECRET = process.env.SESSION_SECRET || 'fallback-dev-secret-change
 
 // Verify signed session token
 function verifySession(signedSession: string): boolean {
-    const parts = signedSession.split('.');
-    if (parts.length !== 2) return false;
-    
-    const [sessionToken, signature] = parts;
-    const hmac = crypto.createHmac('sha256', SESSION_SECRET);
-    hmac.update(sessionToken);
-    const expectedSignature = hmac.digest('hex');
-    
-    try {
-        return crypto.timingSafeEqual(
-            Buffer.from(signature, 'hex'),
-            Buffer.from(expectedSignature, 'hex')
-        );
-    } catch {
-        return false;
-    }
+	const parts = signedSession.split('.');
+	if (parts.length !== 2) return false;
+
+	const [sessionToken, signature] = parts;
+	const hmac = crypto.createHmac('sha256', SESSION_SECRET);
+	hmac.update(sessionToken);
+	const expectedSignature = hmac.digest('hex');
+
+	try {
+		return crypto.timingSafeEqual(
+			Buffer.from(signature, 'hex'),
+			Buffer.from(expectedSignature, 'hex')
+		);
+	} catch {
+		return false;
+	}
 }
 
 /**
@@ -34,33 +34,36 @@ function verifySession(signedSession: string): boolean {
  * Header-based auth is for API clients/scripts.
  */
 export function requireAdminAuth(event: RequestEvent): Response | null {
-    if (!ADMIN_TOKEN) {
-        console.error('ADMIN_TOKEN environment variable is not set');
-        return json({ error: 'Server misconfiguration' }, { status: 500 });
-    }
+	if (!ADMIN_TOKEN) {
+		console.error('ADMIN_TOKEN environment variable is not set');
+		return json({ error: 'Server misconfiguration' }, { status: 500 });
+	}
 
-    // First, check for session cookie (browser admin UI)
-    const sessionCookie = event.cookies.get(SESSION_COOKIE_NAME);
-    if (sessionCookie && verifySession(sessionCookie)) {
-        return null; // Auth passed via cookie
-    }
+	// First, check for session cookie (browser admin UI)
+	const sessionCookie = event.cookies.get(SESSION_COOKIE_NAME);
+	if (sessionCookie && verifySession(sessionCookie)) {
+		return null; // Auth passed via cookie
+	}
 
-    // Fallback: check Authorization header (API clients)
-    const authHeader = event.request.headers.get('Authorization');
-    
-    if (!authHeader) {
-        return json({ error: 'Authentication required' }, { status: 401 });
-    }
+	// Fallback: check Authorization header (API clients)
+	const authHeader = event.request.headers.get('Authorization');
 
-    const match = authHeader.match(/^Bearer\s+(.+)$/i);
-    if (!match) {
-        return json({ error: 'Invalid Authorization header format. Use: Bearer <token>' }, { status: 401 });
-    }
+	if (!authHeader) {
+		return json({ error: 'Authentication required' }, { status: 401 });
+	}
 
-    const token = match[1];
-    if (token !== ADMIN_TOKEN) {
-        return json({ error: 'Invalid token' }, { status: 401 });
-    }
+	const match = authHeader.match(/^Bearer\s+(.+)$/i);
+	if (!match) {
+		return json(
+			{ error: 'Invalid Authorization header format. Use: Bearer <token>' },
+			{ status: 401 }
+		);
+	}
 
-    return null; // Auth passed via header
+	const token = match[1];
+	if (token !== ADMIN_TOKEN) {
+		return json({ error: 'Invalid token' }, { status: 401 });
+	}
+
+	return null; // Auth passed via header
 }

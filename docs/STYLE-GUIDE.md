@@ -7,6 +7,7 @@ This document describes the "College Notebook / Artist Desk / Subtle Manga-Fujo"
 **Vibe:** Notebook paper, college ruled, sticky notes, doodles, crayon swatches, brush strokes, subtle manga screentone, cute-but-clean fujo energy.
 
 **Principles:**
+
 - Minimalist and airy, premium not cluttered
 - Decorations stay mostly in margins
 - Only 1 primary accent per section
@@ -17,46 +18,52 @@ This document describes the "College Notebook / Artist Desk / Subtle Manga-Fujo"
 ## Color Tokens
 
 ### Paper & Surfaces
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--color-paper` | `#FDFCFA` | Primary background |
-| `--color-paper-warm` | `#FAF8F5` | Warm alternative |
-| `--color-paper-edge` | `#F5F3EF` | Edge tints, shadows |
+
+| Token                | Value     | Usage                 |
+| -------------------- | --------- | --------------------- |
+| `--color-paper`      | `#FDFCFA` | Primary background    |
+| `--color-paper-warm` | `#FAF8F5` | Warm alternative      |
+| `--color-paper-edge` | `#F5F3EF` | Edge tints, shadows   |
 | `--color-paper-dark` | `#EDEAE4` | Darker contrast areas |
 
 ### Notebook Rules
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--color-rule-blue` | `#B8D4E8` | Ruled lines |
-| `--color-rule-blue-soft` | `#D4E5F0` | Softer ruled background |
-| `--color-margin-red` | `#E8A5A5` | Margin line |
-| `--color-margin-red-soft` | `#F0C4C4` | Softer margin |
+
+| Token                     | Value     | Usage                   |
+| ------------------------- | --------- | ----------------------- |
+| `--color-rule-blue`       | `#B8D4E8` | Ruled lines             |
+| `--color-rule-blue-soft`  | `#D4E5F0` | Softer ruled background |
+| `--color-margin-red`      | `#E8A5A5` | Margin line             |
+| `--color-margin-red-soft` | `#F0C4C4` | Softer margin           |
 
 ### Ink & Text
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--color-ink` | `#1F2937` | Primary text |
-| `--color-ink-soft` | `#374151` | Body text |
-| `--color-ink-muted` | `#6B7280` | Secondary text |
+
+| Token               | Value     | Usage               |
+| ------------------- | --------- | ------------------- |
+| `--color-ink`       | `#1F2937` | Primary text        |
+| `--color-ink-soft`  | `#374151` | Body text           |
+| `--color-ink-muted` | `#6B7280` | Secondary text      |
 | `--color-ink-faint` | `#9CA3AF` | Hints, placeholders |
 
 ### Accent Colors
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--color-accent-coral` | `#E07B67` | Primary accent (CTAs, highlights) |
-| `--color-accent-lavender` | `#9B8BB8` | Secondary accent (fujo touch) |
-| `--color-accent-peach` | `#F5B895` | Warm highlight |
+
+| Token                     | Value     | Usage                             |
+| ------------------------- | --------- | --------------------------------- |
+| `--color-accent-coral`    | `#E07B67` | Primary accent (CTAs, highlights) |
+| `--color-accent-lavender` | `#9B8BB8` | Secondary accent (fujo touch)     |
+| `--color-accent-peach`    | `#F5B895` | Warm highlight                    |
 
 ### Sticky Notes
-| Token | Value |
-|-------|-------|
+
+| Token                   | Value     |
+| ----------------------- | --------- |
 | `--color-postit-yellow` | `#FFF59D` |
-| `--color-postit-pink` | `#F8BBD9` |
-| `--color-postit-blue` | `#B3E5FC` |
-| `--color-postit-green` | `#C8E6C9` |
+| `--color-postit-pink`   | `#F8BBD9` |
+| `--color-postit-blue`   | `#B3E5FC` |
+| `--color-postit-green`  | `#C8E6C9` |
 | `--color-postit-orange` | `#FFCC80` |
 
 ### Crayon Swatches
+
 For decorative markers: `--color-swatch-red`, `--color-swatch-orange`, `--color-swatch-yellow`, `--color-swatch-green`, `--color-swatch-blue`, `--color-swatch-purple`
 
 ---
@@ -64,6 +71,7 @@ For decorative markers: `--color-swatch-red`, `--color-swatch-orange`, `--color-
 ## Surface Variants
 
 ### `.paper-surface`
+
 Default card/container. Clean white background with subtle border.
 
 ```html
@@ -71,6 +79,7 @@ Default card/container. Clean white background with subtle border.
 ```
 
 ### `.notebook-bg`
+
 Applies ruled lines background with margin line. Use on large sections.
 
 ```html
@@ -78,6 +87,7 @@ Applies ruled lines background with margin line. Use on large sections.
 ```
 
 ### `.sticky-surface`
+
 Post-it note styling. Supports color variants.
 
 ```html
@@ -87,15 +97,17 @@ Post-it note styling. Supports color variants.
 ```
 
 ### `.taped-surface`
+
 Photo/print pinned with tape corners.
 
 ```html
 <div class="taped-surface">
-  <img src="..." alt="..." />
+	<img src="..." alt="..." />
 </div>
 ```
 
 ### `.panel-surface`
+
 Admin panels and cards with subtle shadow.
 
 ```html
@@ -107,6 +119,7 @@ Admin panels and cards with subtle shadow.
 ## Labels & Chips
 
 ### `.marker-label`
+
 Highlighter effect on text.
 
 ```html
@@ -116,6 +129,7 @@ Highlighter effect on text.
 ```
 
 ### `.tab-label`
+
 Notebook tab style.
 
 ```html
@@ -123,6 +137,7 @@ Notebook tab style.
 ```
 
 ### `.chip`
+
 Small badge/chip.
 
 ```html
@@ -134,6 +149,7 @@ Small badge/chip.
 ## Decorative Elements
 
 ### `.brush-underline`
+
 Animated brush stroke underline for headings.
 
 ```html
@@ -141,6 +157,7 @@ Animated brush stroke underline for headings.
 ```
 
 ### `.screentone`
+
 Subtle manga dot pattern overlay.
 
 ```html
@@ -148,6 +165,7 @@ Subtle manga dot pattern overlay.
 ```
 
 ### `.binder-holes`
+
 Decorative binder holes on left edge.
 
 ```html
@@ -155,19 +173,21 @@ Decorative binder holes on left edge.
 ```
 
 ### Stamp Classes
+
 Corner micro-decorations (use sparingly):
+
 - `.stamp-heart::before` - ♥ coral
-- `.stamp-sparkle::before` - ✦ lavender  
+- `.stamp-sparkle::before` - ✦ lavender
 - `.stamp-star::before` - ★ gold
 
 ---
 
 ## Depth System
 
-| Class | Usage |
-|-------|-------|
-| `.depth-1` | Subtle lift (cards, items) |
-| `.depth-2` | Medium depth (panels) |
+| Class      | Usage                        |
+| ---------- | ---------------------------- |
+| `.depth-1` | Subtle lift (cards, items)   |
+| `.depth-2` | Medium depth (panels)        |
 | `.depth-3` | Strong depth (hero elements) |
 
 ---
@@ -196,12 +216,12 @@ Example pattern for new stamp:
 
 ```css
 .stamp-newicon::before {
-  content: '✿';
-  position: absolute;
-  font-size: 0.875rem;
-  opacity: 0.15;
-  pointer-events: none;
-  color: var(--color-accent-coral);
+	content: '✿';
+	position: absolute;
+	font-size: 0.875rem;
+	opacity: 0.15;
+	pointer-events: none;
+	color: var(--color-accent-coral);
 }
 ```
 
@@ -209,20 +229,21 @@ Example pattern for new stamp:
 
 ## Shadow Tokens
 
-| Token | Usage |
-|-------|-------|
-| `--shadow-page` | Default card shadow |
-| `--shadow-page-hover` | Hover state |
-| `--shadow-sticky` | Sticky notes |
-| `--shadow-tape` | Tape pieces |
-| `--shadow-panel` | Admin panels |
-| `--shadow-lift` | Strong hover lift |
+| Token                 | Usage               |
+| --------------------- | ------------------- |
+| `--shadow-page`       | Default card shadow |
+| `--shadow-page-hover` | Hover state         |
+| `--shadow-sticky`     | Sticky notes        |
+| `--shadow-tape`       | Tape pieces         |
+| `--shadow-panel`      | Admin panels        |
+| `--shadow-lift`       | Strong hover lift   |
 
 ---
 
 ## Tuning Accents
 
 To adjust the overall warmth/coolness:
+
 - Increase blue in `--color-rule-blue` for cooler feel
 - Shift `--color-accent-coral` toward pink for more fujo energy
 - Reduce `--color-margin-red` opacity for subtler margins

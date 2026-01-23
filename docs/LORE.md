@@ -15,21 +15,21 @@ Public-editable lore cards with rate limiting, cooldowns, history/rollback, and 
 
 ### Public
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/lore` | Get all lore cards (key, title, content, updatedAt) |
-| POST | `/api/lore/:key/edit` | Edit a card (rate-limited, sets editor cookie) |
+| Method | Endpoint              | Description                                         |
+| ------ | --------------------- | --------------------------------------------------- |
+| GET    | `/api/lore`           | Get all lore cards (key, title, content, updatedAt) |
+| POST   | `/api/lore/:key/edit` | Edit a card (rate-limited, sets editor cookie)      |
 
 ### Admin (requires `Authorization: Bearer <ADMIN_TOKEN>`)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/admin/lore/cards` | Get all cards with history and metadata |
-| POST | `/api/admin/lore/:key/reset` | Reset card to default content |
-| POST | `/api/admin/lore/:key/rollback` | Rollback to previous version (body: `{ historyIndex }`) |
-| GET | `/api/admin/lore/blocks` | List active blocks |
-| POST | `/api/admin/lore/blocks` | Create block (body: `{ editorId?, ipHash?, reason?, expiresAt? }`) |
-| DELETE | `/api/admin/lore/blocks/:id` | Remove a block |
+| Method | Endpoint                        | Description                                                        |
+| ------ | ------------------------------- | ------------------------------------------------------------------ |
+| GET    | `/api/admin/lore/cards`         | Get all cards with history and metadata                            |
+| POST   | `/api/admin/lore/:key/reset`    | Reset card to default content                                      |
+| POST   | `/api/admin/lore/:key/rollback` | Rollback to previous version (body: `{ historyIndex }`)            |
+| GET    | `/api/admin/lore/blocks`        | List active blocks                                                 |
+| POST   | `/api/admin/lore/blocks`        | Create block (body: `{ editorId?, ipHash?, reason?, expiresAt? }`) |
+| DELETE | `/api/admin/lore/blocks/:id`    | Remove a block                                                     |
 
 ## Rate Limits & Cooldowns
 
@@ -37,24 +37,24 @@ Edit `src/lib/server/lore-types.ts` to tune these values:
 
 ```typescript
 export const RATE_LIMITS = {
-    // Per editorId: max 2 edits per 60 seconds
-    EDITOR_MAX: 2,
-    EDITOR_WINDOW_SECONDS: 60,
-    
-    // Per ipHash: max 6 edits per 10 minutes
-    IP_MAX: 6,
-    IP_WINDOW_SECONDS: 600,
-    
-    // Cooldown: 30s between edits per editorId
-    COOLDOWN_SECONDS: 30,
-    
-    // History cap per card
-    HISTORY_CAP: 30
+	// Per editorId: max 2 edits per 60 seconds
+	EDITOR_MAX: 2,
+	EDITOR_WINDOW_SECONDS: 60,
+
+	// Per ipHash: max 6 edits per 10 minutes
+	IP_MAX: 6,
+	IP_WINDOW_SECONDS: 600,
+
+	// Cooldown: 30s between edits per editorId
+	COOLDOWN_SECONDS: 30,
+
+	// History cap per card
+	HISTORY_CAP: 30
 };
 
 export const VALIDATION = {
-    TITLE_MAX_LENGTH: 80,
-    CONTENT_MAX_LENGTH: 2000
+	TITLE_MAX_LENGTH: 80,
+	CONTENT_MAX_LENGTH: 2000
 };
 ```
 
@@ -67,6 +67,7 @@ export const VALIDATION = {
 3. **User-Agent Hash**: Optional SHA-256 hash of user-agent (first 12 chars)
 
 On first edit, the server:
+
 - Checks for existing `lore_editor_id` cookie
 - If missing, generates a new ID and sets the cookie
 - Hashes the client IP for rate limiting and audit
@@ -76,11 +77,12 @@ On first edit, the server:
 To restrict editing to authenticated users:
 
 1. Add auth check in `src/routes/api/lore/[key]/edit/+server.ts`:
+
 ```typescript
 // Example: require session
 const session = await getSession(event);
 if (!session?.user) {
-    return json({ error: 'Authentication required' }, { status: 401 });
+	return json({ error: 'Authentication required' }, { status: 401 });
 }
 // Use session.user.id instead of cookie-based editorId
 const editorId = session.user.id;
@@ -92,6 +94,7 @@ const editorId = session.user.id;
 ## MongoDB Collections
 
 ### lore_cards
+
 ```javascript
 {
   key: "prologue" | "interlude" | "bygones" | "epilogue",
@@ -106,6 +109,7 @@ const editorId = session.user.id;
 ```
 
 ### lore_blocks
+
 ```javascript
 {
   editorId?: String,
@@ -117,6 +121,7 @@ const editorId = session.user.id;
 ```
 
 ### rate_limits
+
 ```javascript
 {
   _id: "scope:key:windowStart",
@@ -133,15 +138,28 @@ Created automatically by `ensureLoreIndexes()`:
 
 ```javascript
 // lore_cards
-{ key: 1 } unique
+{
+	key: 1;
+}
+unique;
 
 // lore_blocks
-{ editorId: 1 }
-{ ipHash: 1 }
-{ expiresAt: 1 } TTL
+{
+	editorId: 1;
+}
+{
+	ipHash: 1;
+}
+{
+	expiresAt: 1;
+}
+TTL;
 
 // rate_limits
-{ expiresAt: 1 } TTL
+{
+	expiresAt: 1;
+}
+TTL;
 ```
 
 ## File Structure
@@ -175,6 +193,7 @@ src/lib/comp/rox-page/sections/
 Navigate to `/admin/lore` and enter your admin token.
 
 **Features:**
+
 - View all cards and their current content
 - See edit history with timestamps and editor identifiers
 - Rollback any edit to restore previous content
@@ -196,10 +215,10 @@ Edit `src/lib/server/lore-types.ts` to change defaults:
 
 ```typescript
 export const DEFAULT_LORE_CARDS: Record<LoreCardKey, { title: string; content: string }> = {
-    prologue: { title: "Prologue", content: "Yet to be written..." },
-    interlude: { title: "Interlude", content: "Yet to be written..." },
-    bygones: { title: "Bygones", content: "Yet to be written..." },
-    epilogue: { title: "Epilogue", content: "Yet to be written..." }
+	prologue: { title: 'Prologue', content: 'Yet to be written...' },
+	interlude: { title: 'Interlude', content: 'Yet to be written...' },
+	bygones: { title: 'Bygones', content: 'Yet to be written...' },
+	epilogue: { title: 'Epilogue', content: 'Yet to be written...' }
 };
 ```
 
