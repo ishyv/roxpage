@@ -1,5 +1,7 @@
 <script>
 	import { onMount } from 'svelte';
+	import { onNavigate } from '$app/navigation';
+	import { browser } from '$app/environment';
 	import '../tufte.css';
 	import '../app.css';
 	import favicon from '$lib/assets/rox_icon.jpeg';
@@ -10,6 +12,19 @@
 
 	onMount(() => {
 		registerServiceWorker();
+	});
+
+	// Global view transitions navigation wrapper
+	onNavigate((navigation) => {
+		if (!browser) return;
+		if (!document.startViewTransition) return;
+		
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
 	});
 </script>
 
