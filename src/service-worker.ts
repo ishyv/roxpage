@@ -16,7 +16,6 @@ const IMAGE_CACHE_LIMIT = 150;
 const NEVER_CACHE_PATTERNS = [
 	/\/api\//,
 	/\/admin\//,
-	/\/_app\/immutable\/.*\.js$/, // handled by ASSETS cache
 ];
 
 // Install: precache app shell
@@ -109,7 +108,7 @@ async function networkFirst(request: Request, cacheName: string): Promise<Respon
 	} catch {
 		const cached = await caches.match(request);
 		if (cached) return cached;
-		throw new Error('Network failed and no cache available');
+		throw new Error(`Network failed and no cache available for ${request.url}`);
 	}
 }
 
