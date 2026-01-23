@@ -8,3 +8,4 @@ export { default as HeartPin } from './HeartPin.svelte';
 export { default as MarginDoodles } from './MarginDoodles.svelte';
 export { default as MoneyBagSticker } from './MoneyBagSticker.svelte';
 export { default as WashiTapeLabel } from './WashiTapeLabel.svelte';
+export { default as RivalSocial } from './RivalSocial.svelte';

@@ -4,12 +4,11 @@
   import { MarginNote } from "$lib/effects";
   import LinkCard from "$lib/ui/LinkCard.svelte";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
+  import { RivalSocial } from "./artifacts";
   import {
     faDiscord,
-    faTwitter,
     faTwitch,
     faYoutube,
-    faInstagram,
   } from "@fortawesome/free-brands-svg-icons";
   import { faCoffee } from "@fortawesome/free-solid-svg-icons";
   import type { IconDefinition } from "@fortawesome/free-brands-svg-icons";
@@ -40,19 +39,9 @@
         icon: faYoutube,
       },
       {
-        label: "Twitter",
-        url: "https://twitter.com/roxxannexp",
-        icon: faTwitter,
-      },
-      {
         label: "Discord",
         url: "https://discord.com/invite/YJgjHhy3b2",
         icon: faDiscord,
-      },
-      {
-        label: "Instagram",
-        url: "https://www.instagram.com/roxxannexp/",
-        icon: faInstagram,
       },
       {
         label: "Cookie Tip Jar (Ko-fi)",
@@ -105,6 +94,11 @@
           />
         </div>
       {/each}
+      
+      <!-- Twitter vs Bluesky Rivalry Artifact -->
+      <div class="link-wrapper rival-wrapper">
+        <RivalSocial />
+      </div>
     </div>
     
     <!-- Scribble margin note -->
@@ -216,6 +210,12 @@
 
   .link-wrapper:hover {
     transform: scale(1.05) translateY(-5px);
+  }
+
+  .rival-wrapper {
+    /* Give the rival artifact more breathing room */
+    flex-basis: 100%;
+    max-width: 400px;
   }
 
   @media (max-width: 768px) {
