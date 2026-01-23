@@ -8,10 +8,10 @@
   import PageTurnOverlay from "./assets/PageTurnOverlay.svelte";
   import IndexTabsRail from "./assets/IndexTabsRail.svelte";
   
-  // Effects
+  // Effects - deferred loading
   import { PaintDrops, CursorTool } from "$lib/effects";
 
-  // Decor
+  // Decor - deferred loading
   import ToolRack from "$lib/decor/ToolRack.svelte";
   import PaperTray from "$lib/decor/PaperTray.svelte";
   import LightSweep from "$lib/decor/LightSweep.svelte";
@@ -30,6 +30,7 @@
   import Links from "./sections/Links.svelte";
   import Footer from "./sections/Footer.svelte";
   import { uiState } from "./ui-state.svelte";
+  import { deferUntilIdle } from "$lib/utils/defer";
 
   interface ScheduleData {
     days: any[];
@@ -63,10 +64,27 @@
 
   let sectionsContainer: HTMLElement;
 
+  // Deferred decorative components state
+  let showBackgroundAtmosphere = $state(false);
+  let showPageTurnOverlay = $state(false);
+  let showToolRack = $state(false);
+  let showPaintDrops = $state(false);
+  let showCursorTool = $state(false);
+
   onMount(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+
+    // Defer loading of decorative components
+    deferUntilIdle(() => {
+      showBackgroundAtmosphere = true;
+      showPageTurnOverlay = true;
+      showToolRack = true;
+      showPaintDrops = true;
+      showCursorTool = true;
+    }, 500);
+
     if (prefersReducedMotion) return;
 
     // Scroll reveal animations
@@ -106,15 +124,25 @@
 </svelte:head>
 
   <div class="rox-page {className}">
-  <BackgroundAtmosphere />
+  {#if showBackgroundAtmosphere}
+    <BackgroundAtmosphere />
+  {/if}
   <LightSweep intensity="medium" warmth="warm" durationMs={14000} />
-  <ToolRack />
+  {#if showToolRack}
+    <ToolRack />
+  {/if}
   <PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
   <PaperGrainOverlay opacity={0.25} />
-  <PageTurnOverlay />
+  {#if showPageTurnOverlay}
+    <PageTurnOverlay />
+  {/if}
   <IndexTabsRail />
-  <PaintDrops />
-  <CursorTool />
+  {#if showPaintDrops}
+    <PaintDrops />
+  {/if}
+  {#if showCursorTool}
+    <CursorTool />
+  {/if}
 
   <Nav />
   <UtilityBar 
