@@ -76,9 +76,10 @@
     aria-label="Bluesky link"
   >
     <div class="tape-body">
-      <!-- Bluesky butterfly icon (simple monochrome inline SVG) -->
+      <!-- Bluesky butterfly icon (simplified custom icon inspired by Bluesky's design) -->
       <svg class="bsky-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path d="M12 3.5c-1.3 1.8-3.5 5.2-3.5 7.5 0 1.4.6 2.6 1.5 3.5-.9-.2-1.8-.5-2.5-1C5.5 12 4 9.5 4 7.5c0-.8.3-1.5.8-2 .6-.6 1.4-.9 2.2-.9.5 0 1 .1 1.5.4C9.3 5.5 10.6 4.3 12 3.5zm0 0c1.4.8 2.7 2 3.5 2.5.5-.3 1-.4 1.5-.4.8 0 1.6.3 2.2.9.5.5.8 1.2.8 2 0 2-1.5 4.5-3.5 5.5-.7.5-1.6.8-2.5 1 .9-.9 1.5-2.1 1.5-3.5 0-2.3-2.2-5.7-3.5-7.5zm-3.5 13c.8.5 1.7.8 2.5.8h2c.8 0 1.7-.3 2.5-.8-1.5 1.2-3.4 1.9-5.5 1.9s-4-.7-5.5-1.9c.8.5 1.7.8 2.5.8h1.5z"/>
+        <!-- Simplified butterfly shape: left wing, right wing, body -->
+        <path d="M8 6c-2 2-3 4-3 6 0 1 .5 2 1 2.5-.5 0-1-.2-1.5-.5C3 13 2 11 2 9c0-1 .5-2 1.5-2s2 .5 2.5 1c.5-1 1.5-2 2-2zm8 0c2 2 3 4 3 6 0 1-.5 2-1 2.5.5 0 1-.2 1.5-.5 1.5-1 2.5-3 2.5-5 0-1-.5-2-1.5-2s-2 .5-2.5 1c-.5-1-1.5-2-2-2zm-4 11c1 0 2 .5 3 1-1 1-2 1.5-3 1.5s-2-.5-3-1.5c1-.5 2-1 3-1z"/>
       </svg>
       
       <span class="tape-label">BLUESKY</span>
@@ -225,7 +226,7 @@
     gap: 0.5rem;
     box-shadow: var(--shadow-sticky);
     
-    /* Washi tape torn edges via clip-path */
+    /* Washi tape torn edges via clip-path for visual effect (consistent with existing codebase style) */
     clip-path: polygon(
       0% 5%, 5% 0%, 15% 5%, 25% 0%, 35% 4%, 45% 0%, 55% 5%, 65% 0%, 75% 4%, 85% 0%, 95% 5%, 100% 0%,
       100% 95%, 95% 100%, 85% 95%, 75% 100%, 65% 96%, 55% 100%, 45% 96%, 35% 100%, 25% 95%, 15% 100%, 5% 95%, 0% 100%
