@@ -26,7 +26,7 @@
     href={twitterUrl}
     target="_blank"
     rel="noopener noreferrer"
-    aria-label="Twitter link"
+    aria-label="Follow on Twitter"
     class="twitter-stamp"
     class:no-motion={reducedMotion}
   >
@@ -55,7 +55,7 @@
     href={blueskyUrl}
     target="_blank"
     rel="noopener noreferrer"
-    aria-label="Bluesky link"
+    aria-label="Follow on Bluesky"
     class="bsky-tape"
     class:no-motion={reducedMotion}
   >
