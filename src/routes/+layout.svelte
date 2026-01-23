@@ -21,8 +21,8 @@
 		
 		return new Promise((resolve) => {
 			document.startViewTransition(async () => {
-				await navigation.complete;
 				resolve();
+				await navigation.complete;
 			});
 		});
 	});
