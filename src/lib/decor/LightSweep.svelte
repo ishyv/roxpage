@@ -89,7 +89,8 @@
   const isActive = $derived(
     enabled && 
     !prefersReducedMotion && 
-    supportsBackdropFilter
+    supportsBackdropFilter &&
+    !isMobile  // Disable on mobile to prevent scroll flicker
   );
 
   // Adjust duration for mobile performance
