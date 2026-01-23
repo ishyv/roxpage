@@ -1,11 +1,13 @@
 # Performance & Caching Implementation
 
 ## Overview
+
 This document describes the performance optimizations and service worker caching implemented for the RoxPage site.
 
 ## Baseline Metrics (Before Optimization)
 
 ### Build Output
+
 - **Largest JS chunk**: `nodes/3.C4ICQ-dN.js` - 314.31 kB (105.90 kB gzipped)
 - **Admin chunks**: `nodes/6.D49eTyN8.js` - 46.82 kB (14.69 kB gzipped)
 - **CSS bundle**: `3.Bb1vwS7r.css` - 111.04 kB (20.81 kB gzipped)
@@ -21,27 +23,32 @@ This document describes the performance optimizations and service worker caching
 A conservative, production-ready service worker with three caching strategies:
 
 #### Cache-First (Build Assets)
+
 - All versioned/hashed build files from `$service-worker.build`
 - All static files from `$service-worker.files`
 - Cached permanently until new version deployed
 - **Why**: These files are immutable and versioned, safe to cache forever
 
 #### Network-First (Navigation)
+
 - All navigation requests (page loads)
 - Falls back to cache if network fails
 - **Why**: Always serve fresh HTML, but work offline if needed
 
 #### Cache-First with Limit (Images)
+
 - Same-origin images (JPG, PNG, WebP, AVIF, SVG)
 - Maximum 150 images cached (LRU eviction)
 - **Why**: Reduces repeat image loads without unbounded growth
 
 #### Never Cached
+
 - `/api/*` routes - always fresh API data
 - `/admin/*` routes - never cache admin panel
 - Requests with `Authorization` header - respect auth state
 
 **Registration**: `src/lib/utils/sw-registration.ts`
+
 - Only registers in production (`dev` mode skipped)
 - Auto-detects updates and dispatches `sw-update-available` event
 - Graceful degradation if SW not supported
@@ -51,12 +58,14 @@ A conservative, production-ready service worker with three caching strategies:
 **Changed**: `src/app.html` and `src/app.css`
 
 **Before**:
+
 ```css
 /* app.css */
 @import url('https://fonts.googleapis.com/...');
 ```
 
 **After**:
+
 ```html
 <!-- app.html -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -65,6 +74,7 @@ A conservative, production-ready service worker with three caching strategies:
 ```
 
 **Benefits**:
+
 - Removed render-blocking CSS `@import`
 - Preconnect establishes early connection to Google Fonts
 - Fonts load in parallel with critical CSS
@@ -83,21 +93,24 @@ Heavy decorative components now load 500ms after initial page render:
 - `CursorTool` - custom cursor effects (116 lines)
 
 **Kept Immediate**:
+
 - `LightSweep` - subtle lighting (not heavy)
 - `PaperGrainOverlay` - static overlay texture
 - `IndexTabsRail` - navigation element
 
 **Implementation**:
+
 ```typescript
 // Uses requestIdleCallback with setTimeout fallback
 deferUntilIdle(() => {
-  showBackgroundAtmosphere = true;
-  showPageTurnOverlay = true;
-  // ... other decorative components
+	showBackgroundAtmosphere = true;
+	showPageTurnOverlay = true;
+	// ... other decorative components
 }, 500);
 ```
 
 **Benefits**:
+
 - Reduces initial JavaScript execution
 - Improves Time to Interactive (TTI)
 - Better First Contentful Paint (FCP)
@@ -108,8 +121,9 @@ deferUntilIdle(() => {
 **Already Implemented** ✅
 
 Gallery images (`src/lib/comp/rox-page/sections/Gallery.svelte`):
+
 ```html
-<img 
+<img
   loading="lazy"      <!-- Lazy load below fold -->
   decoding="async"    <!-- Non-blocking decode -->
   src={item.src}
@@ -118,6 +132,7 @@ Gallery images (`src/lib/comp/rox-page/sections/Gallery.svelte`):
 ```
 
 Hero images (`src/lib/comp/rox-page/sections/Hero.svelte`):
+
 ```html
 <img
   loading="eager"         <!-- Load immediately -->
@@ -131,22 +146,26 @@ Hero images (`src/lib/comp/rox-page/sections/Hero.svelte`):
 ## Verification
 
 ### 1. Build Verification
+
 ```bash
 npm run build
 ```
 
 Check output:
+
 - ✅ Service worker compiled: `.svelte-kit/output/client/service-worker.js`
 - ✅ No build errors
 - ✅ Chunk sizes stable
 
 ### 2. Service Worker Testing (Production Only)
+
 ```bash
 npm run build
 npm run preview
 ```
 
 Open DevTools:
+
 1. **Application → Service Workers**
    - Should show registered SW for `http://localhost:4173/`
    - Status: "activated and is running"
@@ -168,12 +187,14 @@ Open DevTools:
 ### 3. Performance Testing
 
 #### Lighthouse
+
 ```bash
 npm run build
 npm run preview
 ```
 
 Open DevTools → Lighthouse:
+
 - Run performance audit on `http://localhost:4173/`
 - **Metrics to check**:
   - First Contentful Paint (FCP)
@@ -182,12 +203,15 @@ Open DevTools → Lighthouse:
   - Cumulative Layout Shift (CLS)
 
 **Expected Improvements**:
+
 - ⬆️ TTI (deferred decorative components)
 - ⬆️ TBT (reduced initial JS execution)
 - ⬆️ Cache hit rate on repeat visits
 
 ### 4. Reduced Motion Verification
+
 With `prefers-reduced-motion` enabled:
+
 ```javascript
 // defer.ts has helper
 export function prefersReducedMotion(): boolean {
@@ -200,22 +224,26 @@ All animations respect this setting.
 ## Monitoring
 
 ### Update Notifications
+
 Listen for service worker updates:
 
 ```javascript
 // Example: Show update notification
 window.addEventListener('sw-update-available', () => {
-  // Show "New version available" toast
-  // Prompt user to reload
+	// Show "New version available" toast
+	// Prompt user to reload
 });
 ```
 
 ### Cache Management
+
 Service worker auto-cleans old caches on activation:
+
 - Deletes caches from previous versions
 - Keeps current `cache-{version}` and `images-{version}`
 
 ### Image Cache Limit
+
 - Max 150 images cached
 - Oldest images evicted first (FIFO)
 - Adjust limit in `src/service-worker.ts` if needed
@@ -223,12 +251,14 @@ Service worker auto-cleans old caches on activation:
 ## Build Results
 
 ### After Implementation
+
 - Main bundle: **314.76 kB** (106.08 kB gzipped) - stable
 - Service worker: **5.1 kB** (minified)
 - Build time: ~10-11 seconds
 - Zero security vulnerabilities (CodeQL scan)
 
 ### Trade-offs
+
 1. **Deferred Components**: 500ms delay before decorative effects appear
    - **Pro**: Faster initial load and interactivity
    - **Con**: Brief moment without full atmosphere
@@ -249,16 +279,18 @@ Service worker auto-cleans old caches on activation:
 Potential next steps (not implemented):
 
 1. **Dynamic Imports**: Code-split admin panel completely
+
    ```typescript
    const Admin = () => import('./admin/+page.svelte');
    ```
 
-2. **Image Optimization**: 
+2. **Image Optimization**:
    - Convert large JPGs to WebP/AVIF
    - Generate responsive image sets
    - Use `<picture>` with format fallbacks
 
 3. **Preload Critical Assets**:
+
    ```html
    <link rel="preload" as="image" href="/hero-portrait.jpg" />
    ```
@@ -270,21 +302,25 @@ Potential next steps (not implemented):
 ## Troubleshooting
 
 ### Service Worker Not Registering
+
 - Check browser console for errors
 - Verify you're in production mode (`npm run preview`)
 - Check browser supports service workers
 - Try hard refresh (Ctrl+Shift+R)
 
 ### Stale Content
+
 - Service worker uses network-first for navigation (always fresh)
 - If stuck, unregister SW in DevTools → Application → Service Workers
 
 ### Cache Not Working
+
 - Check Network tab - should see "ServiceWorker" in Size column
 - Verify Cache Storage in DevTools has entries
 - Admin/API routes will never be cached (by design)
 
 ### Offline Not Working
+
 - Only works for previously visited routes
 - Service worker caches on first visit, serves on subsequent visits
 - Admin routes intentionally excluded from offline support

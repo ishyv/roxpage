@@ -13,10 +13,7 @@ const IMAGE_CACHE_NAME = `images-${version}`;
 const IMAGE_CACHE_LIMIT = 150;
 
 // Patterns to NEVER cache
-const NEVER_CACHE_PATTERNS = [
-	/\/api\//,
-	/\/admin\//,
-];
+const NEVER_CACHE_PATTERNS = [/\/api\//, /\/admin\//];
 
 // Install: precache app shell
 self.addEventListener('install', (event) => {

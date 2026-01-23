@@ -26,7 +26,7 @@
   import About from "./sections/About.svelte";
   import Lore from "./sections/Lore.svelte";
   import Schedule from "./sections/Schedule.svelte";
-  import Gallery from "./sections/Gallery.svelte";
+  import GalleryPreview from "$lib/features/gallery/GalleryPreview.svelte";
   import Links from "./sections/Links.svelte";
   import Footer from "./sections/Footer.svelte";
   import { uiState } from "./ui-state.svelte";
@@ -173,9 +173,9 @@
       />
     </div>
 
-    <BookSpread class="gallery-spread">
-      <Gallery items={galleryItems.length ? galleryItems : undefined} />
-    </BookSpread>
+    <div class="reveal-section">
+      <GalleryPreview items={galleryItems.length ? galleryItems : []} maxItems={4} />
+    </div>
 
     <div class="reveal-section">
       <Links />

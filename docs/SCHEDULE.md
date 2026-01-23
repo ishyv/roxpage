@@ -3,6 +3,7 @@
 ## Overview
 
 The schedule system allows managing weekly streaming schedules with:
+
 - **Draft/Published workflow**: Only one week can be published at a time
 - **Admin panel** at `/admin/schedule` for creating, editing, and publishing schedules
 - **Public API** for the landing page to fetch the latest published schedule
@@ -23,38 +24,38 @@ ADMIN_TOKEN=your-secure-random-token-here
 
 ### Public
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/schedule/latest` | Get the latest published week. Returns 404 if none published. |
+| Method | Endpoint               | Description                                                   |
+| ------ | ---------------------- | ------------------------------------------------------------- |
+| GET    | `/api/schedule/latest` | Get the latest published week. Returns 404 if none published. |
 
 ### Admin (requires `Authorization: Bearer <ADMIN_TOKEN>` header)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/schedule/weeks` | List all weeks (id, weekStartISO, status, updatedAtISO) |
-| POST | `/api/schedule/weeks` | Create a new draft week |
-| GET | `/api/schedule/week/:id` | Get full week details |
-| PUT | `/api/schedule/week/:id` | Update a draft week (fails if published) |
-| DELETE | `/api/schedule/week/:id` | Delete a draft week (fails if published) |
-| POST | `/api/schedule/week/:id/publish` | Publish a week (unpublishes all others) |
+| Method | Endpoint                         | Description                                             |
+| ------ | -------------------------------- | ------------------------------------------------------- |
+| GET    | `/api/schedule/weeks`            | List all weeks (id, weekStartISO, status, updatedAtISO) |
+| POST   | `/api/schedule/weeks`            | Create a new draft week                                 |
+| GET    | `/api/schedule/week/:id`         | Get full week details                                   |
+| PUT    | `/api/schedule/week/:id`         | Update a draft week (fails if published)                |
+| DELETE | `/api/schedule/week/:id`         | Delete a draft week (fails if published)                |
+| POST   | `/api/schedule/week/:id/publish` | Publish a week (unpublishes all others)                 |
 
 ### Categories API (Admin)
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/schedule/categories` | List all categories (sorted by order) |
-| POST | `/api/schedule/categories` | Create a new category |
-| GET | `/api/schedule/categories/:id` | Get category by ID |
-| PUT | `/api/schedule/categories/:id` | Update category (name, color, order) |
-| DELETE | `/api/schedule/categories/:id` | Delete category (fails if in use) |
+| Method | Endpoint                       | Description                           |
+| ------ | ------------------------------ | ------------------------------------- |
+| GET    | `/api/schedule/categories`     | List all categories (sorted by order) |
+| POST   | `/api/schedule/categories`     | Create a new category                 |
+| GET    | `/api/schedule/categories/:id` | Get category by ID                    |
+| PUT    | `/api/schedule/categories/:id` | Update category (name, color, order)  |
+| DELETE | `/api/schedule/categories/:id` | Delete category (fails if in use)     |
 
 ### Create Category Body
 
 ```json
 {
-  "name": "Gaming",
-  "color": "#FF5733",
-  "order": 4
+	"name": "Gaming",
+	"color": "#FF5733",
+	"order": 4
 }
 ```
 
@@ -66,9 +67,9 @@ ADMIN_TOKEN=your-secure-random-token-here
 
 ```json
 {
-  "weekStartISO": "2025-01-20",
-  "timezone": "GMT+8",
-  "cloneFromLatest": true
+	"weekStartISO": "2025-01-20",
+	"timezone": "GMT+8",
+	"cloneFromLatest": true
 }
 ```
 
@@ -76,20 +77,18 @@ ADMIN_TOKEN=your-secure-random-token-here
 
 ```json
 {
-  "weekStartISO": "2025-01-20",
-  "timezone": "GMT+8",
-  "accuracyRate": 0.75,
-  "approxSpawnText": "Mon / Wed / Thu · Around 9PM GMT+8",
-  "days": [
-    {
-      "dow": 0,
-      "dayLabel": "Monday",
-      "dateLabel": "Jan 20",
-      "slots": [
-        { "title": "Chat Brainwash", "time": "9:00 PM-ish", "type": "chaos" }
-      ]
-    }
-  ]
+	"weekStartISO": "2025-01-20",
+	"timezone": "GMT+8",
+	"accuracyRate": 0.75,
+	"approxSpawnText": "Mon / Wed / Thu · Around 9PM GMT+8",
+	"days": [
+		{
+			"dow": 0,
+			"dayLabel": "Monday",
+			"dateLabel": "Jan 20",
+			"slots": [{ "title": "Chat Brainwash", "time": "9:00 PM-ish", "type": "chaos" }]
+		}
+	]
 }
 ```
 
@@ -137,12 +136,14 @@ curl http://localhost:5173/api/schedule/latest
 You have two options when you need to modify a published schedule:
 
 #### Option A: Clone to Draft (Recommended)
+
 1. Select the published week
 2. Click **Clone to Draft**
 3. Edit the cloned draft safely
 4. When ready, click **Publish** on the draft (this replaces the old published version)
 
 #### Option B: Live Edit Mode (Use with Caution)
+
 1. Select the published week
 2. Click **Edit Published**
 3. Confirm the warning dialog
@@ -163,6 +164,7 @@ You have two options when you need to modify a published schedule:
 ## Data Model
 
 ### ScheduleCategory
+
 - `id`: string (ObjectId)
 - `key`: string (slug, e.g., "chaos", "gaming")
 - `name`: string (display name, e.g., "Chaos")
@@ -171,17 +173,20 @@ You have two options when you need to modify a published schedule:
 - `isSystem`: boolean (optional, protects default categories)
 
 ### StreamSlot
+
 - `title`: string (required)
 - `time`: string (optional, e.g., "9:00 PM-ish")
 - `type`: string (category key, required)
 
 ### ScheduleDay
+
 - `dow`: 0-6 (0=Monday, 6=Sunday)
 - `dayLabel`: string (e.g., "Monday")
 - `dateLabel`: string (optional, e.g., "Jan 20")
 - `slots`: StreamSlot[]
 
 ### WeeklySchedule
+
 - `id`: string
 - `weekStartISO`: "YYYY-MM-DD"
 - `timezone`: string (e.g., "GMT+8")
@@ -193,6 +198,7 @@ You have two options when you need to modify a published schedule:
 ## MongoDB Indexes
 
 The following indexes are created automatically:
+
 - `{ status: 1, publishedAt: -1 }` - for finding latest published
 - `{ weekStartISO: 1 }` unique - prevents duplicate weeks
 
@@ -233,10 +239,10 @@ Default categories are defined in `src/lib/server/categories-types.ts`:
 
 ```typescript
 export const DEFAULT_CATEGORIES = [
-  { key: 'chaos', name: 'Chaos', color: '#2B5CFF', order: 0, isSystem: true },
-  { key: 'art', name: 'Art', color: '#9B59B6', order: 1, isSystem: true },
-  { key: 'yap', name: 'Yap', color: '#27AE60', order: 2, isSystem: true },
-  { key: 'off', name: 'Off', color: '#95A5A6', order: 3, isSystem: true },
+	{ key: 'chaos', name: 'Chaos', color: '#2B5CFF', order: 0, isSystem: true },
+	{ key: 'art', name: 'Art', color: '#9B59B6', order: 1, isSystem: true },
+	{ key: 'yap', name: 'Yap', color: '#27AE60', order: 2, isSystem: true },
+	{ key: 'off', name: 'Off', color: '#95A5A6', order: 3, isSystem: true }
 ];
 ```
 
@@ -252,6 +258,7 @@ To change default colors, edit this file and redeploy. Existing categories in th
 ### Missing Category Behavior
 
 When rendering a slot with an unknown category key:
+
 1. The color map returns the "off" category color as fallback
 2. The type selector will show all available categories
 3. Admin can reassign the slot to a valid category

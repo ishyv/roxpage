@@ -10,7 +10,7 @@
 
 This document proposes an **outbox + local mirror system** for the RoxPage admin schedule editor, enabling offline-first editing with reliable sync-on-reconnect. The goal is to prevent data loss and provide clear feedback about whether changes are "saved locally" vs "synced to server."
 
-**Key insight:** Today's system only autosaves drafts to localStorage when *changes are made*. If the network goes down mid-edit, any unsaved changes (beyond the debounce window) are lost. Moreover, there is no mechanism for coalescing multiple failed sync attempts, leading to potential duplicates or confusion.
+**Key insight:** Today's system only autosaves drafts to localStorage when _changes are made_. If the network goes down mid-edit, any unsaved changes (beyond the debounce window) are lost. Moreover, there is no mechanism for coalescing multiple failed sync attempts, leading to potential duplicates or confusion.
 
 ---
 
@@ -21,7 +21,7 @@ This document proposes an **outbox + local mirror system** for the RoxPage admin
 ```
 User types → onFieldChange() debounced (300ms)
     ↓
-extractEditableDTO(selectedWeek) 
+extractEditableDTO(selectedWeek)
     ↓
 saveDraft(weekId, mode, dto) → localStorage only
     ↓
@@ -46,21 +46,21 @@ successMsg shown for 3s
 
 ### Error Handling Today
 
-| Condition | Today's Behavior | User Sees |
-|-----------|------------------|-----------|
-| `fetch()` times out | Exception caught, `error = e.message` | Red alert with generic error |
-| Server 500 | res.ok=false, extract `.error`, throw | Red alert |
-| Server 400 (validation) | res.ok=false, extract `.details`, throw | Red alert with first detail |
-| Auth failure (401/403) | `handleAuthFailure()` triggers logout | Redirect to login (clears state) |
-| Network down (offline event) | fetch throws (no retry) | Red alert, no recovery path |
-| User closes tab mid-save | In-flight request may succeed or fail; localStorage has old draft | Data inconsistency (tab was "unsaved" but request succeeded) |
+| Condition                    | Today's Behavior                                                  | User Sees                                                    |
+| ---------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
+| `fetch()` times out          | Exception caught, `error = e.message`                             | Red alert with generic error                                 |
+| Server 500                   | res.ok=false, extract `.error`, throw                             | Red alert                                                    |
+| Server 400 (validation)      | res.ok=false, extract `.details`, throw                           | Red alert with first detail                                  |
+| Auth failure (401/403)       | `handleAuthFailure()` triggers logout                             | Redirect to login (clears state)                             |
+| Network down (offline event) | fetch throws (no retry)                                           | Red alert, no recovery path                                  |
+| User closes tab mid-save     | In-flight request may succeed or fail; localStorage has old draft | Data inconsistency (tab was "unsaved" but request succeeded) |
 
 ### Existing Local Persistence
 
 **Module:** `src/lib/draft-storage.ts`
 
 - **Storage:** localStorage only
-- **Lifetime:** Per-week per-mode (draft/live) entries  
+- **Lifetime:** Per-week per-mode (draft/live) entries
   - Key: `schedule_draft:{weekId}:{mode}`
   - Data: Full ScheduleDraft object (serialized JSON)
 - **Size:** ~1–5 KB per week × number of weeks (browser localStorage limit ~5–10 MB)
@@ -72,15 +72,15 @@ successMsg shown for 3s
 
 ### API Endpoints (Schedule)
 
-| Method | URL | Auth | Purpose | Response |
-|--------|-----|------|---------|----------|
-| GET | `/api/schedule/weeks` | Required | List all weeks | `[WeekSummary]` |
-| GET | `/api/schedule/week/{id}` | Required | Get one week | `WeeklySchedule` |
-| PUT | `/api/schedule/week/{id}` | Required | Update week; fails if published unless `?allowPublished=1` | `WeeklySchedule` |
-| POST | `/api/schedule/weeks` | Required | Create new week | `WeeklySchedule` (201) |
-| POST | `/api/schedule/week/{id}?action=clone` | Required | Clone published to draft | `WeeklySchedule` (201) |
-| POST | `/api/schedule/week/{id}/publish` | Required | Publish draft (sets status=published) | `{ success, message }` |
-| DELETE | `/api/schedule/week/{id}` | Required | Delete draft (fails if published) | `{ success }` |
+| Method | URL                                    | Auth     | Purpose                                                    | Response               |
+| ------ | -------------------------------------- | -------- | ---------------------------------------------------------- | ---------------------- |
+| GET    | `/api/schedule/weeks`                  | Required | List all weeks                                             | `[WeekSummary]`        |
+| GET    | `/api/schedule/week/{id}`              | Required | Get one week                                               | `WeeklySchedule`       |
+| PUT    | `/api/schedule/week/{id}`              | Required | Update week; fails if published unless `?allowPublished=1` | `WeeklySchedule`       |
+| POST   | `/api/schedule/weeks`                  | Required | Create new week                                            | `WeeklySchedule` (201) |
+| POST   | `/api/schedule/week/{id}?action=clone` | Required | Clone published to draft                                   | `WeeklySchedule` (201) |
+| POST   | `/api/schedule/week/{id}/publish`      | Required | Publish draft (sets status=published)                      | `{ success, message }` |
+| DELETE | `/api/schedule/week/{id}`              | Required | Delete draft (fails if published)                          | `{ success }`          |
 
 ### Auth Mechanism
 
@@ -96,6 +96,7 @@ successMsg shown for 3s
 ### 1. **Offline (navigator.onoffline)**
 
 **Today:**
+
 - fetch() rejects with NetworkError or times out (browser-dependent)
 - `saveWeek()` catch block shows generic error
 - localStorage draft remains (unsaved)
@@ -107,6 +108,7 @@ successMsg shown for 3s
 ### 2. **Server Down (500, 503, timeout)**
 
 **Today:**
+
 - fetch resolves but `res.ok=false`
 - Error message extracted and shown in red alert
 - Draft remains in localStorage
@@ -118,6 +120,7 @@ successMsg shown for 3s
 ### 3. **DB Down (500 with validation)**
 
 **Today:**
+
 - Same as server down, but error message includes validation details
 - Draft preserved locally
 - User can try again, but no backoff or indication it's a transient error
@@ -125,6 +128,7 @@ successMsg shown for 3s
 ### 4. **Auth Expired (401/403)**
 
 **Today:**
+
 - `handleAuthFailure()` detects 401/403
 - Calls `adminAuth.handleAuthFailure()` which logs out
 - Clears `authenticated=false`, wipes `weeks`, `selectedWeek`, `categories`
@@ -136,6 +140,7 @@ successMsg shown for 3s
 ### 5. **Conflict / 409**
 
 **Today:**
+
 - PUT returns 409 if trying to edit published week without `?allowPublished=1`
 - Error is shown but no automatic recovery
 - Draft stays in localStorage
@@ -145,6 +150,7 @@ successMsg shown for 3s
 ### 6. **Validation / 400**
 
 **Today:**
+
 - Response includes `details: [{ field, message }]`
 - First error shown in alert
 - Draft preserved locally
@@ -190,6 +196,7 @@ successMsg shown for 3s
 ### Storage Choice: IndexedDB + Outbox Queue
 
 **Why IndexedDB over localStorage?**
+
 - localStorage is sync-only, text strings only (JSON bloat)
 - IndexedDB is async, supports objects, better performance, ~50 MB per domain
 - localStorage is still used for immediate draft auto-save (fast path) but synced to IndexedDB on demand
@@ -198,6 +205,7 @@ successMsg shown for 3s
 **Data Schema:**
 
 #### Store: `drafts`
+
 ```typescript
 {
   id: string,                  // weekId
@@ -212,6 +220,7 @@ successMsg shown for 3s
 ```
 
 #### Store: `outbox`
+
 ```typescript
 {
   id: string,                  // UUID or auto-inc
@@ -229,6 +238,7 @@ successMsg shown for 3s
 ```
 
 #### Store: `syncState`
+
 ```typescript
 {
   key: 'global',
@@ -334,22 +344,23 @@ Status Badge updates:
 
 ### Save States & Messaging
 
-| State | Badge | Toast | Behavior | User Can |
-|-------|-------|-------|----------|----------|
-| Online, local edit (no outbox yet) | ◇ Unsaved | — | Auto-save to storage only | Keep editing |
-| Outbox pending, online | ◇ Syncing (1 pending) | "Saved locally, syncing..." | Sync engine running | Keep editing, see indicator |
-| Sync success | ◇ Draft | "✓ Synced" (fade 2s) | Local draft matches server | Continue editing |
-| Network offline, editing | ◇ Offline Editing | "⚠ You're offline. Changes auto-saved locally." | Can edit, changes stored locally only | Keep editing, see offline badge |
-| Offline, reconnect | ◇ Syncing (3 pending) | "🟡 Reconnected, syncing..." | Sync engine fires up | Keep editing, watch progress |
-| Sync fails (transient 5xx) | ◇ Sync Failed (retry 8s) | "⚠ Sync failed, retrying..." [orange] | Backoff timer running, will retry | Keep editing or click "Retry Now" |
-| Sync fails (validation 400) | ◇ Invalid (fix needed) | "🔴 Invalid: category key 'xx' not found. [Edit] [Discard]" | Conflict stored, user must fix | Click [Edit] to fix locally, then retry |
-| Published week in live edit, changes pending | 🔴 LIVE (⚠ 2 pending) | "⚠ Public site will update when synced" | Sync engine processing | Confirm aware of public impact |
-| Auth session expired | 🔴 Auth Required | "Your admin session expired. [Log In]" | Queue paused, auth invalid | Click link or refresh page |
-| Conflict (server changed during edit) | ⚠️ Conflict | "⚠️ Server and local differ. [View] [Use Mine] [Use Server]" | Both stored, ask user | Pick one, resolve, retry sync |
+| State                                        | Badge                    | Toast                                                        | Behavior                              | User Can                                |
+| -------------------------------------------- | ------------------------ | ------------------------------------------------------------ | ------------------------------------- | --------------------------------------- |
+| Online, local edit (no outbox yet)           | ◇ Unsaved                | —                                                            | Auto-save to storage only             | Keep editing                            |
+| Outbox pending, online                       | ◇ Syncing (1 pending)    | "Saved locally, syncing..."                                  | Sync engine running                   | Keep editing, see indicator             |
+| Sync success                                 | ◇ Draft                  | "✓ Synced" (fade 2s)                                         | Local draft matches server            | Continue editing                        |
+| Network offline, editing                     | ◇ Offline Editing        | "⚠ You're offline. Changes auto-saved locally."              | Can edit, changes stored locally only | Keep editing, see offline badge         |
+| Offline, reconnect                           | ◇ Syncing (3 pending)    | "🟡 Reconnected, syncing..."                                 | Sync engine fires up                  | Keep editing, watch progress            |
+| Sync fails (transient 5xx)                   | ◇ Sync Failed (retry 8s) | "⚠ Sync failed, retrying..." [orange]                        | Backoff timer running, will retry     | Keep editing or click "Retry Now"       |
+| Sync fails (validation 400)                  | ◇ Invalid (fix needed)   | "🔴 Invalid: category key 'xx' not found. [Edit] [Discard]"  | Conflict stored, user must fix        | Click [Edit] to fix locally, then retry |
+| Published week in live edit, changes pending | 🔴 LIVE (⚠ 2 pending)    | "⚠ Public site will update when synced"                      | Sync engine processing                | Confirm aware of public impact          |
+| Auth session expired                         | 🔴 Auth Required         | "Your admin session expired. [Log In]"                       | Queue paused, auth invalid            | Click link or refresh page              |
+| Conflict (server changed during edit)        | ⚠️ Conflict              | "⚠️ Server and local differ. [View] [Use Mine] [Use Server]" | Both stored, ask user                 | Pick one, resolve, retry sync           |
 
 ### Specific User Journeys
 
 #### Journey 1: Normal offline + reconnect
+
 ```
 1. User editing schedule, all changes synced ✓
 2. Network drops (wifi disconnect)
@@ -370,6 +381,7 @@ Status Badge updates:
 ```
 
 #### Journey 2: Offline, auth expires, then reconnect
+
 ```
 1. User editing offline for 1 hour
    - localStorage + IndexedDB have all changes
@@ -389,6 +401,7 @@ Status Badge updates:
 ```
 
 #### Journey 3: User edits published week (live edit), changes pending
+
 ```
 1. User views published week, clicks "Edit Published"
    - Modal warning shown
@@ -411,6 +424,7 @@ Status Badge updates:
 ```
 
 #### Journey 4: Offline edit, validation error when online
+
 ```
 1. User offline, edits schedule
 2. Changes category type from 'gaming' to 'zzz' (typo)
@@ -439,6 +453,7 @@ Status Badge updates:
 **Goal:** Reliable offline editing for schedule weeks, coalesced PUT sync on reconnect.
 
 **Scope:**
+
 - Implement IndexedDB storage wrapper (`src/lib/admin/indexeddb.ts`)
 - Implement sync engine core (`src/lib/admin/sync-engine.ts`)
 - Implement outbox queue store + processing
@@ -448,12 +463,14 @@ Status Badge updates:
 - Add toast notifications for sync events
 
 **Out of Scope (Phase 1):**
+
 - Conflict resolution UI (store conflicts, but don't surface resolve UI yet)
 - Category sync (read-only; load from server only)
 - Publish/delete/create queue (no outbox for these yet)
 - Service worker / background sync
 
 **Success Criteria:**
+
 1. User can edit offline, changes are in IndexedDB
 2. Network reconnect triggers auto-sync
 3. Multiple edits coalesce into single PUT (no duplicate requests)
@@ -470,15 +487,18 @@ Status Badge updates:
 **Goal:** Make category operations offline-safe; read-only fallback for offline.
 
 **Scope:**
+
 - Load categories from IndexedDB cache on mount
 - Background refresh from server when online
 - Prevent category create/edit/delete while offline (disable UI, explain why)
 - Warn if category is in-use in pending week edits when trying to delete
 
 **Out of Scope (Phase 2):**
+
 - Offline category creation (wait for Phase 3)
 
 **Success Criteria:**
+
 1. Admin can view cached categories offline
 2. Add/edit/delete category buttons disabled with tooltip if offline
 3. Deleting a category in-use by pending week ops shows warning
@@ -490,18 +510,21 @@ Status Badge updates:
 **Goal:** Queue publish, delete, create operations for offline resilience.
 
 **Scope:**
+
 - Add `POST /api/schedule/weeks` and `DELETE /api/schedule/week/{id}` to outbox
 - Handle idempotence: server accepts `X-Outbox-ID` header, caches responses
 - Service worker for background sync (optional, PWA-style)
 - Conflict resolution UI for diffs when server != local
 
 **Challenges:**
+
 - Publish must be idempotent (can't publish twice to same week)
 - Create must be idempotent (duplicate create should return existing)
 - Delete must handle "already deleted" gracefully
 - Outbox table grows if many creates; need cleanup policy
 
 **Out of Scope (Phase 3):**
+
 - Multi-device sync or server conflict resolution
 - Real-time collaboration
 
@@ -514,11 +537,13 @@ Status Badge updates:
 ### Manual Testing (Phase 1)
 
 #### Setup
+
 1. Open admin schedule page
 2. Open DevTools → Network tab → throttle to "Offline"
 3. Open DevTools → Storage tab (show IndexedDB)
 
 #### Test 1: Offline Edit & Reconnect
+
 ```
 1. Throttle to Offline
 2. Edit schedule (change a slot title)
@@ -535,6 +560,7 @@ Status Badge updates:
 ```
 
 #### Test 2: Coalesce Multiple Edits
+
 ```
 1. Offline
 2. Edit 3 different fields in the schedule
@@ -546,6 +572,7 @@ Status Badge updates:
 ```
 
 #### Test 3: Validation Error
+
 ```
 1. Offline, edit category key to invalid value 'zzz'
 2. Go online, sync
@@ -559,6 +586,7 @@ Status Badge updates:
 ```
 
 #### Test 4: Auth Failure During Sync
+
 ```
 1. Offline edit for several minutes
 2. Go online
@@ -577,6 +605,7 @@ Status Badge updates:
 ```
 
 #### Test 5: Offline + Close Tab + Reopen
+
 ```
 1. Offline, edit schedule for 5 min
 2. Close tab (don't save or export anything)
@@ -589,6 +618,7 @@ Status Badge updates:
 ```
 
 #### Test 6: Live Edit (Published Week) with Pending Sync
+
 ```
 1. Load published week, click "Edit Published"
 2. liveEditMode=true
@@ -601,6 +631,7 @@ Status Badge updates:
 ```
 
 #### Test 7: Concurrent Tabs
+
 ```
 1. Open admin page in Tab A, edit schedule offline
 2. Open admin page in Tab B (same browser)
@@ -615,12 +646,14 @@ Status Badge updates:
 ### Automated Testing (Phase 1)
 
 **Unit Tests:**
+
 - Outbox coalesce logic (same resourceId + operation → keep latest)
 - Backoff calculation (1s, 2s, 4s, ... 60s cap)
 - IndexedDB draft serialization / deserialization
 - Sync event emission
 
 **Integration Tests:**
+
 - Offline → online → fetch (mock server)
 - Auth failure handling
 - Validation error handling
@@ -628,23 +661,26 @@ Status Badge updates:
 ### Logging & Debugging
 
 **In-browser Console (dev mode):**
+
 ```typescript
 // Global sync engine for debugging
 window.__syncEngine = {
-  getOutbox: () => db.outbox.toArray(),
-  getDrafts: () => db.drafts.toArray(),
-  getSyncState: () => db.syncState.get('global'),
-  forceSyncNow: () => syncEngine.sync(),
-  setOffline: (bool) => syncEngine.setOnline(!bool),
-}
+	getOutbox: () => db.outbox.toArray(),
+	getDrafts: () => db.drafts.toArray(),
+	getSyncState: () => db.syncState.get('global'),
+	forceSyncNow: () => syncEngine.sync(),
+	setOffline: (bool) => syncEngine.setOnline(!bool)
+};
 ```
 
 **Server-side Logging:**
+
 - Log all outbox dedup headers (X-Outbox-ID) and cache hits
 - Log all 400/409 responses with detail
 - Alert on 409 from published week PUT without allowPublished=1
 
 **Metrics to Track (optional, Phase 2+):**
+
 - Avg outbox processing time
 - % of syncs that complete in 1 attempt vs multiple retries
 - % of offline-edited weeks that sync successfully on reconnect
@@ -657,12 +693,14 @@ window.__syncEngine = {
 ### Storage & Privacy
 
 **localStorage vs IndexedDB:**
+
 - Keep localStorage for immediate draft auto-save (sync API, instant response)
 - Migrate to IndexedDB on demand (background, no UI blocking)
 - Clear both on logout (`handleDisconnect()` in admin page)
 - Don't store sensitive data beyond schedule edits (no tokens, no auth headers)
 
 **Admin Data on Device:**
+
 - IndexedDB lives in browser, survives across sessions
 - If device is stolen, attacker can access unpublished schedule data
 - **Mitigation:** Require auth to load admin page; logout clears IndexedDB
@@ -673,12 +711,14 @@ window.__syncEngine = {
 **Problem:** If sync request succeeds but response is lost (network cut during response), client retries, server processes twice.
 
 **Solution:** Server-side outbox ID cache
+
 - Client sends `X-Outbox-ID: {uuid}` in all outbox requests
 - Server caches last response per session (Redis, in-memory, 5-min TTL)
 - If same outbox ID received again, return cached response without re-processing
 - Implement as middleware in SvelteKit `+server.ts` files
 
 **Requires server changes:**
+
 - New middleware or hook in SvelteKit
 - Redis or in-memory store for cache
 - ~1 day of server-side work
@@ -688,6 +728,7 @@ window.__syncEngine = {
 **Issue:** If server state changes while client is offline, local edits may conflict.
 
 **Example:**
+
 - Offline edit: change slot title to "New Game"
 - Server (public site): slot was deleted by another admin
 - Reconnect, sync sends PUT with old slot
@@ -701,15 +742,15 @@ window.__syncEngine = {
 
 ## H) Risks & Mitigations
 
-| Risk | Impact | Mitigation |
-|------|--------|-----------|
-| IndexedDB quota exceeded | Sync fails, can't store new drafts | Implement cleanup: delete synced drafts >7 days old; warn user at 80% quota |
-| Auth cookie expires during sync | Queue pauses, user unaware | Toast appears immediately, clear instruction to re-login |
-| Multiple browser tabs conflict | Duplicate sync attempts, race condition | Use IndexedDB transaction isolation + version numbers per resource |
-| User edits while offline, server data changes, reconnect | Local edits may be incompatible | Phase 1: Don't auto-sync, ask user. Phase 2+: Show diff. |
-| Outbox table grows unbounded | Performance, storage bloat | Add cleanup: delete entries >30 days old or after 50 retries |
-| Sync engine emits noise / false positives | User ignores real errors | Emit only actionable events; debounce status changes; hide transient errors (< 2s) |
-| Public site goes live during sync of draft | Stale data served | Sync returns immediately on publish success; public fetch is separate endpoint |
+| Risk                                                     | Impact                                  | Mitigation                                                                         |
+| -------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------- |
+| IndexedDB quota exceeded                                 | Sync fails, can't store new drafts      | Implement cleanup: delete synced drafts >7 days old; warn user at 80% quota        |
+| Auth cookie expires during sync                          | Queue pauses, user unaware              | Toast appears immediately, clear instruction to re-login                           |
+| Multiple browser tabs conflict                           | Duplicate sync attempts, race condition | Use IndexedDB transaction isolation + version numbers per resource                 |
+| User edits while offline, server data changes, reconnect | Local edits may be incompatible         | Phase 1: Don't auto-sync, ask user. Phase 2+: Show diff.                           |
+| Outbox table grows unbounded                             | Performance, storage bloat              | Add cleanup: delete entries >30 days old or after 50 retries                       |
+| Sync engine emits noise / false positives                | User ignores real errors                | Emit only actionable events; debounce status changes; hide transient errors (< 2s) |
+| Public site goes live during sync of draft               | Stale data served                       | Sync returns immediately on publish success; public fetch is separate endpoint     |
 
 ---
 
@@ -734,16 +775,16 @@ window.__syncEngine = {
 
 ## Summary Table
 
-| Aspect | Phase 1 | Phase 2 | Phase 3+ |
-|--------|---------|---------|----------|
-| **Offline week drafts** | ✓ Full | ✓ Read-cache | ✓ Read-cache |
-| **Category handling** | ✗ (server only) | ✓ Offline view | ✓ Offline queue |
-| **Publish/delete queue** | ✗ (no queue) | ✗ | ✓ Queued |
-| **Conflict resolution** | ✗ (store only) | ✗ | ✓ UI |
-| **Service worker** | ✗ | ✗ | ✓ Optional |
-| **Server dedup** | ✓ (X-Outbox-ID) | ✓ | ✓ |
-| **Effort** | 2–3 days | 1 day | 3–5 days |
-| **Risk** | Low | Low–Medium | Medium–High |
+| Aspect                   | Phase 1         | Phase 2        | Phase 3+        |
+| ------------------------ | --------------- | -------------- | --------------- |
+| **Offline week drafts**  | ✓ Full          | ✓ Read-cache   | ✓ Read-cache    |
+| **Category handling**    | ✗ (server only) | ✓ Offline view | ✓ Offline queue |
+| **Publish/delete queue** | ✗ (no queue)    | ✗              | ✓ Queued        |
+| **Conflict resolution**  | ✗ (store only)  | ✗              | ✓ UI            |
+| **Service worker**       | ✗               | ✗              | ✓ Optional      |
+| **Server dedup**         | ✓ (X-Outbox-ID) | ✓              | ✓               |
+| **Effort**               | 2–3 days        | 1 day          | 3–5 days        |
+| **Risk**                 | Low             | Low–Medium     | Medium–High     |
 
 ---
 
@@ -755,4 +796,3 @@ window.__syncEngine = {
 4. **UI Integration:** Bind sync event emitter to status indicator in schedule editor
 5. **Testing:** Manual offline tests + browser devtools verification
 6. **Review & iterate:** Gather feedback from admin UX, refine Phase 2+ plan
-
