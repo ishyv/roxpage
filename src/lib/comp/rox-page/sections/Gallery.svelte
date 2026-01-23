@@ -41,7 +41,7 @@
   }
 </script>
 
-<section id="gallery" class="gallery-section {className}">
+<section id="gallery" class="gallery-section {className}" style="view-transition-name: section-gallery">
   <div class="gallery-container">
     <!-- Header with filter tabs -->
     <div class="gallery-header" use:reveal={{ delay: 100 }}>

@@ -161,7 +161,7 @@
   }
 </script>
 
-<section id="lore" class="lore-section {className}">
+<section id="lore" class="lore-section {className}" style="view-transition-name: section-lore">
   <div class="lore-container">
     <div class="lore-header" use:reveal={{ delay: 100 }}>
       <h2 class="lore-title font-serif">

@@ -1,49 +1,58 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { page } from "$app/stores";
+  import { goto } from "$app/navigation";
   import { reveal } from "$lib/motion/reveal";
-  
-  interface NavItem {
-    label: string;
-    href: string;
-  }
+  import { NAV_ITEMS, getNavHref, isCurrentPage } from "$lib/site/nav";
+  import { ATMOSPHERE_CONFIG } from "../atmosphere-constants";
 
   interface Props {
-    items?: NavItem[];
     class?: string;
   }
 
-  import { ATMOSPHERE_CONFIG } from "../atmosphere-constants";
-
-  let {
-    items = [
-      { label: "About", href: "#about" },
-      { label: "Lore", href: "#lore" },
-      { label: "Schedule", href: "#schedule" },
-      { label: "Gallery", href: "#gallery" },
-      { label: "Links", href: "#links" },
-    ],
-    class: className = "",
-  }: Props = $props();
+  let { class: className = "" }: Props = $props();
 
   let activeSection = $state("");
   let hoverEnabled = $state(true);
+  
+  // Reactive current path from $page store
+  let currentPath = $derived($page.url.pathname);
+  let isIndexPage = $derived(currentPath === "/");
 
   onMount(() => {
      hoverEnabled = !window.matchMedia("(prefers-reduced-motion: reduce)").matches 
                     && ATMOSPHERE_CONFIG.ENABLE_NAV_SPINE_HOVER;
   });
 
-  function handleClick(e: MouseEvent, href: string) {
+  function handleClick(e: MouseEvent, item: typeof NAV_ITEMS[0]) {
     e.preventDefault();
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
+    
+    if (isIndexPage) {
+      // On index page, scroll to anchor
+      const target = document.querySelector(item.anchor);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      // On other pages, navigate to the route
+      goto(item.route);
+    }
+  }
+  
+  function handleLogoClick(e: MouseEvent) {
+    e.preventDefault();
+    if (isIndexPage) {
+      // On index, scroll to top
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      // On other pages, go home with scroll restore
+      goto("/", { state: { restoreScroll: true } });
     }
   }
 
-  // Intersection Observer for active section
+  // Intersection Observer for active section (only on index page)
   $effect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || !isIndexPage) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -56,8 +65,8 @@
       { rootMargin: "-20% 0px -50% 0px", threshold: 0.1 },
     );
 
-    items.forEach((item) => {
-      const el = document.querySelector(item.href);
+    NAV_ITEMS.forEach((item) => {
+      const el = document.querySelector(item.anchor);
       if (el) observer.observe(el);
     });
 
@@ -86,22 +95,28 @@
   <div class="nav-container">
     <!-- Logo/Title -->
     <a
-      href="#hero"
+      href={isIndexPage ? "#hero" : "/"}
       class="nav-logo font-serif"
-      onclick={(e) => handleClick(e, "#hero")}
+      onclick={handleLogoClick}
+      data-sveltekit-preload-code={isIndexPage ? undefined : "hover"}
     >
       <span class="logo-text">Rox</span>
     </a>
 
     <!-- Book spine tabs -->
     <ul class="nav-items" role="list">
-      {#each items as item}
+      {#each NAV_ITEMS as item}
+        {@const href = isIndexPage ? item.anchor : item.route}
+        {@const isActive = isIndexPage 
+          ? activeSection === item.anchor 
+          : currentPath === item.route}
         <li>
           <a
-            href={item.href}
+            {href}
             class="nav-spine"
-            class:active={activeSection === item.href}
-            onclick={(e) => handleClick(e, item.href)}
+            class:active={isActive}
+            onclick={(e) => handleClick(e, item)}
+            data-sveltekit-preload-code={isIndexPage ? undefined : "hover"}
           >
             <span class="spine-label">{item.label}</span>
           </a>

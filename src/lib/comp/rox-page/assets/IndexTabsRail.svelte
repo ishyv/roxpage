@@ -107,57 +107,75 @@
   .rail-tabs {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     background: var(--color-paper);
     border: 1px solid var(--color-border);
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 4px;
     box-shadow: var(--shadow-panel);
+    width: 44px;
+    transition: width 0.3s var(--transition-smooth);
+    overflow: hidden;
+  }
+
+  .index-rail:not(.collapsed) .rail-tabs {
+    width: 130px;
   }
 
   .rail-tab {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 0.625rem;
+    width: 36px;
+    height: 36px;
     text-decoration: none;
     color: var(--color-ink-muted);
-    border-radius: 3px;
-    transition: all var(--transition-smooth);
+    border-radius: 4px;
+    transition: width 0.3s var(--transition-smooth), background 0.2s ease, border-color 0.2s ease;
     position: relative;
-    white-space: nowrap;
+    border: 1px solid transparent;
     overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .index-rail:not(.collapsed) .rail-tab {
+    width: 100%;
   }
 
   .tab-icon {
-    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
     flex-shrink: 0;
-    width: 20px;
-    text-align: center;
   }
 
   .tab-label {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.02em;
     opacity: 0;
-    max-width: 0;
-    transition: all var(--transition-smooth);
+    transform: translateX(10px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+    margin-left: 2px;
   }
 
   .index-rail:not(.collapsed) .tab-label {
     opacity: 1;
-    max-width: 80px;
+    transform: translateX(0);
   }
 
   .rail-tab:hover {
     background: var(--color-paper-edge);
     color: var(--color-ink);
+    border-color: var(--color-border);
   }
 
   .rail-tab.active {
     background: var(--color-paper-dark);
     color: var(--color-ink);
+    border-color: transparent; /* Explicitly remove border to avoid confusion */
   }
 
   .rail-tab.active::before {
@@ -173,7 +191,7 @@
 
   .rail-tab:focus-visible {
     outline: 2px solid var(--color-focus);
-    outline-offset: 1px;
+    outline-offset: -2px;
   }
 
   /* Hide on mobile */
@@ -186,6 +204,7 @@
   /* Respect reduced motion */
   @media (prefers-reduced-motion: reduce) {
     .index-rail,
+    .rail-tabs,
     .rail-tab,
     .tab-label {
       transition: none;

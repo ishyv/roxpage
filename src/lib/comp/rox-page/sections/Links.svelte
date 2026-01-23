@@ -64,7 +64,7 @@
   }: Props = $props();
 </script>
 
-<section id="links" class="links-section {className} relative overflow-hidden">
+<section id="links" class="links-section {className} relative overflow-hidden" style="view-transition-name: section-links">
   <!-- Glass Grid Backdrop -->
   <div class="glass-grid-layer" aria-hidden="true">
     <div class="grid-mesh"></div>

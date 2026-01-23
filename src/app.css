@@ -14,44 +14,55 @@
 /* Tailwind v4 Theme Extension */
 @theme {
   /* ========== NOTEBOOK THEME TOKENS ========== */
-  
+
   /* Paper & Base Surfaces - now point to breathing dynamic tokens */
   --color-paper: var(--color-paper-dyn, #FDFCFA);
   --color-paper-warm: var(--color-paper-warm-dyn, #FAF8F5);
   --color-paper-edge: var(--color-paper-edge-dyn, #F5F3EF);
   --color-paper-dark: var(--color-paper-dark-dyn, #EDEAE4);
   --color-paper-glass: rgba(253, 252, 250, 0.92);
-  
+
   /* Notebook Rules & Margins */
-  --color-rule-blue: #B8D4E8;       /* College-ruled line blue */
-  --color-rule-blue-soft: #D4E5F0;  /* Softer rule for backgrounds */
-  --color-margin-red: #E8A5A5;      /* Margin line red (muted) */
-  --color-margin-red-soft: #F0C4C4; /* Softer margin for subtle use */
-  
+  --color-rule-blue: #B8D4E8;
+  /* College-ruled line blue */
+  --color-rule-blue-soft: #D4E5F0;
+  /* Softer rule for backgrounds */
+  --color-margin-red: #E8A5A5;
+  /* Margin line red (muted) */
+  --color-margin-red-soft: #F0C4C4;
+  /* Softer margin for subtle use */
+
   /* Ink & Text - now point to breathing dynamic tokens */
   --color-ink: var(--color-ink-dyn, #1F2937);
   --color-ink-soft: var(--color-ink-soft-dyn, #374151);
   --color-ink-muted: var(--color-ink-muted-dyn, #6B7280);
-  --color-ink-faint: #9CA3AF;       /* Very light ink */
+  --color-ink-faint: #9CA3AF;
+  /* Very light ink */
   --color-text: var(--color-ink);
   --color-text-muted: var(--color-ink-muted);
-  
+
   /* High-contrast text tokens for guaranteed readability */
   --color-text-on-paper: var(--color-text-on-paper, #1a1f2e);
   --color-text-on-dark: var(--color-text-on-dark, #f8f7f5);
-  
+
   /* Primary Accents - now point to breathing dynamic tokens */
   --color-accent-coral: var(--color-accent-coral-dyn, #E07B67);
   --color-accent-lavender: var(--color-accent-lavender-dyn, #9B8BB8);
-  --color-accent-peach: #F5B895;    /* Peachy highlight */
-  
+  --color-accent-peach: #F5B895;
+  /* Peachy highlight */
+
   /* Sticky Note Colors */
-  --color-postit-yellow: #FFF59D;   /* Classic yellow sticky */
-  --color-postit-pink: #F8BBD9;     /* Pink sticky */
-  --color-postit-blue: #B3E5FC;     /* Blue sticky */
-  --color-postit-green: #C8E6C9;    /* Green sticky */
-  --color-postit-orange: #FFCC80;   /* Orange sticky */
-  
+  --color-postit-yellow: #FFF59D;
+  /* Classic yellow sticky */
+  --color-postit-pink: #F8BBD9;
+  /* Pink sticky */
+  --color-postit-blue: #B3E5FC;
+  /* Blue sticky */
+  --color-postit-green: #C8E6C9;
+  /* Green sticky */
+  --color-postit-orange: #FFCC80;
+  /* Orange sticky */
+
   /* Crayon/Marker Swatches */
   --color-swatch-red: #E57373;
   --color-swatch-orange: #FFB74D;
@@ -59,14 +70,15 @@
   --color-swatch-green: #81C784;
   --color-swatch-blue: #64B5F6;
   --color-swatch-purple: #BA68C8;
-  
+
   /* Functional Colors - now point to breathing dynamic tokens */
   --color-border: var(--color-border-dyn, #E5E7EB);
   --color-border-soft: var(--color-border-soft-dyn, #F3F4F6);
-  --color-focus: #93C5FD;           /* Focus ring */
+  --color-focus: #93C5FD;
+  /* Focus ring */
   --color-success: #86EFAC;
   --color-error: #FCA5A5;
-  
+
   /* Legacy aliases for compatibility - now point to breathing dynamic tokens */
   --color-ink-blue: #4B5563;
   --color-ink-light: #6B7280;
@@ -88,7 +100,7 @@
   --shadow-tape: 0 1px 2px rgba(0, 0, 0, 0.06);
   --shadow-panel: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
   --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.06);
-  
+
   /* Legacy shadow aliases */
   --shadow-book-spine: inset -2px 0 4px rgba(0, 0, 0, 0.06);
   --shadow-book-spread: var(--shadow-panel);
@@ -117,10 +129,12 @@
   --edge-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   --edge-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.03);
   --surface-tint: rgba(0, 0, 0, 0.01);
-  
+
   /* ========== NOTEBOOK SPECIFIC ========== */
-  --notebook-line-height: 28px;     /* Spacing between ruled lines */
-  --notebook-margin-width: 72px;    /* Left margin width */
+  --notebook-line-height: 28px;
+  /* Spacing between ruled lines */
+  --notebook-margin-width: 72px;
+  /* Left margin width */
   --binder-hole-size: 8px;
   --binder-hole-spacing: 48px;
 }
@@ -165,13 +179,11 @@
   background-color: var(--color-paper);
   background-image:
     linear-gradient(var(--color-margin-red-soft) 0px, transparent 1px),
-    repeating-linear-gradient(
-      to bottom,
+    repeating-linear-gradient(to bottom,
       transparent 0px,
       transparent 27px,
       var(--color-rule-blue-soft) 27px,
-      var(--color-rule-blue-soft) 28px
-    );
+      var(--color-rule-blue-soft) 28px);
   background-size: var(--notebook-margin-width) 100%, 100% var(--notebook-line-height);
   background-position: left top;
   background-repeat: no-repeat, repeat;
@@ -194,13 +206,24 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.03), transparent);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.03), transparent);
 }
 
-.sticky-surface.sticky-pink { background-color: var(--color-postit-pink); }
-.sticky-surface.sticky-blue { background-color: var(--color-postit-blue); }
-.sticky-surface.sticky-green { background-color: var(--color-postit-green); }
-.sticky-surface.sticky-orange { background-color: var(--color-postit-orange); }
+.sticky-surface.sticky-pink {
+  background-color: var(--color-postit-pink);
+}
+
+.sticky-surface.sticky-blue {
+  background-color: var(--color-postit-blue);
+}
+
+.sticky-surface.sticky-green {
+  background-color: var(--color-postit-green);
+}
+
+.sticky-surface.sticky-orange {
+  background-color: var(--color-postit-orange);
+}
 
 /* Taped Surface (photo/print pinned with tape) */
 .taped-surface {
@@ -217,7 +240,7 @@
   position: absolute;
   width: 48px;
   height: 18px;
-  background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(240,238,230,0.8) 50%, rgba(255,255,255,0.5) 100%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.6) 0%, rgba(240, 238, 230, 0.8) 50%, rgba(255, 255, 255, 0.5) 100%);
   box-shadow: var(--shadow-tape);
   z-index: 10;
 }
@@ -263,10 +286,21 @@
   font-weight: 500;
 }
 
-.marker-label.marker-coral { --marker-color: var(--color-accent-peach); }
-.marker-label.marker-lavender { --marker-color: rgba(155, 139, 184, 0.3); }
-.marker-label.marker-blue { --marker-color: rgba(100, 181, 246, 0.3); }
-.marker-label.marker-green { --marker-color: rgba(129, 199, 132, 0.3); }
+.marker-label.marker-coral {
+  --marker-color: var(--color-accent-peach);
+}
+
+.marker-label.marker-lavender {
+  --marker-color: rgba(155, 139, 184, 0.3);
+}
+
+.marker-label.marker-blue {
+  --marker-color: rgba(100, 181, 246, 0.3);
+}
+
+.marker-label.marker-green {
+  --marker-color: rgba(129, 199, 132, 0.3);
+}
 
 /* Tab Label (notebook tab) */
 .tab-label {
@@ -367,9 +401,11 @@
     animation: brush-draw 0.6s var(--motion-ease-ink) forwards;
     animation-delay: 0.2s;
   }
-  
+
   @keyframes brush-draw {
-    to { clip-path: inset(0 0 0 0); }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
   }
 }
 
@@ -383,9 +419,20 @@
   pointer-events: none;
 }
 
-.stamp-heart::before { content: '♥'; color: var(--color-accent-coral); }
-.stamp-sparkle::before { content: '✦'; color: var(--color-accent-lavender); }
-.stamp-star::before { content: '★'; color: var(--color-gold-foil); }
+.stamp-heart::before {
+  content: '♥';
+  color: var(--color-accent-coral);
+}
+
+.stamp-sparkle::before {
+  content: '✦';
+  color: var(--color-accent-lavender);
+}
+
+.stamp-star::before {
+  content: '★';
+  color: var(--color-gold-foil);
+}
 
 /* ========== MICRO ANIMATIONS ========== */
 
@@ -394,11 +441,21 @@
   .sticky-surface:hover {
     animation: sticky-wiggle 0.3s ease;
   }
-  
+
   @keyframes sticky-wiggle {
-    0%, 100% { transform: rotate(var(--sticky-rotation, 0deg)); }
-    25% { transform: rotate(calc(var(--sticky-rotation, 0deg) - 1deg)); }
-    75% { transform: rotate(calc(var(--sticky-rotation, 0deg) + 1deg)); }
+
+    0%,
+    100% {
+      transform: rotate(var(--sticky-rotation, 0deg));
+    }
+
+    25% {
+      transform: rotate(calc(var(--sticky-rotation, 0deg) - 1deg));
+    }
+
+    75% {
+      transform: rotate(calc(var(--sticky-rotation, 0deg) + 1deg));
+    }
   }
 }
 
@@ -407,7 +464,7 @@
   .panel-surface {
     transition: transform var(--transition-smooth), box-shadow var(--transition-smooth);
   }
-  
+
   .panel-surface:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-lift);
@@ -416,11 +473,12 @@
 
 /* Tape corner sheen on hover */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
   .taped-surface::before,
   .taped-surface::after {
     transition: opacity var(--transition-smooth);
   }
-  
+
   .taped-surface:hover::before,
   .taped-surface:hover::after {
     opacity: 0.95;
@@ -512,9 +570,17 @@
 
 /* Sticky note "press down" settle animation */
 @keyframes sticky-settle {
-  0% { transform: rotate(var(--rotation, 0deg)) scale(1.02) translateY(-4px); }
-  60% { transform: rotate(var(--rotation, 0deg)) scale(0.98) translateY(2px); }
-  100% { transform: rotate(var(--rotation, 0deg)) scale(1) translateY(0); }
+  0% {
+    transform: rotate(var(--rotation, 0deg)) scale(1.02) translateY(-4px);
+  }
+
+  60% {
+    transform: rotate(var(--rotation, 0deg)) scale(0.98) translateY(2px);
+  }
+
+  100% {
+    transform: rotate(var(--rotation, 0deg)) scale(1) translateY(0);
+  }
 }
 
 .sticky-press {
@@ -523,18 +589,21 @@
 
 /* Tape corner shimmer on hover */
 @keyframes tape-shimmer {
-  0% { background-position: -100% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -100% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .tape-shimmer:hover {
-    background: linear-gradient(
-      90deg,
-      rgba(255,255,255,0.6) 0%,
-      rgba(255,255,255,0.9) 50%,
-      rgba(255,255,255,0.6) 100%
-    );
+    background: linear-gradient(90deg,
+        rgba(255, 255, 255, 0.6) 0%,
+        rgba(255, 255, 255, 0.9) 50%,
+        rgba(255, 255, 255, 0.6) 100%);
     background-size: 200% 100%;
     animation: tape-shimmer 0.8s ease-in-out;
   }
@@ -542,13 +611,14 @@
 
 /* Tab switch slide animation */
 @keyframes tab-slide-in {
-  0% { 
-    opacity: 0; 
-    transform: translateX(10px); 
+  0% {
+    opacity: 0;
+    transform: translateX(10px);
   }
-  100% { 
-    opacity: 1; 
-    transform: translateX(0); 
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
 
@@ -558,15 +628,30 @@
 
 /* Photo/print card hover lift */
 @keyframes print-lift {
-  0% { transform: rotate(var(--rotation, 0deg)) translateY(0); }
-  100% { transform: rotate(0deg) translateY(-4px) scale(1.02); }
+  0% {
+    transform: rotate(var(--rotation, 0deg)) translateY(0);
+  }
+
+  100% {
+    transform: rotate(0deg) translateY(-4px) scale(1.02);
+  }
 }
 
 /* Binder hole punch animation */
 @keyframes binder-punch {
-  0% { transform: scale(0); opacity: 0; }
-  60% { transform: scale(1.1); }
-  100% { transform: scale(1); opacity: 1; }
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1.1);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
 .binder-animate {
@@ -576,8 +661,15 @@
 
 /* Washi tape peel hint */
 @keyframes washi-peel {
-  0%, 100% { transform: rotate(var(--rotation, 0deg)); }
-  50% { transform: rotate(calc(var(--rotation, 0deg) + 1deg)) translateY(-1px); }
+
+  0%,
+  100% {
+    transform: rotate(var(--rotation, 0deg));
+  }
+
+  50% {
+    transform: rotate(calc(var(--rotation, 0deg) + 1deg)) translateY(-1px);
+  }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -662,45 +754,41 @@ body {
   /* -------- Animated Overlays (the only things that animate) -------- */
   --light-overlay: rgba(255, 255, 255, 0.05);
   --warm-overlay: rgba(255, 232, 216, 0.04);
-  
+
   /* Intensity knobs (more noticeable values) */
   --light-amt: 8%;
   --warm-amt: 5%;
-  
+
   /* -------- Dynamic Tokens (derived via color-mix) -------- */
   /* Paper: shifts slightly with light and warmth */
   --color-paper-dyn: color-mix(in oklab,
-    color-mix(in oklab, #FDFCFA calc(100% - var(--light-amt)), var(--light-overlay)),
-    var(--warm-overlay) var(--warm-amt)
-  );
+      color-mix(in oklab, #FDFCFA calc(100% - var(--light-amt)), var(--light-overlay)),
+      var(--warm-overlay) var(--warm-amt));
   --color-paper-warm-dyn: color-mix(in oklab,
-    color-mix(in oklab, #FAF8F5 calc(100% - var(--light-amt)), var(--light-overlay)),
-    var(--warm-overlay) var(--warm-amt)
-  );
+      color-mix(in oklab, #FAF8F5 calc(100% - var(--light-amt)), var(--light-overlay)),
+      var(--warm-overlay) var(--warm-amt));
   --color-paper-edge-dyn: color-mix(in oklab,
-    color-mix(in oklab, #F5F3EF calc(100% - var(--light-amt)), var(--light-overlay)),
-    var(--warm-overlay) var(--warm-amt)
-  );
+      color-mix(in oklab, #F5F3EF calc(100% - var(--light-amt)), var(--light-overlay)),
+      var(--warm-overlay) var(--warm-amt));
   --color-paper-dark-dyn: color-mix(in oklab,
-    color-mix(in oklab, #EDEAE4 calc(100% - var(--light-amt)), var(--light-overlay)),
-    var(--warm-overlay) var(--warm-amt)
-  );
-  
+      color-mix(in oklab, #EDEAE4 calc(100% - var(--light-amt)), var(--light-overlay)),
+      var(--warm-overlay) var(--warm-amt));
+
   /* Ink: warmth shift preserving contrast */
   --color-ink-dyn: color-mix(in oklab, #1F2937 96%, var(--warm-overlay));
   --color-ink-soft-dyn: color-mix(in oklab, #374151 96%, var(--warm-overlay));
   --color-ink-muted-dyn: color-mix(in oklab, #6B7280 95%, var(--warm-overlay));
-  
+
   /* High-contrast text tokens (always readable) */
   --color-text-on-paper: color-mix(in oklab, #1a1f2e 97%, var(--warm-overlay));
   --color-text-on-dark: color-mix(in oklab, #f8f7f5 97%, var(--light-overlay));
-  
+
   /* Accents: micro-shift for cohesion */
   --color-accent-coral-dyn: color-mix(in oklab, #E07B67 96%, var(--light-overlay));
   --color-accent-lavender-dyn: color-mix(in oklab, #9B8BB8 96%, var(--warm-overlay));
   --color-gold-foil-dyn: color-mix(in oklab, #D4A84B 97%, var(--light-overlay));
   --color-leather-dyn: color-mix(in oklab, #8B7355 97%, var(--warm-overlay));
-  
+
   /* Borders: respond to lighting subtly */
   --color-border-dyn: color-mix(in oklab, #E5E7EB 94%, var(--warm-overlay));
   --color-border-soft-dyn: color-mix(in oklab, #F3F4F6 94%, var(--light-overlay));
@@ -713,13 +801,16 @@ body {
   }
 
   @keyframes ambient-breathing {
-    0%, 100% {
+
+    0%,
+    100% {
       /* Warm, bright */
       --light-overlay: rgba(255, 255, 255, 0.06);
       --warm-overlay: rgba(255, 225, 200, 0.05);
       --light-amt: 8%;
       --warm-amt: 5%;
     }
+
     33% {
       /* Neutral, dimmer */
       --light-overlay: rgba(0, 0, 0, 0.035);
@@ -727,6 +818,7 @@ body {
       --light-amt: 6%;
       --warm-amt: 4%;
     }
+
     66% {
       /* Cool, bright */
       --light-overlay: rgba(235, 245, 255, 0.055);
@@ -806,5 +898,128 @@ section {
 @media (min-width: 768px) {
   section {
     padding: 4rem 1.5rem !important;
+  }
+}
+
+/* =========================================================================
+   VIEW TRANSITIONS SYSTEM
+   Seamless page transitions using the View Transitions API.
+   Respects prefers-reduced-motion.
+   ========================================================================= */
+
+/* Root container transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--motion-ease-premium);
+}
+
+/* Cross-fade with slight slide */
+::view-transition-old(root) {
+  animation-name: slide-out-left;
+}
+
+::view-transition-new(root) {
+  animation-name: slide-in-right;
+}
+
+@keyframes slide-out-left {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Section-specific view transitions (shared elements) */
+/* These create a "morph" effect between preview and full page */
+
+::view-transition-old(section-about),
+::view-transition-new(section-about),
+::view-transition-old(section-lore),
+::view-transition-new(section-lore),
+::view-transition-old(section-schedule),
+::view-transition-new(section-schedule),
+::view-transition-old(section-gallery),
+::view-transition-new(section-gallery),
+::view-transition-old(section-links),
+::view-transition-new(section-links) {
+  animation-duration: 350ms;
+  animation-timing-function: var(--motion-ease-premium);
+}
+
+/* Subtle scale-fade for sections */
+::view-transition-old(section-about),
+::view-transition-old(section-lore),
+::view-transition-old(section-schedule),
+::view-transition-old(section-gallery),
+::view-transition-old(section-links) {
+  animation-name: section-fade-out;
+}
+
+::view-transition-new(section-about),
+::view-transition-new(section-lore),
+::view-transition-new(section-schedule),
+::view-transition-new(section-gallery),
+::view-transition-new(section-links) {
+  animation-name: section-fade-in;
+}
+
+@keyframes section-fade-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}
+
+@keyframes section-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Disable all view transition animations when reduced motion is preferred */
+@media (prefers-reduced-motion: reduce) {
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(section-about),
+  ::view-transition-new(section-about),
+  ::view-transition-old(section-lore),
+  ::view-transition-new(section-lore),
+  ::view-transition-old(section-schedule),
+  ::view-transition-new(section-schedule),
+  ::view-transition-old(section-gallery),
+  ::view-transition-new(section-gallery),
+  ::view-transition-old(section-links),
+  ::view-transition-new(section-links) {
+    animation: none !important;
   }
 }

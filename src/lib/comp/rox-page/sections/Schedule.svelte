@@ -90,7 +90,7 @@
   const rightPageDays = $derived(schedule.slice(3, 7));
 </script>
 
-<section id="schedule" class="schedule-section {className}">
+<section id="schedule" class="schedule-section {className}" style="view-transition-name: section-schedule">
   <div class="schedule-container">
     <!-- Planner header -->
     <div class="planner-header" use:reveal={{ delay: 100 }}>

@@ -49,8 +49,9 @@ export const load = async () => {
         console.error('Failed to fetch categories:', error);
     }
 
-    return { 
-        galleryItems,
+    return {
+        // Spread to create mutable copies from the readonly generated array
+        galleryItems: galleryItems.map(item => ({ ...item })),
         schedule,
         loreCards,
         categories

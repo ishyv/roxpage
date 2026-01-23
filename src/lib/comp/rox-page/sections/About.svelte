@@ -9,7 +9,7 @@
   let { class: className = "" }: Props = $props();
 </script>
 
-<section id="about" class="about-section {className}">
+<section id="about" class="about-section {className}" style="view-transition-name: section-about">
   <!-- Section label tab -->
   <div class="section-tab" use:reveal={{ delay: 100, y: -10 }}>
     <span class="tab-text font-sans">Character Sheet</span>
