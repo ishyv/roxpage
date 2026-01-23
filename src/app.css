@@ -891,3 +891,58 @@ section {
 		padding: 4rem 1.5rem !important;
 	}
 }
+
+/* =========================================================================
+   VIEW TRANSITIONS
+   Seamless page transitions for / ↔ /gallery navigation
+   ========================================================================= */
+
+/* Disable default root crossfade - we want the persistent shell to remain stable */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation: none;
+	mix-blend-mode: normal;
+}
+
+/* Custom animations for the gallery section shared element */
+::view-transition-old(section-gallery) {
+	animation: gallery-lift-out 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-new(section-gallery) {
+	animation: gallery-settle-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Gallery lift out effect - scales up, fades out, and blurs */
+@keyframes gallery-lift-out {
+	from {
+		opacity: 1;
+		transform: scale(1);
+		filter: blur(0px);
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.03);
+		filter: blur(8px);
+	}
+}
+
+/* Gallery settle in effect - scales up from slightly smaller, fades in */
+@keyframes gallery-settle-in {
+	from {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* Disable all View Transition animations when user prefers reduced motion */
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}
