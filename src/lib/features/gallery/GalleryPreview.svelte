@@ -18,7 +18,12 @@
     <!-- Simplified header -->
     <div class="gallery-header" use:reveal={{ delay: 100 }}>
       <h2 class="gallery-title font-serif">Gallery</h2>
-      <a href="/gallery" class="view-all-link font-sans">View All →</a>
+      <a 
+        href="/gallery" 
+        class="view-all-link font-sans"
+        data-sveltekit-preload-code="hover"
+        data-sveltekit-preload-data="hover"
+      >View All →</a>
     </div>
 
     <!-- Lightweight icy glass wall preview -->
@@ -62,7 +67,12 @@
       </div>
 
       <div class="preview-overlay">
-        <a href="/gallery" class="overlay-link">
+        <a 
+          href="/gallery" 
+          class="overlay-link"
+          data-sveltekit-preload-code="hover"
+          data-sveltekit-preload-data="hover"
+        >
           <span class="overlay-text">See Full Gallery</span>
         </a>
       </div>

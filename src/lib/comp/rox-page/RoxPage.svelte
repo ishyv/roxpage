@@ -2,20 +2,6 @@
   import { onMount } from "svelte";
   import gsap from "gsap";
 
-  // Assets
-  import PaperGrainOverlay from "./assets/PaperGrainOverlay.svelte";
-  import BackgroundAtmosphere from "./assets/BackgroundAtmosphere.svelte";
-  import PageTurnOverlay from "./assets/PageTurnOverlay.svelte";
-  import IndexTabsRail from "./assets/IndexTabsRail.svelte";
-  
-  // Effects - deferred loading
-  import { PaintDrops, CursorTool } from "$lib/effects";
-
-  // Decor - deferred loading
-  import ToolRack from "$lib/decor/ToolRack.svelte";
-  import PaperTray from "$lib/decor/PaperTray.svelte";
-  import LightSweep from "$lib/decor/LightSweep.svelte";
-
   // Layout
   import BookSpread from "./BookSpread.svelte";
 
@@ -30,7 +16,6 @@
   import Links from "./sections/Links.svelte";
   import Footer from "./sections/Footer.svelte";
   import { uiState } from "./ui-state.svelte";
-  import { deferUntilIdle } from "$lib/utils/defer";
 
   interface ScheduleData {
     days: any[];
@@ -64,26 +49,10 @@
 
   let sectionsContainer: HTMLElement;
 
-  // Deferred decorative components state
-  let showBackgroundAtmosphere = $state(false);
-  let showPageTurnOverlay = $state(false);
-  let showToolRack = $state(false);
-  let showPaintDrops = $state(false);
-  let showCursorTool = $state(false);
-
   onMount(() => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-
-    // Defer loading of decorative components
-    deferUntilIdle(() => {
-      showBackgroundAtmosphere = true;
-      showPageTurnOverlay = true;
-      showToolRack = true;
-      showPaintDrops = true;
-      showCursorTool = true;
-    }, 500);
 
     if (prefersReducedMotion) return;
 
@@ -123,27 +92,7 @@
   />
 </svelte:head>
 
-  <div class="rox-page {className}">
-  {#if showBackgroundAtmosphere}
-    <BackgroundAtmosphere />
-  {/if}
-  <LightSweep intensity="medium" warmth="warm" durationMs={14000} />
-  {#if showToolRack}
-    <ToolRack />
-  {/if}
-  <PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
-  <PaperGrainOverlay opacity={0.25} />
-  {#if showPageTurnOverlay}
-    <PageTurnOverlay />
-  {/if}
-  <IndexTabsRail />
-  {#if showPaintDrops}
-    <PaintDrops />
-  {/if}
-  {#if showCursorTool}
-    <CursorTool />
-  {/if}
-
+<div class="rox-page {className}">
   <Nav />
   <UtilityBar 
     isPaperTrayExpanded={uiState.isPaperTrayExpanded} 
@@ -187,24 +136,9 @@
 
 <style>
   .rox-page {
-    min-height: 100svh;
-    background: var(--color-paper);
     font-family: var(--font-family-sans);
     color: var(--color-text);
     position: relative;
-  }
-
-  /* Fallback for older Safari versions that don't support svh */
-  @supports not (min-height: 100svh) {
-    .rox-page {
-      min-height: 100vh;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .rox-page {
-      background: transparent;
-    }
   }
 
   main {
