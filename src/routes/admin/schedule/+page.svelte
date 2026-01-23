@@ -1,7 +1,54 @@
 <script lang="ts">
   // Auth handled by AdminAuth component
   import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
+  import GlossLabel from '$lib/comp/admin/GlossLabel.svelte';
   import { loadDraft, saveDraft, clearDraft, debounce, extractEditableDTO, type ScheduleDraft } from '$lib/draft-storage';
+  
+  // Offline outbox system
+  import { 
+    upsertOutboxItem, 
+    removeOutboxItem, 
+    getPendingItems, 
+    weekPutKey,
+    upsertWeekCreate,
+    addWeekPublish,
+    hasCreateForWeekStart,
+    getCreateItemByPlaceholder,
+    type OutboxItem,
+    type WeekCreateItem
+  } from '$lib/admin/outbox';
+  import { 
+    getSyncStatus,
+    initSyncEngine, 
+    destroySyncEngine, 
+    triggerSync, 
+    setAuthFailureCallback,
+    setIdMappedCallback,
+    type SyncState,
+    type SyncStatus
+  } from '$lib/admin/outbox-sync';
+  import { isOnline } from '$lib/admin/request';
+  import {
+    loadCategoriesCache,
+    saveCategoriesCache,
+    getCachedCategories,
+    isCacheStale,
+    isCategoryInUse,
+    type CachedCategory
+  } from '$lib/admin/categories-cache';
+  import {
+    generatePlaceholderId,
+    isPlaceholderId,
+    resolveId,
+    loadIdMap
+  } from '$lib/admin/id-map';
+  import { onMount, onDestroy } from 'svelte';
+
+  // --- Local UI state for clone modal ---
+  let showCloneModal = $state(false);
+  let cloneWeekStart = $state('');
+  let cloneTimezone = $state('');
+  let cloneError = $state('');
 
   interface StreamSlot {
     title: string;
@@ -63,6 +110,42 @@
   let hasLocalDraft = $state(false);
   let draftLoaded = $state(false);
 
+  // Sync status - poll from outbox-sync store
+  // Using $effect to reactively track status changes
+  let currentSyncState = $state<SyncState>('idle');
+  let pendingCount = $state(0);
+  
+  // Sync lifecycle
+  onMount(() => {
+    // Wire auth failure callback to trigger re-login UI
+    setAuthFailureCallback(() => {
+      adminAuth?.handleAuthFailure?.();
+    });
+    initSyncEngine();
+    // Update UI state when placeholder IDs map to server IDs
+    setIdMappedCallback((oldId, newId) => {
+      // Update weeks list entries
+      weeks = weeks.map(w => w.id === oldId ? { ...w, id: newId } : w);
+      // Update selectedWeek id if viewing
+      if (selectedWeek && selectedWeek.id === oldId) {
+        selectedWeek = { ...selectedWeek, id: newId } as any;
+      }
+    });
+    
+    // Poll sync status every 500ms for reactivity
+    const statusPollId = setInterval(() => {
+      const status = getSyncStatus();
+      currentSyncState = status.state;
+      pendingCount = status.pendingCount;
+    }, 500);
+    
+    return () => clearInterval(statusPollId);
+  });
+  
+  onDestroy(() => {
+    destroySyncEngine();
+  });
+
   // Categories state
   let categories = $state<ScheduleCategory[]>([]);
   let categoryLoading = $state(false);
@@ -71,6 +154,29 @@
   let editingCategory = $state<ScheduleCategory | null>(null);
   let newCategoryName = $state('');
   let newCategoryColor = $state('#2B5CFF');
+  
+  // Categories cache state (Phase 2)
+  let categoriesFromCache = $state(false);  // true if currently showing cached data
+  let categoriesCacheStale = $state(false); // true if cache is older than 7 days
+  
+  // Derived: can mutate categories (online + not degraded + not auth blocked)
+  const canMutateCategories = $derived(() => {
+    if (!isOnline()) return false;
+    if (currentSyncState === 'offline') return false;
+    if (currentSyncState === 'auth_required') return false;
+    return true;
+  });
+  
+  // Derived: tooltip message when mutations are disabled
+  const categoryMutationTooltip = $derived(() => {
+    if (!isOnline() || currentSyncState === 'offline') {
+      return 'Offline: reconnect to edit categories';
+    }
+    if (currentSyncState === 'auth_required') {
+      return 'Login required to edit categories';
+    }
+    return '';
+  });
   
   // Derived: category color map for quick lookup
   const categoryColors = $derived(() => {
@@ -81,6 +187,27 @@
     // Fallback for unknown types
     if (!map['off']) map['off'] = '#95A5A6';
     return map;
+  });
+  
+  // Derived: set of known category keys for quick lookup
+  const knownCategoryKeys = $derived(() => {
+    return new Set(categories.map(cat => cat.key));
+  });
+  
+  /**
+   * Check if a category key is known (exists in current categories list).
+   */
+  function isCategoryKnown(key: string): boolean {
+    return knownCategoryKeys().has(key);
+  }
+
+  // Derived: categories actually used in the current schedule
+  const usedCategories = $derived(() => {
+    if (!selectedWeek) return [];
+    const usedKeys = new Set(selectedWeek.days.flatMap(d => d.slots.map(s => s.type)));
+    return categories
+      .filter(cat => usedKeys.has(cat.key) && cat.key !== 'off')
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
   });
 
   // With cookie-based auth, we just need Content-Type header.
@@ -109,15 +236,65 @@
     draftLoaded = false;
     hasLocalDraft = false;
     
+    // Handle local placeholder weeks - don't fetch from server
+    if (isPlaceholderId(id)) {
+      // Find in local weeks list and use cached data
+      const localWeek = weeks.find(w => w.id === id);
+      if (!localWeek) {
+        error = 'Local week not found';
+        loading = false;
+        return;
+      }
+      
+      // Check for a pending create item to get full data
+      const createItem = getCreateItemByPlaceholder(id);
+      const payload = createItem?.payload as { days?: ScheduleDay[], accuracyRate?: number, approxSpawnText?: string } | undefined;
+      
+      // Build local week from what we have
+      selectedWeek = {
+        id: localWeek.id,
+        weekStartISO: localWeek.weekStartISO,
+        timezone: createItem?.timezone || 'America/New_York',
+        accuracyRate: payload?.accuracyRate,
+        approxSpawnText: payload?.approxSpawnText,
+        days: payload?.days || createEmptyDays(),
+        status: 'draft'
+      };
+      
+      // Check for local draft
+      const localDraft = loadDraft(id, 'draft');
+      if (localDraft) {
+        selectedWeek = {
+          ...selectedWeek,
+          weekStartISO: localDraft.weekStartISO,
+          timezone: localDraft.timezone,
+          accuracyRate: localDraft.accuracyRate,
+          approxSpawnText: localDraft.approxSpawnText,
+          days: localDraft.days.map((d, i) => ({
+            ...selectedWeek!.days[i],
+            ...d
+          }))
+        };
+        hasLocalDraft = true;
+        draftLoaded = true;
+      }
+      
+      loading = false;
+      return;
+    }
+    
+    // Resolve ID in case it was mapped from a placeholder
+    const resolvedId = resolveId(id);
+    
     try {
-      const res = await fetch(`/api/schedule/week/${id}`, { headers: authHeaders() });
+      const res = await fetch(`/api/schedule/week/${resolvedId}`, { headers: authHeaders() });
       if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to load');
       const serverWeek = await res.json();
       
       // Check for local draft
       const mode = serverWeek.status === 'published' ? 'live' : 'draft';
-      const localDraft = loadDraft(id, mode);
+      const localDraft = loadDraft(resolvedId, mode);
       
       if (localDraft) {
         // Apply local draft over server data
@@ -159,10 +336,62 @@
   }, 300);
   
   /**
+   * Build the API URL for saving the current week.
+   */
+  function buildSaveUrl(): string {
+    if (!selectedWeek) return '';
+    return selectedWeek.status === 'published' && liveEditMode
+      ? `/api/schedule/week/${selectedWeek.id}?allowPublished=1`
+      : `/api/schedule/week/${selectedWeek.id}`;
+  }
+  
+  /**
+   * Build the sanitized payload for saving.
+   */
+  function buildSavePayload() {
+    if (!selectedWeek) return null;
+    return {
+      weekStartISO: selectedWeek.weekStartISO,
+      timezone: selectedWeek.timezone,
+      accuracyRate: selectedWeek.accuracyRate,
+      approxSpawnText: selectedWeek.approxSpawnText,
+      days: selectedWeek.days.map(day => ({
+        dow: day.dow,
+        dayLabel: day.dayLabel,
+        slots: day.slots.map(slot => ({
+          title: slot.title,
+          time: slot.time || undefined,
+          type: slot.type
+        }))
+      }))
+    };
+  }
+  
+  /**
+   * Queue current edits to outbox (debounced) for eventual sync.
+   */
+  const debouncedQueueOutbox = debounce(() => {
+    if (!selectedWeek || !canEdit()) return;
+    const url = buildSaveUrl();
+    const payload = buildSavePayload();
+    if (!url || !payload) return;
+    
+    const key = weekPutKey(selectedWeek.id, getCurrentDraftMode());
+    upsertOutboxItem(key, url, 'PUT', payload);
+    
+    // Trigger sync if online
+    if (isOnline()) {
+      triggerSync();
+    }
+  }, 500); // Slightly longer debounce for outbox to coalesce rapid edits
+  
+  /**
    * Trigger draft autosave on any edit.
+   * Also queues to outbox for eventual sync.
    */
   function onFieldChange() {
     debouncedSaveDraft();
+    debouncedQueueOutbox();
   }
   
   /**
@@ -196,8 +425,58 @@
       return;
     }
     
+    // Check if we already have a pending create for this week
+    if (hasCreateForWeekStart(newWeekStart)) {
+      error = 'A week for this date is already pending creation';
+      return;
+    }
+    
     loading = true;
     error = '';
+    
+    // Prepare create payload
+    const createPayload = {
+      cloneFromLatest
+    };
+    
+    // If offline, create locally with placeholder
+    if (!isOnline()) {
+      const placeholderId = generatePlaceholderId();
+      
+      // Queue the create operation
+      upsertWeekCreate(placeholderId, newWeekStart, newTimezone, createPayload);
+      
+      // Create local placeholder week
+      const placeholderWeek: WeekSummary = {
+        id: placeholderId,
+        weekStartISO: newWeekStart,
+        status: 'draft',
+        updatedAtISO: new Date().toISOString()
+      };
+      
+      // Add to weeks list
+      weeks = [...weeks, placeholderWeek];
+      
+      // Reset form
+      showNewForm = false;
+      newWeekStart = '';
+      
+      // Select the placeholder
+      selectedWeek = {
+        id: placeholderId,
+        weekStartISO: placeholderWeek.weekStartISO,
+        timezone: newTimezone,
+        days: cloneFromLatest ? createClonedDays() : createEmptyDays(),
+        status: 'draft'
+      };
+      
+      successMsg = 'Week created locally — will sync when online';
+      setTimeout(() => successMsg = '', 4000);
+      loading = false;
+      return;
+    }
+    
+    // Online path - attempt direct creation
     try {
       const res = await fetch('/api/schedule/weeks', {
         method: 'POST', headers: authHeaders(),
@@ -212,8 +491,63 @@
       await loadWeek(created.id);
       successMsg = 'Week created!';
       setTimeout(() => successMsg = '', 3000);
-    } catch (e: any) { error = e.message; }
+    } catch (e: any) { 
+      // On network error, fall back to offline flow
+      if (e.message.includes('fetch') || e.message.includes('network') || e.name === 'TypeError') {
+        const placeholderId = generatePlaceholderId();
+        upsertWeekCreate(placeholderId, newWeekStart, newTimezone, createPayload);
+        
+        const placeholderWeek: WeekSummary = {
+          id: placeholderId,
+          weekStartISO: newWeekStart,
+          status: 'draft',
+          updatedAtISO: new Date().toISOString()
+        };
+        weeks = [...weeks, placeholderWeek];
+        showNewForm = false;
+        newWeekStart = '';
+        
+        selectedWeek = {
+          id: placeholderId,
+          weekStartISO: placeholderWeek.weekStartISO,
+          timezone: newTimezone,
+          days: cloneFromLatest ? createClonedDays() : createEmptyDays(),
+          status: 'draft'
+        };
+        
+        successMsg = 'Week created locally — will sync when online';
+        setTimeout(() => successMsg = '', 4000);
+      } else {
+        error = e.message;
+      }
+    }
     finally { loading = false; }
+  }
+  
+  /**
+   * Create empty days structure for a new week.
+   */
+  function createEmptyDays(): ScheduleDay[] {
+    const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return dayLabels.map((label, i) => ({
+      dow: i + 1,
+      dayLabel: label,
+      slots: []
+    }));
+  }
+  
+  /**
+   * Create cloned days from the latest published week (if available locally).
+   */
+  function createClonedDays(): ScheduleDay[] {
+    // Find the latest published week in our local weeks list
+    const published = weeks.filter(w => w.status === 'published');
+    if (published.length === 0) {
+      return createEmptyDays();
+    }
+    // Just return empty for now - actual clone happens on server
+    // This is a fallback for offline creation
+    return createEmptyDays();
   }
 
   async function saveWeek() {
@@ -221,32 +555,53 @@
     // For published weeks, require live edit mode
     if (selectedWeek.status === 'published' && !liveEditMode) return;
     
+    const payload = buildSavePayload();
+    if (!payload) return;
+    
+    // Always save to localStorage first
+    const dto = extractEditableDTO(selectedWeek);
+    saveDraft(selectedWeek.id, getCurrentDraftMode(), dto);
+    hasLocalDraft = true;
+    
+    // Handle placeholder weeks - update the create item instead of PUT
+    if (isPlaceholderId(selectedWeek.id)) {
+      // Get existing create item
+      const createItem = getCreateItemByPlaceholder(selectedWeek.id);
+      if (createItem) {
+        // Update the create item with new payload
+        upsertWeekCreate(
+          selectedWeek.id,
+          createItem.weekStartISO,
+          createItem.timezone,
+          { ...createItem.payload as object, ...payload },
+          createItem.cloneFromWeekId
+        );
+      }
+      
+      successMsg = '📴 Saved locally — will sync when online';
+      setTimeout(() => successMsg = '', 4000);
+      return;
+    }
+    
+    const url = buildSaveUrl();
+    if (!url) return;
+    
+    const key = weekPutKey(selectedWeek.id, getCurrentDraftMode());
+    
+    // Queue to outbox
+    upsertOutboxItem(key, url, 'PUT', payload, selectedWeek.id);
+    
+    // If offline, show queued message
+    if (!isOnline()) {
+      successMsg = '📴 Saved locally — will sync when online';
+      setTimeout(() => successMsg = '', 4000);
+      return;
+    }
+    
+    // If online, attempt immediate sync
     loading = true;
     error = '';
     try {
-      // Add allowPublished param for published weeks in live edit mode
-      const url = selectedWeek.status === 'published' && liveEditMode
-        ? `/api/schedule/week/${selectedWeek.id}?allowPublished=1`
-        : `/api/schedule/week/${selectedWeek.id}`;
-      
-      // Sanitize payload: send only editable fields, strip dateLabel and other computed/metadata fields
-      const payload = {
-        weekStartISO: selectedWeek.weekStartISO,
-        timezone: selectedWeek.timezone,
-        accuracyRate: selectedWeek.accuracyRate,
-        approxSpawnText: selectedWeek.approxSpawnText,
-        days: selectedWeek.days.map(day => ({
-          dow: day.dow,
-          dayLabel: day.dayLabel,
-          // dateLabel is computed, do NOT send it
-          slots: day.slots.map(slot => ({
-            title: slot.title,
-            time: slot.time || undefined, // ensure empty string becomes undefined
-            type: slot.type
-          }))
-        }))
-      };
-      
       const res = await fetch(url, {
         method: 'PUT', headers: authHeaders(),
         body: JSON.stringify(payload)
@@ -261,33 +616,96 @@
         }
         throw new Error(data.error || 'Save failed');
       }
+      // Success - remove from outbox and clear draft
+      removeOutboxItem(key);
       selectedWeek = await res.json();
       await loadWeeks();
-      clearCurrentDraft(); // Clear local draft on successful save
+      clearCurrentDraft();
       successMsg = liveEditMode ? 'Live changes saved!' : 'Saved!';
       setTimeout(() => successMsg = '', 3000);
-    } catch (e: any) { error = e.message; }
+    } catch (e: any) { 
+      // On network error, keep in outbox for retry
+      if (e.message.includes('fetch') || e.message.includes('network') || e.name === 'TypeError') {
+        successMsg = '📴 Saved locally — will retry when online';
+        setTimeout(() => successMsg = '', 4000);
+      } else {
+        error = e.message;
+      }
+    }
     finally { loading = false; }
   }
   
   async function cloneToDraft() {
     if (!authenticated || !selectedWeek) return;
-    loading = true;
-    error = '';
-    try {
-      const res = await fetch(`/api/schedule/week/${selectedWeek.id}?action=clone`, {
-        method: 'POST', headers: authHeaders()
-      });
-      if (await handleAuthFailure(res)) return;
-      if (!res.ok) throw new Error((await res.json()).error || 'Failed to clone');
-      const cloned = await res.json();
-      await loadWeeks();
-      await loadWeek(cloned.id);
-      liveEditMode = false;
-      successMsg = 'Cloned to draft!';
-      setTimeout(() => successMsg = '', 3000);
-    } catch (e: any) { error = e.message; }
-    finally { loading = false; }
+    // Open modal with defaults
+    cloneError = '';
+    cloneWeekStart = nextMonday(selectedWeek.weekStartISO);
+    cloneTimezone = selectedWeek.timezone || newTimezone || 'UTC';
+    showCloneModal = true;
+  }
+
+  function confirmClone() {
+    if (!selectedWeek) { showCloneModal = false; return; }
+    // Validate Monday and uniqueness
+    if (!isMondayISO(cloneWeekStart)) {
+      cloneError = 'Choose a Monday date (YYYY-MM-DD).';
+      return;
+    }
+    if (weeks.some(w => w.weekStartISO === cloneWeekStart)) {
+      cloneError = 'A week already exists for this date.';
+      return;
+    }
+    // Proceed to create placeholder clone
+    const placeholderId = generatePlaceholderId();
+    const clonePayload = {
+      days: JSON.parse(JSON.stringify(selectedWeek.days)),
+      accuracyRate: selectedWeek.accuracyRate,
+      approxSpawnText: selectedWeek.approxSpawnText
+    };
+    upsertWeekCreate(
+      placeholderId,
+      cloneWeekStart,
+      cloneTimezone || selectedWeek.timezone,
+      clonePayload,
+      isPlaceholderId(selectedWeek.id) ? undefined : selectedWeek.id
+    );
+    const placeholderWeek: WeekSummary = {
+      id: placeholderId,
+      weekStartISO: cloneWeekStart,
+      status: 'draft',
+      updatedAtISO: new Date().toISOString()
+    };
+    weeks = [...weeks, placeholderWeek];
+    selectedWeek = {
+      id: placeholderId,
+      weekStartISO: cloneWeekStart,
+      timezone: cloneTimezone || selectedWeek.timezone,
+      accuracyRate: selectedWeek.accuracyRate,
+      approxSpawnText: selectedWeek.approxSpawnText,
+      days: JSON.parse(JSON.stringify(selectedWeek.days)),
+      status: 'draft'
+    };
+    liveEditMode = false;
+    showCloneModal = false;
+    successMsg = 'Cloned as new draft (queued)';
+    setTimeout(() => successMsg = '', 3000);
+    // Kick sync if online
+    if (isOnline()) triggerSync();
+  }
+  function cancelClone() { showCloneModal = false; }
+
+  function isMondayISO(iso: string): boolean {
+    const d = new Date(iso + 'T00:00:00Z');
+    // getUTCDay: 1 = Monday
+    return !isNaN(d.getTime()) && d.getUTCDay() === 1;
+  }
+  function nextMonday(fromISO: string): string {
+    const d = new Date(fromISO + 'T00:00:00Z');
+    if (isNaN(d.getTime())) return fromISO;
+    const day = d.getUTCDay();
+    const delta = (8 - (day || 7));
+    d.setUTCDate(d.getUTCDate() + delta);
+    return d.toISOString().slice(0, 10);
   }
   
   function enableLiveEdit() {
@@ -317,21 +735,12 @@
   async function publishWeek() {
     if (!authenticated || !selectedWeek) return;
     if (!confirm('Publish this schedule? It will become live.')) return;
-    loading = true;
     error = '';
-    try {
-      const res = await fetch(`/api/schedule/week/${selectedWeek.id}/publish`, {
-        method: 'POST', headers: authHeaders()
-      });
-      if (await handleAuthFailure(res)) return;
-      if (!res.ok) throw new Error((await res.json()).error || 'Failed');
-      clearCurrentDraft(); // Clear local draft on successful publish
-      await loadWeeks();
-      await loadWeek(selectedWeek.id);
-      successMsg = 'Published!';
-      setTimeout(() => successMsg = '', 3000);
-    } catch (e: any) { error = e.message; }
-    finally { loading = false; }
+    // Queue publish via outbox and trigger sync; do not flip UI to published
+    addWeekPublish(selectedWeek.id);
+    successMsg = 'Publish queued';
+    setTimeout(() => successMsg = '', 3000);
+    if (isOnline()) triggerSync();
   }
 
   async function deleteWeek() {
@@ -352,7 +761,6 @@
     } catch (e: any) { error = e.message; }
     finally { loading = false; }
   }
-
   function canEdit() {
     if (!selectedWeek) return false;
     return selectedWeek.status === 'draft' || liveEditMode;
@@ -373,21 +781,95 @@
   }
 
   // ========== CATEGORY FUNCTIONS ==========
+  
+  /**
+   * Load categories with cache-first strategy (Phase 2).
+   * 1. Load from cache immediately if available
+   * 2. If online, refresh from server in background
+   * 3. Update cache on successful refresh
+   */
   async function loadCategories() {
     if (!authenticated) return;
+    
+    // Step 1: Load from cache immediately
+    const cached = getCachedCategories();
+    if (cached && cached.length > 0) {
+      categories = cached as ScheduleCategory[];
+      categoriesFromCache = true;
+      categoriesCacheStale = isCacheStale();
+    }
+    
+    // Step 2: If offline, show cache-only message and stop
+    if (!isOnline()) {
+      if (cached && cached.length > 0) {
+        // Already loaded from cache above
+        if (!categoryError) {
+          // One-time toast for cached categories
+          successMsg = '📴 Using cached categories (offline)';
+          setTimeout(() => successMsg = '', 3000);
+        }
+      } else {
+        categoryError = 'Offline and no cached categories available';
+      }
+      categoryLoading = false;
+      return;
+    }
+    
+    // Step 3: Try to refresh from server
     categoryLoading = true;
-    categoryError = '';
     try {
       const res = await fetch('/api/schedule/categories', { headers: authHeaders() });
-      if (await handleAuthFailure(res)) return;
+      if (await handleAuthFailure(res)) {
+        // Auth failed but we may have cache
+        if (!cached || cached.length === 0) {
+          categoryError = 'Authentication required';
+        }
+        return;
+      }
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to load categories');
-      categories = await res.json();
-    } catch (e: any) { categoryError = e.message; }
-    finally { categoryLoading = false; }
+      
+      const serverCategories = await res.json();
+      categories = serverCategories;
+      categoriesFromCache = false;
+      categoriesCacheStale = false;
+      
+      // Update cache
+      saveCategoriesCache(serverCategories);
+      
+    } catch (e: any) {
+      // Server unreachable but we have cache
+      if (cached && cached.length > 0) {
+        categoriesFromCache = true;
+        successMsg = '📴 Using cached categories (server unreachable)';
+        setTimeout(() => successMsg = '', 3000);
+      } else {
+        categoryError = e.message;
+      }
+    } finally {
+      categoryLoading = false;
+    }
+  }
+  
+  /**
+   * Guard for category mutations - shows toast and returns false if blocked.
+   */
+  function checkCategoryMutationAllowed(): boolean {
+    if (!canMutateCategories()) {
+      if (!isOnline() || currentSyncState === 'offline') {
+        error = "Can't modify categories while offline. Reconnect to continue.";
+      } else if (currentSyncState === 'auth_required') {
+        error = 'Session expired. Please re-login to modify categories.';
+      }
+      setTimeout(() => error = '', 4000);
+      return false;
+    }
+    return true;
   }
 
   async function createCategory() {
     if (!authenticated || !newCategoryName.trim()) return;
+    if (!checkCategoryMutationAllowed()) return;
+    
     categoryLoading = true;
     categoryError = '';
     try {
@@ -412,6 +894,8 @@
 
   async function updateCategorySubmit() {
     if (!authenticated || !editingCategory) return;
+    if (!checkCategoryMutationAllowed()) return;
+    
     categoryLoading = true;
     categoryError = '';
     try {
@@ -434,7 +918,27 @@
 
   async function deleteCategory(cat: ScheduleCategory) {
     if (!authenticated || cat.isSystem) return;
+    if (!checkCategoryMutationAllowed()) return;
+    
+    // Phase 2: Check if category is in use locally before deleting
+    const usage = isCategoryInUse(cat.key);
+    if (usage.inUse) {
+      const draftCount = usage.usages.filter(u => u.source === 'draft').length;
+      const outboxCount = usage.usages.filter(u => u.source === 'outbox').length;
+      
+      let usageMsg = 'Category is used in ';
+      const parts: string[] = [];
+      if (draftCount > 0) parts.push(`${draftCount} local draft${draftCount > 1 ? 's' : ''}`);
+      if (outboxCount > 0) parts.push(`${outboxCount} pending change${outboxCount > 1 ? 's' : ''}`);
+      usageMsg += parts.join(' and ') + '. Remove it from schedules first.';
+      
+      error = usageMsg;
+      setTimeout(() => error = '', 5000);
+      return;
+    }
+    
     if (!confirm(`Delete category "${cat.name}"?`)) return;
+    
     categoryLoading = true;
     categoryError = '';
     try {
@@ -454,6 +958,10 @@
   }
 
   function startEditCategory(cat: ScheduleCategory) {
+    if (!canMutateCategories()) {
+      checkCategoryMutationAllowed();
+      return;
+    }
     editingCategory = { ...cat };
   }
 
@@ -463,6 +971,22 @@
 
   function getCategoryColor(key: string): string {
     return categoryColors()[key] || categoryColors()['off'] || '#95A5A6';
+  }
+
+  // ========== OUTBOX-AWARE BADGE HELPERS ==========
+  function hasPublishPendingFor(weekId: string): boolean {
+    const resolved = resolveId(weekId);
+    return getPendingItems().some(i => i.kind === 'week:publish' && (i as any).weekId && resolveId((i as any).weekId) === resolved);
+  }
+  function hasPendingOpsFor(week: WeekSummary): boolean {
+    const resolved = resolveId(week.id);
+    const items = getPendingItems();
+    return items.some(i => {
+      if (i.kind === 'week:update') return resolveId((i as any).weekId) === resolved;
+      if (i.kind === 'week:publish') return resolveId((i as any).weekId) === resolved;
+      if (i.kind === 'week:create') return (i as any).weekStartISO === week.weekStartISO;
+      return false;
+    });
   }
 
   // ========== DATE UTILITIES (UTC-SAFE) ==========
@@ -580,11 +1104,41 @@
   </div>
 {/if}
 
+<!-- Clone Modal -->
+{#if showCloneModal}
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" onclick={cancelClone} onkeydown={(e) => e.key === 'Escape' && cancelClone()}>
+    <div class="modal-card paper-surface depth-2" role="document" onclick={(e) => e.stopPropagation()}>
+      <div class="modal-header">
+        <h3 class="font-serif">Clone to New Week</h3>
+      </div>
+      <div class="modal-body font-sans">
+        <div class="form-row">
+          <label>New week start (Monday)</label>
+          <input type="date" bind:value={cloneWeekStart} />
+        </div>
+        <div class="form-row">
+          <label>Timezone</label>
+          <input type="text" bind:value={cloneTimezone} placeholder="e.g. GMT+8 or UTC" />
+        </div>
+        {#if cloneError}
+          <div class="alert alert-error">{cloneError}</div>
+        {/if}
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick={cancelClone}>Cancel</button>
+        <button class="btn-primary" onclick={confirmClone}>Clone</button>
+      </div>
+    </div>
+  </div>
+{/if}
+
 <div class="schedule-admin paper-grain">
   <!-- Header -->
   <header class="admin-header">
     <div class="header-content">
-      <h1 class="font-serif">Schedule Ledger</h1>
+      <h1 class="font-serif">
+        <GlossLabel primary="Schedule Ledger" gloss="Weekly Planner" className="font-serif" />
+      </h1>
       <p class="header-subtitle font-sans">Weekly broadcast planning</p>
     </div>
     <div class="header-ornament"></div>
@@ -599,7 +1153,9 @@
       <!-- Weeks Panel (Book Spines) -->
       <aside class="weeks-panel paper-surface depth-1">
         <div class="panel-header">
-          <h2 class="font-serif">Volumes</h2>
+          <h2 class="font-serif">
+            <GlossLabel primary="Volumes" gloss="Weeks (Mon-Sun)" className="font-serif" />
+          </h2>
           <button class="btn-primary btn-sm" onclick={() => showNewForm = !showNewForm}>
             {showNewForm ? '✕' : '+ New'}
           </button>
@@ -636,11 +1192,24 @@
 
         <ul class="weeks-list">
           {#each weeks as week}
-            <li class="week-spine" class:active={selectedWeek?.id === week.id} class:published={week.status === 'published'}>
+            {@const isLocal = isPlaceholderId(week.id)}
+            {@const hasPublishQueued = hasPublishPendingFor(week.id)}
+            {@const hasPending = hasPendingOpsFor(week)}
+            <li class="week-spine" class:active={selectedWeek?.id === week.id} class:published={week.status === 'published'} class:local={isLocal}>
               <button onclick={() => loadWeek(week.id)}>
                 <span class="spine-date font-serif">{week.weekStartISO}</span>
-                <span class="spine-badge" class:pub={week.status === 'published'}>
-                  {week.status === 'published' ? '◆ LIVE' : '◇ draft'}
+                <span class="spine-badge" class:pub={week.status === 'published'} class:local={isLocal} class:syncing={currentSyncState === 'syncing' && hasPending}>
+                  {#if hasPublishQueued}
+                    PUBLISH QUEUED
+                  {:else if hasPending}
+                    <span class="badge-text" data-short="PENDING">PENDING SYNC</span>
+                  {:else if isLocal}
+                    LOCAL
+                  {:else if week.status === 'published'}
+                    LIVE
+                  {:else}
+                    DRAFT
+                  {/if}
                 </span>
               </button>
             </li>
@@ -669,6 +1238,22 @@
                   ◇ Draft
                 {/if}
               </span>
+              <!-- Sync Status Pill -->
+              {#if currentSyncState !== 'idle'}
+                <span class="sync-status-pill" class:offline={currentSyncState === 'offline'} class:pending={currentSyncState === 'pending'} class:syncing={currentSyncState === 'syncing'} class:auth-required={currentSyncState === 'auth_required'} class:fix-needed={currentSyncState === 'fix_needed'}>
+                  {#if currentSyncState === 'offline'}
+                    📴 Offline
+                  {:else if currentSyncState === 'syncing'}
+                    ⟳ Syncing...
+                  {:else if currentSyncState === 'pending'}
+                    ● {pendingCount} pending
+                  {:else if currentSyncState === 'auth_required'}
+                    🔑 Auth required
+                  {:else if currentSyncState === 'fix_needed'}
+                    ⚠ Fix needed
+                  {/if}
+                </span>
+              {/if}
             </div>
             
             <div class="editor-actions">
@@ -764,31 +1349,51 @@
                   </div>
                   <div class="slots-list">
                     {#each day.slots as slot, si}
-                      <div class="slot-entry" style="--slot-accent: {getCategoryColor(slot.type)}">
+                      <div class="slot-entry group" style="--slot-accent: {getCategoryColor(slot.type)}">
                         <div class="slot-accent"></div>
                         <div class="slot-fields">
-                          <input 
-                            type="text" 
-                            bind:value={slot.title} 
-                            placeholder="Activity title" 
-                            disabled={!canEdit()} 
-                            oninput={onFieldChange}
-                            class="admin-input slot-title-input" 
-                          />
-                          <div class="slot-meta">
+                          <div class="field-wrap field-title">
+                            <span class="field-tab" aria-hidden="true">TITLE</span>
                             <input 
                               type="text" 
-                              bind:value={slot.time} 
-                              placeholder="Time" 
+                              bind:value={slot.title} 
+                              placeholder="Activity title" 
                               disabled={!canEdit()} 
                               oninput={onFieldChange}
-                              class="admin-input time-input" 
+                              class="admin-input slot-title-input" 
+                              aria-label="Title"
                             />
-                            <select bind:value={slot.type} disabled={!canEdit()} onchange={onFieldChange} class="admin-select type-select">
-                              {#each categories as cat}
-                                <option value={cat.key}>{cat.name}</option>
-                              {/each}
-                            </select>
+                          </div>
+                          <div class="slot-meta">
+                            <div class="field-wrap field-time">
+                              <span class="field-tab" aria-hidden="true">TIME</span>
+                              <input 
+                                type="text" 
+                                bind:value={slot.time} 
+                                placeholder="Time" 
+                                disabled={!canEdit()} 
+                                oninput={onFieldChange}
+                                class="admin-input time-input" 
+                                aria-label="Time"
+                              />
+                            </div>
+                            <div class="field-wrap field-category" class:field-unknown={!isCategoryKnown(slot.type)}>
+                              <span class="field-tab field-tab-cat" aria-hidden="true">
+                                <span class="tab-full">CATEGORY</span>
+                                <span class="tab-short">CAT</span>
+                              </span>
+                              <select bind:value={slot.type} disabled={!canEdit()} onchange={onFieldChange} class="admin-select type-select" class:select-unknown={!isCategoryKnown(slot.type)} aria-label="Category">
+                                {#if !isCategoryKnown(slot.type)}
+                                  <option value={slot.type} class="option-unknown">⚠ Unknown ({slot.type})</option>
+                                {/if}
+                                {#each categories as cat}
+                                  <option value={cat.key}>{cat.name}</option>
+                                {/each}
+                              </select>
+                              {#if !isCategoryKnown(slot.type)}
+                                <span class="unknown-badge" title="Category not found in cache">⚠</span>
+                              {/if}
+                            </div>
                             {#if canEdit() && day.slots.length > 1}
                               <button class="btn-icon" onclick={() => removeSlot(di, si)} title="Remove slot">×</button>
                             {/if}
@@ -807,7 +1412,8 @@
           
           <!-- Legend -->
           <div class="legend-section">
-            {#each categories as cat}
+            <!-- This legend section should display the categories being used in current schedule -->
+            {#each usedCategories() as cat}
               <span class="legend-item">
                 <span class="legend-dot" style="background: {cat.color}"></span>
                 {cat.name}
@@ -826,8 +1432,21 @@
       <!-- Categories Sidebar (Right) -->
       <aside class="categories-panel paper-surface depth-1">
         <div class="panel-header">
-          <h2 class="font-serif">Categories</h2>
-          <button class="btn-primary btn-sm" onclick={() => showCategoryForm = !showCategoryForm}>
+          <div class="panel-title-row">
+            <h2 class="font-serif">Categories</h2>
+            {#if categoriesFromCache}
+              <span class="cache-indicator" class:stale={categoriesCacheStale} title={categoriesCacheStale ? 'Cache older than 7 days' : 'Using cached data'}>
+                <span class="cache-dot"></span>
+                cached
+              </span>
+            {/if}
+          </div>
+          <button 
+            class="btn-primary btn-sm" 
+            onclick={() => canMutateCategories() ? (showCategoryForm = !showCategoryForm) : checkCategoryMutationAllowed()}
+            disabled={!canMutateCategories()}
+            title={categoryMutationTooltip()}
+          >
             {showCategoryForm ? '✕' : '+ New'}
           </button>
         </div>
@@ -838,7 +1457,7 @@
           </div>
         {/if}
 
-        {#if showCategoryForm}
+        {#if showCategoryForm && canMutateCategories()}
           <div class="category-form">
             <label class="form-label font-sans">
               <span>Name</span>
@@ -851,7 +1470,7 @@
                 <input type="text" bind:value={newCategoryColor} placeholder="#RRGGBB" class="admin-input color-hex" />
               </div>
             </label>
-            <button class="btn-primary" onclick={createCategory} disabled={categoryLoading || !newCategoryName.trim()}>
+            <button class="btn-primary" onclick={createCategory} disabled={categoryLoading || !newCategoryName.trim() || !canMutateCategories()}>
               Add Category
             </button>
           </div>
@@ -860,7 +1479,7 @@
         <ul class="category-list">
           {#each categories as cat}
             <li class="category-item" class:editing={editingCategory?.id === cat.id}>
-              {#if editingCategory?.id === cat.id}
+              {#if editingCategory?.id === cat.id && canMutateCategories()}
                 <!-- Edit Mode -->
                 <div class="category-edit-form">
                   <div class="edit-row">
@@ -871,7 +1490,7 @@
                     <input type="text" bind:value={editingCategory.color} class="admin-input color-hex" placeholder="#RRGGBB" />
                   </div>
                   <div class="edit-actions">
-                    <button class="btn-sm btn-primary" onclick={updateCategorySubmit} disabled={categoryLoading}>Save</button>
+                    <button class="btn-sm btn-primary" onclick={updateCategorySubmit} disabled={categoryLoading || !canMutateCategories()}>Save</button>
                     <button class="btn-sm btn-secondary" onclick={cancelEditCategory}>Cancel</button>
                   </div>
                 </div>
@@ -884,9 +1503,19 @@
                     <span class="category-key">{cat.key}</span>
                   </div>
                   <div class="category-actions">
-                    <button class="btn-icon" onclick={() => startEditCategory(cat)} title="Edit">✎</button>
+                    <button 
+                      class="btn-icon" 
+                      onclick={() => startEditCategory(cat)} 
+                      title={canMutateCategories() ? 'Edit' : categoryMutationTooltip()}
+                      disabled={!canMutateCategories()}
+                    >✎</button>
                     {#if !cat.isSystem}
-                      <button class="btn-icon btn-icon-danger" onclick={() => deleteCategory(cat)} title="Delete">×</button>
+                      <button 
+                        class="btn-icon btn-icon-danger" 
+                        onclick={() => deleteCategory(cat)} 
+                        title={canMutateCategories() ? 'Delete' : categoryMutationTooltip()}
+                        disabled={!canMutateCategories()}
+                      >×</button>
                     {:else}
                       <span class="system-badge">system</span>
                     {/if}
@@ -1082,10 +1711,15 @@
     color: var(--color-ink-muted);
     border: none;
     background: transparent;
+    cursor: pointer;
   }
   .btn-icon:hover:not(:disabled) {
     color: var(--color-accent-coral);
     background: var(--color-paper-edge);
+  }
+  .btn-icon:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
   .btn-publish {
     display: flex;
@@ -1170,6 +1804,37 @@
     padding-bottom: 0.625rem;
     border-bottom: 1px solid var(--color-border);
   }
+  .panel-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  /* ========== CACHE INDICATOR ========== */
+  .cache-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.6rem;
+    color: #6b7280;
+    background: rgba(107, 114, 128, 0.1);
+    padding: 0.15rem 0.4rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-weight: 500;
+  }
+  .cache-indicator.stale {
+    color: #d97706;
+    background: rgba(217, 119, 6, 0.1);
+  }
+  .cache-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  
   .new-form {
     display: flex;
     flex-direction: column;
@@ -1231,6 +1896,29 @@
     color: var(--color-accent-lavender);
     font-weight: 600;
   }
+  .spine-badge.local {
+    color: var(--color-accent-coral);
+    font-weight: 600;
+  }
+  .spine-badge.syncing {
+    animation: badge-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes badge-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
+  .week-spine.local button {
+    border-left-color: var(--color-accent-coral);
+    border-left-style: dashed;
+  }
+  .spine-badge .badge-text::after {
+    content: attr(data-short);
+    display: none;
+  }
+  @media (max-width: 420px) {
+    .spine-badge .badge-text { display: none; }
+    .spine-badge .badge-text::after { display: inline; }
+  }
   .empty-state {
     padding: 1.5rem 1rem;
     text-align: center;
@@ -1290,6 +1978,45 @@
     0%, 100% { opacity: 1; }
     50% { opacity: 0.7; }
   }
+  
+  /* ========== SYNC STATUS PILL ========== */
+  .sync-status-pill {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .sync-status-pill.offline {
+    background: rgba(107, 114, 128, 0.15);
+    color: #6b7280;
+  }
+  .sync-status-pill.pending {
+    background: rgba(59, 130, 246, 0.12);
+    color: #2563eb;
+  }
+  .sync-status-pill.syncing {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+    animation: pulse-sync 1.5s infinite;
+  }
+  .sync-status-pill.auth-required {
+    background: rgba(245, 158, 11, 0.15);
+    color: #d97706;
+  }
+  .sync-status-pill.fix-needed {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+  }
+  @keyframes pulse-sync {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+  
   .editor-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1452,7 +2179,7 @@
   .slots-list {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.75rem;
     flex: 1;
   }
   .slot-entry {
@@ -1478,7 +2205,56 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: 0.625rem;
+  }
+  /* Fieldset-style tab labels */
+  .field-wrap {
+    position: relative;
+  }
+  .field-tab {
+    position: absolute;
+    top: -0.45rem;
+    left: 0.5rem;
+    padding: 0 0.25rem;
+    font-size: 0.55rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-ink-muted);
+    background: var(--color-paper-dark);
+    pointer-events: none;
+    user-select: none;
+    white-space: nowrap;
+    opacity: 0.5;
+    transition: opacity 0.2s ease, color 0.2s ease;
+    z-index: 1;
+  }
+  .slot-entry:hover .field-tab,
+  .slot-entry:focus-within .field-tab {
+    opacity: 1;
+    color: var(--color-ink);
+  }
+  @media (pointer: coarse) {
+    .field-tab {
+      opacity: 0.85;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .field-tab {
+      transition: none;
+    }
+  }
+  /* Responsive category abbreviation */
+  .tab-short {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .tab-full {
+      display: none;
+    }
+    .tab-short {
+      display: inline;
+    }
   }
   .slot-title-input {
     font-size: 0.9rem;
@@ -1489,7 +2265,11 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    align-items: center;
+    align-items: flex-start;
+  }
+  .field-time,
+  .field-category {
+    margin-top: 0.15rem;
   }
   .time-input {
     width: 75px;
@@ -1503,6 +2283,28 @@
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+  }
+  
+  /* Unknown category styling */
+  .select-unknown {
+    border-color: #d97706 !important;
+    background: rgba(217, 119, 6, 0.05) !important;
+  }
+  .option-unknown {
+    color: #d97706;
+    font-weight: 600;
+  }
+  .field-unknown {
+    position: relative;
+  }
+  .unknown-badge {
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.7rem;
+    color: #d97706;
+    pointer-events: none;
   }
 
   /* ========== LEGEND ========== */

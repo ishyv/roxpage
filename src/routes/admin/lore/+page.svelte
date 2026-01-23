@@ -1,5 +1,6 @@
 <script lang="ts">
   import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
+  import GlossLabel from '$lib/comp/admin/GlossLabel.svelte';
 
   interface LoreHistoryEntry {
     at: string;
@@ -232,7 +233,9 @@
   <header class="page-header paper-surface depth-2">
     <div class="header-decoration left"></div>
     <div class="header-decoration right"></div>
-    <h1 class="font-serif">Lore Chronicles</h1>
+    <h1 class="font-serif">
+      <GlossLabel primary="Lore Chronicles" gloss="Lore Edits Admin" className="font-serif" />
+    </h1>
     <div class="header-divider"></div>
     <p class="header-subtitle font-sans">Index of Histories & Card Metadata</p>
   </header>
@@ -246,7 +249,9 @@
       <div class="content-grid">
         <!-- Left: Cards List -->
         <aside class="cards-panel paper-surface depth-1">
-          <h2 class="panel-title font-serif">Chapters</h2>
+          <h2 class="panel-title font-serif">
+            <GlossLabel primary="Chapters" gloss="Lore Cards" className="font-serif" />
+          </h2>
           <ul class="card-list">
             {#each cards as card}
               <li class="card-list-item">
@@ -351,7 +356,9 @@
 
         <!-- Right: Blocks Panel -->
         <aside id="block-form" class="blocks-panel paper-surface depth-1">
-          <h2 class="panel-title font-serif">Block List</h2>
+          <h2 class="panel-title font-serif">
+            <p class="font-serif">Block List</p>
+          </h2>
           
           <div class="block-form">
             <header class="flex justify-between items-center mb-2">

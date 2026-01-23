@@ -68,11 +68,14 @@
     physics.setFrozen(uiState.physicsFrozen);
   });
 
-  // Watch for clear scraps trigger
+  // Watch for clear scraps trigger - track previous value to only react to increments
+  let lastClearTrigger = $state(uiState.clearScrapsTrigger);
   $effect(() => {
-    if (uiState.clearScrapsTrigger > 0) {
+    const currentTrigger = uiState.clearScrapsTrigger;
+    if (currentTrigger > lastClearTrigger) {
       clearAll();
     }
+    lastClearTrigger = currentTrigger;
   });
 
   // Track wind strength

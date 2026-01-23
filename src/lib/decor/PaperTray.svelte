@@ -70,11 +70,14 @@
   // Physics state
   const PHYSICS_STORAGE_KEY = 'paper_physics:v1';
 
-  // React to clear trigger from UtilityBar
+  // React to clear trigger from UtilityBar - track previous value to only react to increments
+  let lastClearTrigger = $state(uiState.clearScrapsTrigger);
   $effect(() => {
-    if (uiState.clearScrapsTrigger > 0) {
+    const currentTrigger = uiState.clearScrapsTrigger;
+    if (currentTrigger > lastClearTrigger) {
       clearAllScraps();
     }
+    lastClearTrigger = currentTrigger;
   });
 
   // React to freeze from UtilityBar

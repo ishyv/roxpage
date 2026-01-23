@@ -88,6 +88,29 @@ export function clearDraft(weekId: string, mode: 'live' | 'draft'): void {
 }
 
 /**
+ * Remap localStorage draft keys from an old weekId to a new weekId.
+ * Migrates both 'draft' and 'live' modes if present.
+ */
+export function remapDraftKeys(oldWeekId: string, newWeekId: string): void {
+    if (typeof window === 'undefined' || oldWeekId === newWeekId) return;
+    try {
+        (['draft', 'live'] as const).forEach(mode => {
+            const oldKey = getDraftKey(oldWeekId, mode);
+            const newKey = getDraftKey(newWeekId, mode);
+            const data = localStorage.getItem(oldKey);
+            if (data && !localStorage.getItem(newKey)) {
+                localStorage.setItem(newKey, data);
+            }
+            if (data) {
+                localStorage.removeItem(oldKey);
+            }
+        });
+    } catch (e) {
+        console.warn('Failed to remap draft keys:', e);
+    }
+}
+
+/**
  * Check if a draft exists for a week.
  */
 export function hasDraft(weekId: string, mode: 'live' | 'draft'): boolean {
