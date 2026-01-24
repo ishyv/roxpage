@@ -389,7 +389,7 @@
   /* About: refined italic serif (quote-like) */
   .value-quote {
     font-family: var(--font-family-serif);
-    font-size: 1rem;
+    font-size: 3rem;
     font-style: italic;
     font-weight: 400;
     line-height: 1.7;

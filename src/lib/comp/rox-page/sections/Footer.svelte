@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { APP_VERSION } from "$lib";
   import { reveal } from "$lib/motion/reveal";
 
   interface Props {
@@ -10,7 +11,6 @@
 
   let {
     vtuberName = "Rox",
-    version = "v2.0.0",
     credits = "Hyvn't",
     class: className = "",
   }: Props = $props();
@@ -41,7 +41,7 @@
         </div>
         <div class="card-row">
           <span class="field-label font-sans">Version</span>
-          <span class="field-value font-sans">{version}</span>
+          <span class="field-value font-sans">{APP_VERSION}</span>
         </div>
         <div class="card-row">
           <span class="field-label font-sans">Issued By</span>

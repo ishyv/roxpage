@@ -58,7 +58,7 @@
   );
 
   let openChapter = $state<number | null>(null);
-  let chapterEls: HTMLElement[] = [];
+  let chapterEls = $state<HTMLElement[]>([]);
 
   // Edit modal state
   let editModalOpen = $state(false);

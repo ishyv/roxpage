@@ -13,12 +13,16 @@
   import { SketchLine, BrushSwipe, PaletteStrip, MarginNote } from "$lib/effects";
   import PlayingCardFrame from "$lib/ui/PlayingCardFrame.svelte";
   import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
+  import HeroLivePreview from "./HeroLivePreview.svelte";
+  import { setupTwitchStatusPolling, twitchStatusStore } from "$lib/twitch/liveStatus.svelte";
+  import { PUBLIC_TWITCH_CHANNEL } from "$env/static/public";
 
   const ASSETS_DIR = "\\rox_page_assets\\";
   const PORTRAITS_SRC = [`${ASSETS_DIR}portrait_1.png`, `${ASSETS_DIR}portrait_2.png`, `${ASSETS_DIR}portrait_3.png`];
   let currentPortraits = $state([...PORTRAITS_SRC]);
 
   async function handlePortraitClick() {
+    if (twitchStatusStore.status?.isLive) return;
     // Tactile "shuffle" feedback
     gsap.to(".portrait-stack", {
       scale: 0.94,
@@ -102,6 +106,15 @@
     { text: "BL / Fujo", subtext: "enthusiast", color: "pink", rotation: 3, size: "small" },
     { text: "Bad Gamer™", subtext: "certified", color: "blue", rotation: -1, size: "small" },
   ];
+
+  const fallbackChannel = PUBLIC_TWITCH_CHANNEL || "roxxannexp";
+  const isLive = $derived(twitchStatusStore.status?.isLive === true);
+  const twitchChannel = $derived(twitchStatusStore.status?.channel || fallbackChannel);
+
+  onMount(() => {
+    const cleanup = setupTwitchStatusPolling();
+    return cleanup;
+  });
 </script>
 
 <section id="hero" class="hero-section {className}">
@@ -204,107 +217,111 @@
     </div>
 
     <!-- RIGHT PAGE: Portrait + Sticky Note Stack -->
-    <div class="notes-page">
-      <!-- Portrait with photo corners -->
-      <div class="portrait-area" use:reveal={{ delay: 300, x: 20, scale: 0.98 }}>
-        <div class="portrait-stack">
-          <!-- Back stack layer 2 (deepest) - Queen of Diamonds -->
-          <div 
-            class="stack-back stack-2" 
-            aria-hidden="true"
-          >
-          
-            <PlayingCardFrame rank="Q" suit="diamond" variant="vintage" showCorners={true}>
-              {#key currentPortraits[2]}
-                {#if currentPortraits[2]}
-                  <img 
-                    in:fade={{ duration: 300, delay: 50 }} 
-                    src={currentPortraits[2]} 
-                    alt="" 
-                    class="stack-image" 
-                  />
-                {:else}
-                  <div class="stack-paper"></div>
-                {/if}
-              {/key}
-            </PlayingCardFrame>
-          </div>
-
-          <!-- Back stack layer 1 - King of Hearts -->
-          <div 
-            class="stack-back stack-1" 
-            aria-hidden="true"
-          >
-            <PlayingCardFrame rank="K" suit="heart" variant="vintage" showCorners={true}>
-              {#key currentPortraits[1]}
-                {#if currentPortraits[1]}
-                  <img 
-                    in:fade={{ duration: 300, delay: 25 }} 
-                    src={currentPortraits[1]} 
-                    alt="" 
-                    class="stack-image" 
-                  />
-                {:else}
-                  <div class="stack-paper"></div>
-                {/if}
-              {/key}
-            </PlayingCardFrame>
-          </div>
-
-          <!-- Main Portrait - Ace of Spades -->
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div class="portrait-photo" onclick={handlePortraitClick}>
-            <PlayingCardFrame rank="A" suit="spade" variant="casino" showCorners={true} gloss={true}>
-              {#key currentPortraits[0]}
-                <img
-                  in:fade={{ duration: 400 }}
-                  class="portrait-image"
-                  src={currentPortraits[0]}
-                  alt={`${name} portrait`}
-                  loading="eager"
-                  decoding="async"
-                  fetchpriority="high"
-                />
-              {/key}
-            </PlayingCardFrame>
+    <div class="notes-page" class:is-live={isLive}>
+      {#if isLive}
+        <HeroLivePreview channel={twitchChannel} status={twitchStatusStore.status} />
+      {:else}
+        <!-- Portrait with photo corners -->
+        <div class="portrait-area" use:reveal={{ delay: 300, x: 20, scale: 0.98 }}>
+          <div class="portrait-stack">
+            <!-- Back stack layer 2 (deepest) - Queen of Diamonds -->
+            <div 
+              class="stack-back stack-2" 
+              aria-hidden="true"
+            >
             
-            <!-- Photo corners (decorative overlay on card) -->
-            <div class="photo-corner corner-tl"></div>
-            <div class="photo-corner corner-tr"></div>
-            <div class="photo-corner corner-bl"></div>
-            <div class="photo-corner corner-br"></div>
-          </div>
-        </div>
-      </div>
+              <PlayingCardFrame rank="Q" suit="diamond" variant="vintage" showCorners={true}>
+                {#key currentPortraits[2]}
+                  {#if currentPortraits[2]}
+                    <img 
+                      in:fade={{ duration: 300, delay: 50 }} 
+                      src={currentPortraits[2]} 
+                      alt="" 
+                      class="stack-image" 
+                    />
+                  {:else}
+                    <div class="stack-paper"></div>
+                  {/if}
+                {/key}
+              </PlayingCardFrame>
+            </div>
 
-      <!-- Sticky note cluster -->
-      <div class="sticky-cluster">
-        {#each stickyNotes as note, i}
-          <div 
-            class="sticky-note sticky-{note.color} sticky-{note.size}"
-            style="--rotation: {note.rotation}deg"
-            use:reveal={{ delay: 500 + (i * 100), y: 15, scale: 0.95 }}
-          >
-            <span class="sticky-text font-sans">{note.text}</span>
-            {#if note.subtext}
-              <span class="sticky-subtext font-sans">{note.subtext}</span>
-            {/if}
+            <!-- Back stack layer 1 - King of Hearts -->
+            <div 
+              class="stack-back stack-1" 
+              aria-hidden="true"
+            >
+              <PlayingCardFrame rank="K" suit="heart" variant="vintage" showCorners={true}>
+                {#key currentPortraits[1]}
+                  {#if currentPortraits[1]}
+                    <img 
+                      in:fade={{ duration: 300, delay: 25 }} 
+                      src={currentPortraits[1]} 
+                      alt="" 
+                      class="stack-image" 
+                    />
+                  {:else}
+                    <div class="stack-paper"></div>
+                  {/if}
+                {/key}
+              </PlayingCardFrame>
+            </div>
+
+            <!-- Main Portrait - Ace of Spades -->
+            <!-- svelte-ignore a11y_click_events_have_key_events -->
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <div class="portrait-photo" onclick={handlePortraitClick}>
+              <PlayingCardFrame rank="A" suit="spade" variant="casino" showCorners={true} gloss={true}>
+                {#key currentPortraits[0]}
+                  <img
+                    in:fade={{ duration: 400 }}
+                    class="portrait-image"
+                    src={currentPortraits[0]}
+                    alt={`${name} portrait`}
+                    loading="eager"
+                    decoding="async"
+                    fetchpriority="high"
+                  />
+                {/key}
+              </PlayingCardFrame>
+              
+              <!-- Photo corners (decorative overlay on card) -->
+              <div class="photo-corner corner-tl"></div>
+              <div class="photo-corner corner-tr"></div>
+              <div class="photo-corner corner-bl"></div>
+              <div class="photo-corner corner-br"></div>
+            </div>
           </div>
-        {/each}
-        
-        <!-- Tip jar sticky -->
-        <div 
-          class="sticky-note sticky-orange sticky-small tip-jar-note"
-          style="--rotation: 2deg"
-          use:reveal={{ delay: 800, y: 15, scale: 0.95 }}
-        >
-          <a href="https://ko-fi.com/roxxannexp" class="tip-link">
-            <Fa icon={faHeart} />
-            <span>Ko-fi</span>
-          </a>
         </div>
-      </div>
+
+        <!-- Sticky note cluster -->
+        <div class="sticky-cluster">
+          {#each stickyNotes as note, i}
+            <div 
+              class="sticky-note sticky-{note.color} sticky-{note.size}"
+              style="--rotation: {note.rotation}deg"
+              use:reveal={{ delay: 500 + (i * 100), y: 15, scale: 0.95 }}
+            >
+              <span class="sticky-text font-sans">{note.text}</span>
+              {#if note.subtext}
+                <span class="sticky-subtext font-sans">{note.subtext}</span>
+              {/if}
+            </div>
+          {/each}
+          
+          <!-- Tip jar sticky -->
+          <div 
+            class="sticky-note sticky-orange sticky-small tip-jar-note"
+            style="--rotation: 2deg"
+            use:reveal={{ delay: 800, y: 15, scale: 0.95 }}
+          >
+            <a href="https://ko-fi.com/roxxannexp" class="tip-link">
+              <Fa icon={faHeart} />
+              <span>Ko-fi</span>
+            </a>
+          </div>
+        </div>
+      {/if}
     </div>
   </div>
 </section>
@@ -400,7 +417,7 @@
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    max-width: 1100px;
+    max-width: 1200px;
     width: 100%;
     position: relative;
     z-index: 1;
@@ -409,14 +426,22 @@
   @media (min-width: 1024px) {
     .hero-notebook-spread {
       flex-direction: row;
-      gap: 3rem;
-      align-items: flex-start;
+      gap: 2.5rem;
+      align-items: stretch;
     }
   }
 
   /* LEFT: Cover card */
   .cover-page {
-    flex: 1.2;
+    flex: 1;
+    min-width: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .cover-page {
+      flex: 0 1 440px;
+      max-width: 440px;
+    }
   }
 
   .cover-card {
@@ -571,9 +596,22 @@
   /* RIGHT: Notes page */
   .notes-page {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+    position: relative;
+  }
+
+  .notes-page.is-live {
+    gap: 0;
+    justify-content: center;
+  }
+
+  @media (min-width: 1024px) {
+    .notes-page {
+      flex: 1 1 auto;
+    }
   }
 
   /* Portrait area */
@@ -601,6 +639,10 @@
     cursor: pointer;
   }
 
+  .portrait-photo.is-live {
+    cursor: default;
+  }
+
   /* Make sure the card frame behaves as the visual container */
   .portrait-photo :global(.playing-card-frame) {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), var(--shadow-page);
@@ -614,6 +656,14 @@
     
     .portrait-stack:hover .portrait-photo :global(.playing-card-frame) {
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18), var(--shadow-lift);
+    }
+
+    .portrait-stack:hover .portrait-photo.is-live {
+      transform: none;
+    }
+
+    .portrait-stack:hover .portrait-photo.is-live :global(.playing-card-frame) {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), var(--shadow-page);
     }
   }
 
@@ -847,6 +897,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     .portrait-photo,
     .stack-back,
     .sticky-note {
