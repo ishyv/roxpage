@@ -4,6 +4,7 @@
   import LinkCard from "$lib/ui/LinkCard.svelte";
   import RivalSocial from "$lib/ui/RivalSocial.svelte";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
+  import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
   import {
     faDiscord,
     faTwitch,
@@ -57,6 +58,9 @@
 </script>
 
 <section id="links" class="links-section {className} relative overflow-hidden" style="view-transition-name: section-links">
+  <!-- Section decor background layer -->
+  <SectionDecor variant="links" />
+
   <!-- Glass Grid Backdrop -->
   <div class="glass-grid-layer" aria-hidden="true">
     <div class="grid-mesh"></div>

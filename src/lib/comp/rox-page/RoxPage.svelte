@@ -5,8 +5,7 @@
   // Layout
   import BookSpread from "./BookSpread.svelte";
 
-  // Sections
-  import Nav from "./sections/Nav.svelte";
+  // Sections (Nav removed - using IndexTabsRail in layout)
   import UtilityBar from "./UtilityBar.svelte";
   import Hero from "./sections/Hero.svelte";
   import About from "./sections/About.svelte";
@@ -93,7 +92,6 @@
 </svelte:head>
 
 <div class="rox-page {className}">
-  <Nav />
   <UtilityBar 
     isPaperTrayExpanded={uiState.isPaperTrayExpanded} 
     onTogglePaperTray={() => uiState.isPaperTrayExpanded = !uiState.isPaperTrayExpanded} 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
   import { FramedCharacterArt } from "./artifacts";
+  import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
 
   interface Props {
     class?: string;
@@ -9,7 +10,10 @@
   let { class: className = "" }: Props = $props();
 </script>
 
-<section id="about" class="about-section {className}" style="view-transition-name: section-about">
+<section id="about" class="about-section {className}">
+  <!-- Section decor background layer -->
+  <SectionDecor variant="about" density="med" />
+
   <!-- Section label tab -->
   <div class="section-tab" use:reveal={{ delay: 100, y: -10 }}>
     <span class="tab-text font-sans">Character Sheet</span>
@@ -25,7 +29,7 @@
   .about-section {
     padding: 3rem 1rem 4rem;
     position: relative;
-    overflow: visible;
+    overflow: hidden;
   }
 
   /* Section tab at top */

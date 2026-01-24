@@ -4,6 +4,7 @@
   import { reveal } from "$lib/motion/reveal";
   import { SketchLine, MarginNote } from "$lib/effects";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
+  import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
 
   // Fixed chapter themes (never editable)
   const CHAPTER_THEMES = {
@@ -162,6 +163,9 @@
 </script>
 
 <section id="lore" class="lore-section {className}" style="view-transition-name: section-lore">
+  <!-- Section decor background layer -->
+  <SectionDecor variant="lore" />
+
   <div class="lore-container">
     <div class="lore-header" use:reveal={{ delay: 100 }}>
       <h2 class="lore-title font-serif">
@@ -348,6 +352,7 @@
     padding: 4rem 1rem;
     background: var(--color-paper-edge);
     position: relative;
+    overflow: hidden;
   }
 
   .lore-container {

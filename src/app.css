@@ -20,16 +20,21 @@
 	--color-paper-glass: rgba(253, 252, 250, 0.92);
 
 	/* Notebook Rules & Margins */
-	--color-rule-blue: #b8d4e8; /* College-ruled line blue */
-	--color-rule-blue-soft: #d4e5f0; /* Softer rule for backgrounds */
-	--color-margin-red: #e8a5a5; /* Margin line red (muted) */
-	--color-margin-red-soft: #f0c4c4; /* Softer margin for subtle use */
+	--color-rule-blue: #b8d4e8;
+	/* College-ruled line blue */
+	--color-rule-blue-soft: #d4e5f0;
+	/* Softer rule for backgrounds */
+	--color-margin-red: #e8a5a5;
+	/* Margin line red (muted) */
+	--color-margin-red-soft: #f0c4c4;
+	/* Softer margin for subtle use */
 
 	/* Ink & Text - now point to breathing dynamic tokens */
 	--color-ink: var(--color-ink-dyn, #1f2937);
 	--color-ink-soft: var(--color-ink-soft-dyn, #374151);
 	--color-ink-muted: var(--color-ink-muted-dyn, #6b7280);
-	--color-ink-faint: #9ca3af; /* Very light ink */
+	--color-ink-faint: #9ca3af;
+	/* Very light ink */
 	--color-text: var(--color-ink);
 	--color-text-muted: var(--color-ink-muted);
 
@@ -40,14 +45,20 @@
 	/* Primary Accents - now point to breathing dynamic tokens */
 	--color-accent-coral: var(--color-accent-coral-dyn, #e07b67);
 	--color-accent-lavender: var(--color-accent-lavender-dyn, #9b8bb8);
-	--color-accent-peach: #f5b895; /* Peachy highlight */
+	--color-accent-peach: #f5b895;
+	/* Peachy highlight */
 
 	/* Sticky Note Colors */
-	--color-postit-yellow: #fff59d; /* Classic yellow sticky */
-	--color-postit-pink: #f8bbd9; /* Pink sticky */
-	--color-postit-blue: #b3e5fc; /* Blue sticky */
-	--color-postit-green: #c8e6c9; /* Green sticky */
-	--color-postit-orange: #ffcc80; /* Orange sticky */
+	--color-postit-yellow: #fff59d;
+	/* Classic yellow sticky */
+	--color-postit-pink: #f8bbd9;
+	/* Pink sticky */
+	--color-postit-blue: #b3e5fc;
+	/* Blue sticky */
+	--color-postit-green: #c8e6c9;
+	/* Green sticky */
+	--color-postit-orange: #ffcc80;
+	/* Orange sticky */
 
 	/* Crayon/Marker Swatches */
 	--color-swatch-red: #e57373;
@@ -60,7 +71,8 @@
 	/* Functional Colors - now point to breathing dynamic tokens */
 	--color-border: var(--color-border-dyn, #e5e7eb);
 	--color-border-soft: var(--color-border-soft-dyn, #f3f4f6);
-	--color-focus: #93c5fd; /* Focus ring */
+	--color-focus: #93c5fd;
+	/* Focus ring */
 	--color-success: #86efac;
 	--color-error: #fca5a5;
 
@@ -116,8 +128,10 @@
 	--surface-tint: rgba(0, 0, 0, 0.01);
 
 	/* ========== NOTEBOOK SPECIFIC ========== */
-	--notebook-line-height: 28px; /* Spacing between ruled lines */
-	--notebook-margin-width: 72px; /* Left margin width */
+	--notebook-line-height: 28px;
+	/* Spacing between ruled lines */
+	--notebook-margin-width: 72px;
+	/* Left margin width */
 	--binder-hole-size: 8px;
 	--binder-hole-spacing: 48px;
 }
@@ -159,13 +173,11 @@
 	background-color: var(--color-paper);
 	background-image:
 		linear-gradient(var(--color-margin-red-soft) 0px, transparent 1px),
-		repeating-linear-gradient(
-			to bottom,
+		repeating-linear-gradient(to bottom,
 			transparent 0px,
 			transparent 27px,
 			var(--color-rule-blue-soft) 27px,
-			var(--color-rule-blue-soft) 28px
-		);
+			var(--color-rule-blue-soft) 28px);
 	background-size:
 		var(--notebook-margin-width) 100%,
 		100% var(--notebook-line-height);
@@ -196,12 +208,15 @@
 .sticky-surface.sticky-pink {
 	background-color: var(--color-postit-pink);
 }
+
 .sticky-surface.sticky-blue {
 	background-color: var(--color-postit-blue);
 }
+
 .sticky-surface.sticky-green {
 	background-color: var(--color-postit-green);
 }
+
 .sticky-surface.sticky-orange {
 	background-color: var(--color-postit-orange);
 }
@@ -221,12 +236,10 @@
 	position: absolute;
 	width: 48px;
 	height: 18px;
-	background: linear-gradient(
-		135deg,
-		rgba(255, 255, 255, 0.6) 0%,
-		rgba(240, 238, 230, 0.8) 50%,
-		rgba(255, 255, 255, 0.5) 100%
-	);
+	background: linear-gradient(135deg,
+			rgba(255, 255, 255, 0.6) 0%,
+			rgba(240, 238, 230, 0.8) 50%,
+			rgba(255, 255, 255, 0.5) 100%);
 	box-shadow: var(--shadow-tape);
 	z-index: 10;
 }
@@ -268,25 +281,26 @@
 .marker-label {
 	display: inline-block;
 	padding: 2px 8px;
-	background: linear-gradient(
-		to bottom,
-		transparent 40%,
-		var(--marker-color, var(--color-postit-yellow)) 40%,
-		var(--marker-color, var(--color-postit-yellow)) 85%,
-		transparent 85%
-	);
+	background: linear-gradient(to bottom,
+			transparent 40%,
+			var(--marker-color, var(--color-postit-yellow)) 40%,
+			var(--marker-color, var(--color-postit-yellow)) 85%,
+			transparent 85%);
 	font-weight: 500;
 }
 
 .marker-label.marker-coral {
 	--marker-color: var(--color-accent-peach);
 }
+
 .marker-label.marker-lavender {
 	--marker-color: rgba(155, 139, 184, 0.3);
 }
+
 .marker-label.marker-blue {
 	--marker-color: rgba(100, 181, 246, 0.3);
 }
+
 .marker-label.marker-green {
 	--marker-color: rgba(129, 199, 132, 0.3);
 }
@@ -379,8 +393,7 @@
 	left: -4px;
 	right: -4px;
 	height: 8px;
-	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10'%3E%3Cpath d='M0 8 Q25 2 50 6 T100 4' stroke='%23E07B67' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
-		no-repeat center;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10'%3E%3Cpath d='M0 8 Q25 2 50 6 T100 4' stroke='%23E07B67' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center;
 	background-size: 100% 100%;
 	opacity: 0.6;
 }
@@ -413,10 +426,12 @@
 	content: '♥';
 	color: var(--color-accent-coral);
 }
+
 .stamp-sparkle::before {
 	content: '✦';
 	color: var(--color-accent-lavender);
 }
+
 .stamp-star::before {
 	content: '★';
 	color: var(--color-gold-foil);
@@ -431,13 +446,16 @@
 	}
 
 	@keyframes sticky-wiggle {
+
 		0%,
 		100% {
 			transform: rotate(var(--sticky-rotation, 0deg));
 		}
+
 		25% {
 			transform: rotate(calc(var(--sticky-rotation, 0deg) - 1deg));
 		}
+
 		75% {
 			transform: rotate(calc(var(--sticky-rotation, 0deg) + 1deg));
 		}
@@ -460,6 +478,7 @@
 
 /* Tape corner sheen on hover */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
 	.taped-surface::before,
 	.taped-surface::after {
 		transition: opacity var(--transition-smooth);
@@ -528,12 +547,10 @@
 	left: 0;
 	width: 100%;
 	height: 2px;
-	background: linear-gradient(
-		90deg,
-		var(--color-ink-blue),
-		var(--color-sky-blue),
-		var(--color-ink-blue)
-	);
+	background: linear-gradient(90deg,
+			var(--color-ink-blue),
+			var(--color-sky-blue),
+			var(--color-ink-blue));
 	transform: scaleX(0);
 	transform-origin: right;
 	transition: transform var(--transition-smooth);
@@ -568,9 +585,11 @@
 	0% {
 		transform: rotate(var(--rotation, 0deg)) scale(1.02) translateY(-4px);
 	}
+
 	60% {
 		transform: rotate(var(--rotation, 0deg)) scale(0.98) translateY(2px);
 	}
+
 	100% {
 		transform: rotate(var(--rotation, 0deg)) scale(1) translateY(0);
 	}
@@ -585,6 +604,7 @@
 	0% {
 		background-position: -100% 0;
 	}
+
 	100% {
 		background-position: 200% 0;
 	}
@@ -592,12 +612,10 @@
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
 	.tape-shimmer:hover {
-		background: linear-gradient(
-			90deg,
-			rgba(255, 255, 255, 0.6) 0%,
-			rgba(255, 255, 255, 0.9) 50%,
-			rgba(255, 255, 255, 0.6) 100%
-		);
+		background: linear-gradient(90deg,
+				rgba(255, 255, 255, 0.6) 0%,
+				rgba(255, 255, 255, 0.9) 50%,
+				rgba(255, 255, 255, 0.6) 100%);
 		background-size: 200% 100%;
 		animation: tape-shimmer 0.8s ease-in-out;
 	}
@@ -609,6 +627,7 @@
 		opacity: 0;
 		transform: translateX(10px);
 	}
+
 	100% {
 		opacity: 1;
 		transform: translateX(0);
@@ -624,6 +643,7 @@
 	0% {
 		transform: rotate(var(--rotation, 0deg)) translateY(0);
 	}
+
 	100% {
 		transform: rotate(0deg) translateY(-4px) scale(1.02);
 	}
@@ -635,9 +655,11 @@
 		transform: scale(0);
 		opacity: 0;
 	}
+
 	60% {
 		transform: scale(1.1);
 	}
+
 	100% {
 		transform: scale(1);
 		opacity: 1;
@@ -651,10 +673,12 @@
 
 /* Washi tape peel hint */
 @keyframes washi-peel {
+
 	0%,
 	100% {
 		transform: rotate(var(--rotation, 0deg));
 	}
+
 	50% {
 		transform: rotate(calc(var(--rotation, 0deg) + 1deg)) translateY(-1px);
 	}
@@ -668,6 +692,7 @@
 
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
+
 	*,
 	*::before,
 	*::after {
@@ -747,26 +772,18 @@ body {
 
 	/* -------- Dynamic Tokens (derived via color-mix) -------- */
 	/* Paper: shifts slightly with light and warmth */
-	--color-paper-dyn: color-mix(
-		in oklab,
-		color-mix(in oklab, #fdfcfa calc(100% - var(--light-amt)), var(--light-overlay)),
-		var(--warm-overlay) var(--warm-amt)
-	);
-	--color-paper-warm-dyn: color-mix(
-		in oklab,
-		color-mix(in oklab, #faf8f5 calc(100% - var(--light-amt)), var(--light-overlay)),
-		var(--warm-overlay) var(--warm-amt)
-	);
-	--color-paper-edge-dyn: color-mix(
-		in oklab,
-		color-mix(in oklab, #f5f3ef calc(100% - var(--light-amt)), var(--light-overlay)),
-		var(--warm-overlay) var(--warm-amt)
-	);
-	--color-paper-dark-dyn: color-mix(
-		in oklab,
-		color-mix(in oklab, #edeae4 calc(100% - var(--light-amt)), var(--light-overlay)),
-		var(--warm-overlay) var(--warm-amt)
-	);
+	--color-paper-dyn: color-mix(in oklab,
+			color-mix(in oklab, #fdfcfa calc(100% - var(--light-amt)), var(--light-overlay)),
+			var(--warm-overlay) var(--warm-amt));
+	--color-paper-warm-dyn: color-mix(in oklab,
+			color-mix(in oklab, #faf8f5 calc(100% - var(--light-amt)), var(--light-overlay)),
+			var(--warm-overlay) var(--warm-amt));
+	--color-paper-edge-dyn: color-mix(in oklab,
+			color-mix(in oklab, #f5f3ef calc(100% - var(--light-amt)), var(--light-overlay)),
+			var(--warm-overlay) var(--warm-amt));
+	--color-paper-dark-dyn: color-mix(in oklab,
+			color-mix(in oklab, #edeae4 calc(100% - var(--light-amt)), var(--light-overlay)),
+			var(--warm-overlay) var(--warm-amt));
 
 	/* Ink: warmth shift preserving contrast */
 	--color-ink-dyn: color-mix(in oklab, #1f2937 96%, var(--warm-overlay));
@@ -795,6 +812,7 @@ body {
 	}
 
 	@keyframes ambient-breathing {
+
 		0%,
 		100% {
 			/* Warm, bright */
@@ -803,6 +821,7 @@ body {
 			--light-amt: 8%;
 			--warm-amt: 5%;
 		}
+
 		33% {
 			/* Neutral, dimmer */
 			--light-overlay: rgba(0, 0, 0, 0.035);
@@ -810,6 +829,7 @@ body {
 			--light-amt: 6%;
 			--warm-amt: 4%;
 		}
+
 		66% {
 			/* Cool, bright */
 			--light-overlay: rgba(235, 245, 255, 0.055);
@@ -866,12 +886,12 @@ body {
 /* Force sections and their children to use full width, killing Tufte's 55% rule */
 article,
 section,
-section > p,
-section > footer,
-section > table,
-section > dl,
-section > ol,
-section > ul,
+section>p,
+section>footer,
+section>table,
+section>dl,
+section>ol,
+section>ul,
 blockquote p,
 blockquote footer,
 hr {
@@ -920,6 +940,7 @@ section {
 		transform: scale(1);
 		filter: blur(0px);
 	}
+
 	to {
 		opacity: 0;
 		transform: scale(1.03);
@@ -933,6 +954,7 @@ section {
 		opacity: 0;
 		transform: scale(0.98);
 	}
+
 	to {
 		opacity: 1;
 		transform: scale(1);
@@ -941,6 +963,7 @@ section {
 
 /* Disable all View Transition animations when user prefers reduced motion */
 @media (prefers-reduced-motion: reduce) {
+
 	::view-transition-old(*),
 	::view-transition-new(*) {
 		animation: none !important;

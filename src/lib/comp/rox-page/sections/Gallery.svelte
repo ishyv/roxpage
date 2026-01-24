@@ -1,6 +1,7 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
   import { SketchLine, MarginNote, PaletteStrip } from "$lib/effects";
+  import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
 
   interface GalleryItem {
     id: number;
@@ -42,6 +43,9 @@
 </script>
 
 <section id="gallery" class="gallery-section {className}" style="view-transition-name: section-gallery">
+  <!-- Section decor background layer -->
+  <SectionDecor variant="gallery" density="med" />
+
   <div class="gallery-container">
     <!-- Header with filter tabs -->
     <div class="gallery-header" use:reveal={{ delay: 100 }}>
@@ -157,6 +161,7 @@
     padding: 4rem 1rem;
     background: transparent;
     position: relative;
+    overflow: hidden;
   }
 
   .gallery-container {

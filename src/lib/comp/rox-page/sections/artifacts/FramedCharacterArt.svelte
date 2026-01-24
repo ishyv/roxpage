@@ -1,6 +1,8 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
   import CanvasPaint from "./CanvasPaint.svelte";
+  import AboutBackdrop from "./AboutBackdrop.svelte";
+  import GlassOverlay from "$lib/ui/GlassOverlay.svelte";
 
   interface Props {
     delay?: number;
@@ -37,6 +39,9 @@
     
     <!-- Inner Canvas Area -->
     <div class="canvas-area">
+      <!-- 4-panel tinted backdrop -->
+      <AboutBackdrop />
+      
       <!-- Canvas texture base -->
       <div class="canvas-texture" aria-hidden="true"></div>
       
@@ -45,6 +50,9 @@
 
       <!-- Hover sheen overlay -->
       <div class="canvas-sheen" aria-hidden="true"></div>
+      
+      <!-- Subtle glass overlay -->
+      <GlassOverlay showCracks={true} intensity={0.35} shimmer={false} />
 
       <!-- Content Layer -->
       <div class="art-content">

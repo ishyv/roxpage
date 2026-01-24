@@ -9,12 +9,16 @@
 	import BrushCursor from '$lib/decor/BrushCursor.svelte';
 	import { registerServiceWorker } from '$lib/utils/sw-registration';
 	import { deferUntilIdle } from "$lib/utils/defer";
+	import { setupScrollManager } from '$lib/ux/scroll/scroll-manager';
+
+	// Navigation components
+	import IndexTabsRail from "$lib/comp/rox-page/assets/IndexTabsRail.svelte";
+	import ScrollProgressBar from "$lib/nav/ScrollProgressBar.svelte";
 
 	// Decorative components from RoxPage
 	import PaperGrainOverlay from "$lib/comp/rox-page/assets/PaperGrainOverlay.svelte";
 	import BackgroundAtmosphere from "$lib/comp/rox-page/assets/BackgroundAtmosphere.svelte";
 	import PageTurnOverlay from "$lib/comp/rox-page/assets/PageTurnOverlay.svelte";
-	import IndexTabsRail from "$lib/comp/rox-page/assets/IndexTabsRail.svelte";
 	import { PaintDrops, CursorTool } from "$lib/effects";
 	import ToolRack from "$lib/decor/ToolRack.svelte";
 	import PaperTray from "$lib/decor/PaperTray.svelte";
@@ -32,6 +36,7 @@
 
 	onMount(() => {
 		registerServiceWorker();
+		setupScrollManager();
 
 		// Defer loading of decorative components
 		deferUntilIdle(() => {
@@ -62,6 +67,9 @@
 </svelte:head>
 
 <div class="app-shell">
+	<!-- Scroll progress indicator -->
+	<ScrollProgressBar />
+	
 	{#if showBackgroundAtmosphere}
 		<BackgroundAtmosphere />
 	{/if}
@@ -74,9 +82,10 @@
 	{#if showPageTurnOverlay}
 		<PageTurnOverlay />
 	{/if}
-	{#if page.url.pathname === '/'}
-		<IndexTabsRail />
-	{/if}
+	
+	<!-- Primary navigation rail (handles all pages internally) -->
+	<IndexTabsRail />
+	
 	{#if showPaintDrops}
 		<PaintDrops />
 	{/if}

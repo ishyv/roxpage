@@ -12,6 +12,7 @@
   import { reveal } from "$lib/motion/reveal";
   import { SketchLine, BrushSwipe, PaletteStrip, MarginNote } from "$lib/effects";
   import PlayingCardFrame from "$lib/ui/PlayingCardFrame.svelte";
+  import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
 
   const ASSETS_DIR = "\\rox_page_assets\\";
   const PORTRAITS_SRC = [`${ASSETS_DIR}portrait_1.png`, `${ASSETS_DIR}portrait_2.png`, `${ASSETS_DIR}portrait_3.png`];
@@ -104,6 +105,9 @@
 </script>
 
 <section id="hero" class="hero-section {className}">
+  <!-- Section decor background layer -->
+  <SectionDecor variant="hero" />
+
   <!-- Binder holes on left edge -->
   <div class="binder-holes-decoration" aria-hidden="true">
     {#each Array(6) as _, i}

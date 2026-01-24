@@ -1,6 +1,7 @@
 // Desk artifact components for the Character Sheet section
 export { default as CharacterSheetPaper } from './CharacterSheetPaper.svelte';
 export { default as CanvasPaint } from './CanvasPaint.svelte';
+export { default as AboutBackdrop } from './AboutBackdrop.svelte';
 export { default as FramedCharacterArt } from './FramedCharacterArt.svelte';
 export { default as DeskClockBadge } from './DeskClockBadge.svelte';
 export { default as FujoBadge } from './FujoBadge.svelte';

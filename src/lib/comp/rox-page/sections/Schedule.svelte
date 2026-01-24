@@ -2,6 +2,7 @@
   import { reveal } from "$lib/motion/reveal";
   import { SketchLine, MarginNote } from "$lib/effects";
   import ScheduleLegendTag from "./ScheduleLegendTag.svelte";
+  import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
 
   interface StreamSlot {
     title: string;
@@ -91,6 +92,9 @@
 </script>
 
 <section id="schedule" class="schedule-section {className}" style="view-transition-name: section-schedule">
+  <!-- Section decor background layer -->
+  <SectionDecor variant="schedule" />
+
   <div class="schedule-container">
     <!-- Planner header -->
     <div class="planner-header" use:reveal={{ delay: 100 }}>
@@ -212,6 +216,7 @@
     padding: 4rem 1rem;
     background: var(--color-paper-warm);
     position: relative;
+    overflow: hidden;
   }
 
   .schedule-container {
