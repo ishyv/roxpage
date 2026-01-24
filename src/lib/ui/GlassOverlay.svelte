@@ -126,9 +126,14 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 10;
+    z-index: 1;
     overflow: hidden;
     border-radius: inherit;
+    
+    /* Frosted glass effect */
+    backdrop-filter: blur(3px) saturate(1.2);
+    -webkit-backdrop-filter: blur(6px) saturate(1.2);
+    background: rgba(255, 255, 255, calc(0.15 * var(--intensity)));
   }
 
   /* Glass highlight - diagonal light catch */
