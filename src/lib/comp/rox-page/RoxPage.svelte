@@ -2,20 +2,6 @@
   import { onMount } from "svelte";
   import gsap from "gsap";
 
-  // Assets
-  import PaperGrainOverlay from "./assets/PaperGrainOverlay.svelte";
-  import BackgroundAtmosphere from "./assets/BackgroundAtmosphere.svelte";
-  import PageTurnOverlay from "./assets/PageTurnOverlay.svelte";
-  import IndexTabsRail from "./assets/IndexTabsRail.svelte";
-  
-  // Effects
-  import { PaintDrops, CursorTool } from "$lib/effects";
-
-  // Decor
-  import ToolRack from "$lib/decor/ToolRack.svelte";
-  import PaperTray from "$lib/decor/PaperTray.svelte";
-  import LightSweep from "$lib/decor/LightSweep.svelte";
-
   // Layout
   import BookSpread from "./BookSpread.svelte";
 
@@ -26,7 +12,7 @@
   import About from "./sections/About.svelte";
   import Lore from "./sections/Lore.svelte";
   import Schedule from "./sections/Schedule.svelte";
-  import Gallery from "./sections/Gallery.svelte";
+  import GalleryPreview from "$lib/features/gallery/GalleryPreview.svelte";
   import Links from "./sections/Links.svelte";
   import Footer from "./sections/Footer.svelte";
   import { uiState } from "./ui-state.svelte";
@@ -67,6 +53,7 @@
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+
     if (prefersReducedMotion) return;
 
     // Scroll reveal animations
@@ -105,17 +92,7 @@
   />
 </svelte:head>
 
-  <div class="rox-page {className}">
-  <BackgroundAtmosphere />
-  <LightSweep intensity="medium" warmth="warm" durationMs={14000} />
-  <ToolRack />
-  <PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
-  <PaperGrainOverlay opacity={0.25} />
-  <PageTurnOverlay />
-  <IndexTabsRail />
-  <PaintDrops />
-  <CursorTool />
-
+<div class="rox-page {className}">
   <Nav />
   <UtilityBar 
     isPaperTrayExpanded={uiState.isPaperTrayExpanded} 
@@ -145,9 +122,9 @@
       />
     </div>
 
-    <BookSpread class="gallery-spread">
-      <Gallery items={galleryItems.length ? galleryItems : undefined} />
-    </BookSpread>
+    <div class="reveal-section">
+      <GalleryPreview items={galleryItems.length ? galleryItems : []} maxItems={4} />
+    </div>
 
     <div class="reveal-section">
       <Links />
@@ -159,24 +136,9 @@
 
 <style>
   .rox-page {
-    min-height: 100svh;
-    background: var(--color-paper);
     font-family: var(--font-family-sans);
     color: var(--color-text);
     position: relative;
-  }
-
-  /* Fallback for older Safari versions that don't support svh */
-  @supports not (min-height: 100svh) {
-    .rox-page {
-      min-height: 100vh;
-    }
-  }
-
-  @media (max-width: 768px) {
-    .rox-page {
-      background: transparent;
-    }
   }
 
   main {

@@ -6,6 +6,7 @@
 - Deployed on Vercel
 
 ## Implementation preferences
+
 - Keep it maintainable: CSS + SVG + small Svelte components
 - Avoid heavy 3D / canvas libs unless explicitly requested
 - Follow existing patterns in the codebase (layers, z-index utilities, motion helpers)

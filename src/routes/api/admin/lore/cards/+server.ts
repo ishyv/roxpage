@@ -4,14 +4,14 @@ import { requireAdminAuth } from '$lib/server/auth';
 import { getAllCardsAdmin } from '$lib/server/lore';
 
 export const GET: RequestHandler = async (event) => {
-    const authError = requireAdminAuth(event);
-    if (authError) return authError;
+	const authError = requireAdminAuth(event);
+	if (authError) return authError;
 
-    try {
-        const cards = await getAllCardsAdmin();
-        return json({ cards });
-    } catch (error) {
-        console.error('Error fetching lore cards:', error);
-        return json({ error: 'Failed to fetch lore cards' }, { status: 500 });
-    }
+	try {
+		const cards = await getAllCardsAdmin();
+		return json({ cards });
+	} catch (error) {
+		console.error('Error fetching lore cards:', error);
+		return json({ error: 'Failed to fetch lore cards' }, { status: 500 });
+	}
 };

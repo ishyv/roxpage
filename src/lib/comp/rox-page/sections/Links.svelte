@@ -1,15 +1,13 @@
 <script lang="ts">
-  import Fa from "svelte-fa";
   import { reveal } from "$lib/motion/reveal";
   import { MarginNote } from "$lib/effects";
   import LinkCard from "$lib/ui/LinkCard.svelte";
+  import RivalSocial from "$lib/ui/RivalSocial.svelte";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
   import {
     faDiscord,
-    faTwitter,
     faTwitch,
     faYoutube,
-    faInstagram,
   } from "@fortawesome/free-brands-svg-icons";
   import { faCoffee } from "@fortawesome/free-solid-svg-icons";
   import type { IconDefinition } from "@fortawesome/free-brands-svg-icons";
@@ -23,6 +21,8 @@
   interface Props {
     title?: string;
     links?: SocialLink[];
+    twitterUrl?: string;
+    blueskyUrl?: string;
     class?: string;
   }
 
@@ -40,19 +40,9 @@
         icon: faYoutube,
       },
       {
-        label: "Twitter",
-        url: "https://twitter.com/roxxannexp",
-        icon: faTwitter,
-      },
-      {
         label: "Discord",
         url: "https://discord.com/invite/YJgjHhy3b2",
         icon: faDiscord,
-      },
-      {
-        label: "Instagram",
-        url: "https://www.instagram.com/roxxannexp/",
-        icon: faInstagram,
       },
       {
         label: "Cookie Tip Jar (Ko-fi)",
@@ -60,6 +50,8 @@
         icon: faCoffee,
       },
     ],
+    twitterUrl = "https://twitter.com/roxxannexp",
+    blueskyUrl = "https://bsky.app/profile/roxxannexp.bsky.social",
     class: className = "",
   }: Props = $props();
 </script>
@@ -105,6 +97,14 @@
           />
         </div>
       {/each}
+      
+      <!-- Twitter vs Bluesky rivalry artifact -->
+      <div 
+        class="link-wrapper"
+        use:reveal={{ delay: 200 + (links.length * 50), scale: 0.9, duration: 400 }}
+      >
+        <RivalSocial {twitterUrl} {blueskyUrl} />
+      </div>
     </div>
     
     <!-- Scribble margin note -->

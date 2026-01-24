@@ -3,16 +3,16 @@ import type { RequestHandler } from './$types';
 import { getLatestPublished } from '$lib/server/schedules';
 
 export const GET: RequestHandler = async () => {
-    try {
-        const schedule = await getLatestPublished();
-        
-        if (!schedule) {
-            return json({ error: 'No published schedule found' }, { status: 404 });
-        }
-        
-        return json(schedule);
-    } catch (error) {
-        console.error('Error fetching latest schedule:', error);
-        return json({ error: 'Internal server error' }, { status: 500 });
-    }
+	try {
+		const schedule = await getLatestPublished();
+
+		if (!schedule) {
+			return json({ error: 'No published schedule found' }, { status: 404 });
+		}
+
+		return json(schedule);
+	} catch (error) {
+		console.error('Error fetching latest schedule:', error);
+		return json({ error: 'Internal server error' }, { status: 500 });
+	}
 };

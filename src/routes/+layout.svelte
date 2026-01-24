@@ -1,22 +1,111 @@
 <script>
+	import { onMount } from 'svelte';
+	import { onNavigate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { browser } from '$app/environment';
 	import '../tufte.css';
 	import '../app.css';
 	import favicon from '$lib/assets/rox_icon.jpeg';
 	import BrushCursor from '$lib/decor/BrushCursor.svelte';
-	import { setupViewTransitions } from '$lib/ux/view-transitions';
-	import { setupScrollManager } from '$lib/ux/scroll/scroll-manager';
+	import { registerServiceWorker } from '$lib/utils/sw-registration';
+	import { deferUntilIdle } from "$lib/utils/defer";
 
-	// Initialize view transitions and scroll manager
-	setupViewTransitions();
-	setupScrollManager();
+	// Decorative components from RoxPage
+	import PaperGrainOverlay from "$lib/comp/rox-page/assets/PaperGrainOverlay.svelte";
+	import BackgroundAtmosphere from "$lib/comp/rox-page/assets/BackgroundAtmosphere.svelte";
+	import PageTurnOverlay from "$lib/comp/rox-page/assets/PageTurnOverlay.svelte";
+	import IndexTabsRail from "$lib/comp/rox-page/assets/IndexTabsRail.svelte";
+	import { PaintDrops, CursorTool } from "$lib/effects";
+	import ToolRack from "$lib/decor/ToolRack.svelte";
+	import PaperTray from "$lib/decor/PaperTray.svelte";
+	import LightSweep from "$lib/decor/LightSweep.svelte";
+	import { uiState } from "$lib/comp/rox-page/ui-state.svelte";
 
 	let { children } = $props();
+
+	// Deferred decorative components state
+	let showBackgroundAtmosphere = $state(false);
+	let showPageTurnOverlay = $state(false);
+	let showToolRack = $state(false);
+	let showPaintDrops = $state(false);
+	let showCursorTool = $state(false);
+
+	onMount(() => {
+		registerServiceWorker();
+
+		// Defer loading of decorative components
+		deferUntilIdle(() => {
+			showBackgroundAtmosphere = true;
+			showPageTurnOverlay = true;
+			showToolRack = true;
+			showPaintDrops = true;
+			showCursorTool = true;
+		}, 500);
+	});
+
+	// Global view transitions navigation wrapper
+	onNavigate((navigation) => {
+		if (!browser) return;
+		if (!document.startViewTransition) return;
+		
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
+	});
 </script>
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<BrushCursor />
+<div class="app-shell">
+	{#if showBackgroundAtmosphere}
+		<BackgroundAtmosphere />
+	{/if}
+	<LightSweep intensity="medium" warmth="warm" durationMs={14000} />
+	{#if showToolRack}
+		<ToolRack />
+	{/if}
+	<PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
+	<PaperGrainOverlay opacity={0.25} />
+	{#if showPageTurnOverlay}
+		<PageTurnOverlay />
+	{/if}
+	{#if page.url.pathname === '/'}
+		<IndexTabsRail />
+	{/if}
+	{#if showPaintDrops}
+		<PaintDrops />
+	{/if}
+	{#if showCursorTool}
+		<CursorTool />
+	{/if}
 
-{@render children?.()}
+	<BrushCursor />
+
+	{@render children?.()}
+</div>
+
+<style>
+	.app-shell {
+		min-height: 100svh;
+		background: var(--color-paper);
+		position: relative;
+	}
+
+	/* Fallback for older Safari versions that don't support svh */
+	@supports not (min-height: 100svh) {
+		.app-shell {
+			min-height: 100vh;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.app-shell {
+			background: transparent;
+		}
+	}
+</style>
