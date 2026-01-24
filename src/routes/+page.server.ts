@@ -12,7 +12,7 @@ const DEFAULT_SCHEDULE: Omit<
 > = {
 	weekStartISO: '',
 	timezone: 'GMT+8',
-	accuracyRate: 0.75,
+	accuracyRate: 0.69,
 	approxSpawnText: 'Mon / Wed / Thu · Around 9PM GMT+8',
 	status: 'published',
 	days: [

@@ -152,61 +152,199 @@
   }
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div 
-  class="nav-rail-wrapper"
-  class:visible={isVisible}
-  class:expanded={isExpanded}
-  class:mobile={isMobile}
-  bind:this={railElement}
-  onmouseenter={handleMouseEnter}
-  onmouseleave={handleMouseLeave}
-  onkeydown={handleKeyDown}
-  role="group"
-  aria-label="Navigation controls"
->
-<nav
-  class="nav-rail"
-  aria-label="Page navigation"
->
-  <!-- Mobile expand affordance -->
-  {#if isMobile}
-    <button
-      class="rail-toggle"
-      onclick={handleRailClick}
-      aria-expanded={isExpanded}
-      aria-label={isExpanded ? "Collapse navigation" : "Expand navigation"}
-    >
-      <span class="toggle-icon" class:rotated={isExpanded}>
-        ◀
-      </span>
-    </button>
-  {/if}
-
-  <div class="rail-tabs">
-    {#each NAV_SECTIONS as section (section.id)}
-      {@const active = isActive(section)}
-      <a
-        href={isIndexPage ? section.anchor : `/${section.anchor}`}
-        class="rail-tab"
-        class:active
-        onclick={(e) => handleNavClick(e, section)}
-        aria-current={active ? "page" : undefined}
-        tabindex={isVisible ? 0 : -1}
+<!-- Desktop: Show minimized rail that expands on hover -->
+<!-- Mobile: Show only a slim handle, NOT the minimized rail -->
+{#if isMobile}
+  <!-- Mobile: Slim handle that opens expanded nav -->
+  <button
+    class="mobile-nav-handle"
+    class:visible={isVisible && !isExpanded}
+    onclick={(e) => { e.stopPropagation(); isExpanded = true; }}
+    aria-label="Open navigation"
+    aria-expanded={isExpanded}
+  >
+    <span class="handle-inner">
+      <svg 
+        class="handle-icon" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        stroke-width="2" 
+        stroke-linecap="round" 
+        stroke-linejoin="round"
+        aria-hidden="true"
       >
-        <span class="tab-icon">{section.icon}</span>
-        <span class="tab-label font-sans">{section.label}</span>
-        {#if active}
-          <span class="active-indicator" aria-hidden="true"></span>
-        {/if}
-      </a>
-    {/each}
+        <!-- Left-pointing chevron (to open/expand) -->
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
+    </span>
+  </button>
+
+  <!-- Mobile: Expanded panel (shown when isExpanded) -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <div 
+    class="nav-rail-wrapper mobile"
+    class:visible={isVisible}
+    class:expanded={isExpanded}
+    bind:this={railElement}
+    onkeydown={handleKeyDown}
+    role="group"
+    aria-label="Navigation controls"
+  >
+    <nav class="nav-rail" aria-label="Page navigation">
+      <!-- Close arrow on left side, matching handle design -->
+      <button
+        class="rail-close-arrow"
+        onclick={() => isExpanded = false}
+        aria-label="Close navigation"
+      >
+        <span class="arrow-inner">
+          <svg 
+            class="arrow-icon" 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            stroke="currentColor" 
+            stroke-width="2" 
+            stroke-linecap="round" 
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <!-- Right-pointing chevron (to close/hide) -->
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </span>
+      </button>
+
+      <div class="rail-tabs">
+        {#each NAV_SECTIONS as section (section.id)}
+          {@const active = isActive(section)}
+          <a
+            href={isIndexPage ? section.anchor : `/${section.anchor}`}
+            class="rail-tab"
+            class:active
+            onclick={(e) => handleNavClick(e, section)}
+            aria-current={active ? "page" : undefined}
+            tabindex={isExpanded ? 0 : -1}
+          >
+            <span class="tab-icon">{section.icon}</span>
+            <span class="tab-label font-sans">{section.label}</span>
+            {#if active}
+              <span class="active-indicator" aria-hidden="true"></span>
+            {/if}
+          </a>
+        {/each}
+      </div>
+    </nav>
   </div>
-</nav>
-</div>
+{:else}
+  <!-- Desktop: Original rail behavior with hover expand -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <div 
+    class="nav-rail-wrapper"
+    class:visible={isVisible}
+    class:expanded={isExpanded}
+    bind:this={railElement}
+    onmouseenter={handleMouseEnter}
+    onmouseleave={handleMouseLeave}
+    onkeydown={handleKeyDown}
+    role="group"
+    aria-label="Navigation controls"
+  >
+    <nav class="nav-rail" aria-label="Page navigation">
+      <div class="rail-tabs">
+        {#each NAV_SECTIONS as section (section.id)}
+          {@const active = isActive(section)}
+          <a
+            href={isIndexPage ? section.anchor : `/${section.anchor}`}
+            class="rail-tab"
+            class:active
+            onclick={(e) => handleNavClick(e, section)}
+            aria-current={active ? "page" : undefined}
+            tabindex={isVisible ? 0 : -1}
+          >
+            <span class="tab-icon">{section.icon}</span>
+            <span class="tab-label font-sans">{section.label}</span>
+            {#if active}
+              <span class="active-indicator" aria-hidden="true"></span>
+            {/if}
+          </a>
+        {/each}
+      </div>
+    </nav>
+  </div>
+{/if}
 
 <style>
-  /* Wrapper handles positioning and visibility */
+  /* =========================================
+     MOBILE NAV HANDLE (slim pill on side)
+     ========================================= */
+  .mobile-nav-handle {
+    position: fixed;
+    right: calc(4px + env(safe-area-inset-right, 0px));
+    top: 50%;
+    transform: translateY(-50%) translateX(20px);
+    z-index: 90;
+    opacity: 0;
+    visibility: hidden;
+    transition: 
+      opacity 0.3s ease,
+      visibility 0.3s ease,
+      transform 0.3s ease;
+    
+    /* Hitbox: 48x48 for touch friendliness */
+    width: 48px;
+    height: 80px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .mobile-nav-handle.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .handle-inner {
+    /* Visual handle: slim pill */
+    width: 14px;
+    height: 64px;
+    background: var(--color-paper, #faf8f5);
+    border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    box-shadow: 
+      -2px 2px 8px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 
+      background 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .mobile-nav-handle:active .handle-inner {
+    background: var(--color-paper-edge, #f0ece6);
+    box-shadow: 
+      -1px 1px 4px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .handle-icon {
+    width: 10px;
+    height: 10px;
+    color: var(--color-ink-muted, #666);
+    opacity: 0.7;
+  }
+
+  /* =========================================
+     DESKTOP RAIL WRAPPER
+     ========================================= */
   .nav-rail-wrapper {
     position: fixed;
     right: 12px;
@@ -227,16 +365,33 @@
     transform: translateY(-50%) translateX(0);
   }
 
-  /* Mobile positioning - respect safe area */
+  /* =========================================
+     MOBILE EXPANDED PANEL
+     ========================================= */
   .nav-rail-wrapper.mobile {
     right: max(8px, env(safe-area-inset-right, 8px));
-    bottom: max(80px, calc(env(safe-area-inset-bottom, 20px) + 60px));
-    top: auto;
-    transform: translateX(0);
+    /* Center vertically to match handle position */
+    top: 50%;
+    bottom: auto;
+    transform: translate(100%, -50%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
   }
 
   .nav-rail-wrapper.mobile.visible {
-    transform: translateX(0);
+    /* Still hidden by default even when scrolled (only handle shows) */
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(100%, -50%);
+    pointer-events: none;
+  }
+
+  .nav-rail-wrapper.mobile.expanded {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+    pointer-events: auto;
   }
 
   /* Nav element is just a wrapper */
@@ -244,6 +399,9 @@
     display: contents;
   }
 
+  /* =========================================
+     RAIL TABS (shared)
+     ========================================= */
   .rail-tabs {
     display: flex;
     flex-direction: column;
@@ -276,42 +434,64 @@
     pointer-events: auto;
   }
 
-  /* Mobile toggle button */
-  .rail-toggle {
+  /* =========================================
+     MOBILE CLOSE ARROW (left side)
+     ========================================= */
+  .rail-close-arrow {
     position: absolute;
     left: -32px;
     top: 50%;
     transform: translateY(-50%);
-    width: 28px;
-    height: 48px;
-    background: var(--color-paper);
-    border: 1px solid var(--color-border);
-    border-right: none;
-    border-radius: 6px 0 0 6px;
+    z-index: 5;
+    
+    /* Hitbox for touch friendliness */
+    width: 48px;
+    height: 64px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .arrow-inner {
+    /* Visual arrow: slim pill matching handle */
+    width: 14px;
+    height: 64px;
+    background: var(--color-paper, #faf8f5);
+    border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 
+      2px 2px 8px rgba(0, 0, 0, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
-    transition: background 0.2s ease;
+    transition: 
+      background 0.2s ease,
+      box-shadow 0.2s ease;
   }
 
-  .rail-toggle:hover {
-    background: var(--color-paper-edge);
+  .rail-close-arrow:active .arrow-inner {
+    background: var(--color-paper-edge, #f0ece6);
+    box-shadow: 
+      1px 1px 4px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
   }
 
-  .toggle-icon {
-    font-size: 0.75rem;
-    color: var(--color-ink-muted);
-    transition: transform 0.25s ease;
-    display: inline-block;
+  .arrow-icon {
+    width: 10px;
+    height: 10px;
+    color: var(--color-ink-muted, #666);
+    opacity: 0.7;
   }
 
-  .toggle-icon.rotated {
-    transform: rotate(180deg);
-  }
-
-  /* Individual tab */
+  /* =========================================
+     RAIL TAB (shared)
+     ========================================= */
   .rail-tab {
     display: flex;
     align-items: center;
@@ -320,6 +500,7 @@
     text-decoration: none;
     color: var(--color-ink-muted);
     border-radius: 6px;
+    outline: none; /* Remove default browser outline */
     transition: 
       width 0.25s var(--motion-ease-premium, cubic-bezier(0.4, 0, 0.2, 1)),
       background 0.2s ease,
@@ -392,8 +573,8 @@
     box-shadow: 0 0 6px var(--color-accent-coral, #e68a7c);
   }
 
-  /* Collapsed active dot indicator */
-  .nav-rail-wrapper:not(.expanded) .rail-tab.active .tab-icon::after {
+  /* Collapsed active dot indicator (desktop only) */
+  .nav-rail-wrapper:not(.expanded):not(.mobile) .rail-tab.active .tab-icon::after {
     content: '';
     position: absolute;
     right: -2px;
@@ -405,27 +586,36 @@
     box-shadow: 0 0 4px var(--color-accent-coral, #e68a7c);
   }
 
-  /* Mobile-specific styles */
+  /* =========================================
+     MOBILE-SPECIFIC OVERRIDES
+     ========================================= */
   .nav-rail-wrapper.mobile .rail-tabs {
     border-radius: 12px;
     padding: 8px;
+    width: 160px; /* Always expanded on mobile */
   }
 
   .nav-rail-wrapper.mobile .rail-tab {
     min-height: 48px; /* Larger touch targets on mobile */
+    width: 100%;
   }
 
-  .nav-rail-wrapper.mobile.expanded .rail-tabs {
-    width: 160px;
+  .nav-rail-wrapper.mobile .tab-label {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
   }
 
-  /* Reduced motion */
+  /* =========================================
+     REDUCED MOTION
+     ========================================= */
   @media (prefers-reduced-motion: reduce) {
     .nav-rail-wrapper,
+    .mobile-nav-handle,
     .rail-tabs,
     .rail-tab,
     .tab-label,
-    .toggle-icon {
+    .handle-inner {
       transition: none;
     }
   }

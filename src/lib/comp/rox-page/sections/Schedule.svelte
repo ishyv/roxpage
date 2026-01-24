@@ -3,6 +3,7 @@
   import { SketchLine, MarginNote } from "$lib/effects";
   import ScheduleLegendTag from "./ScheduleLegendTag.svelte";
   import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
+  import { downloadIcs, type WeekScheduleData } from "$lib/ics/build-week-ics";
 
   interface StreamSlot {
     title: string;
@@ -26,6 +27,7 @@
 
   interface Props {
     title?: string;
+    weekStartISO?: string;
     schedule?: ScheduleDay[];
     approxSpawnText?: string;
     accuracyRate?: number;
@@ -34,19 +36,22 @@
     class?: string;
   }
 
+  const DEFAULT_DAY_TITLE = "TBD"
+  
   let {
     title = "Weekly Planner",
+    weekStartISO = "",
     schedule = [
-      { dayLabel: "Monday", dateLabel: "—", slots: [{ title: "Chat Brainwash + Bad Games", time: "9:00 PM-ish", type: "chaos" }] },
-      { dayLabel: "Tuesday", dateLabel: "—", slots: [{ title: "Buffering IRL", time: "", type: "off" }] },
-      { dayLabel: "Wednesday", dateLabel: "—", slots: [{ title: "BL/Anime Art Crimes", time: "9:00 PM-ish", type: "art" }] },
-      { dayLabel: "Thursday", dateLabel: "—", slots: [{ title: "Lore? Maybe. Snacks? Yes.", time: "9:00 PM-ish", type: "yap" }] },
-      { dayLabel: "Friday", dateLabel: "—", slots: [{ title: "Patch Notes + Recovery", time: "", type: "off" }] },
-      { dayLabel: "Saturday", dateLabel: "—", slots: [{ title: "Side Quest Roulette", time: "", type: "off" }] },
-      { dayLabel: "Sunday", dateLabel: "—", slots: [{ title: "Cult Meeting Adjourned", time: "", type: "off" }] },
+      { dayLabel: "Monday", dateLabel: "—", slots: [{ title: DEFAULT_DAY_TITLE, time: "", type: "off" }] },
+      { dayLabel: "Tuesday", dateLabel: "—", slots: [{ title: DEFAULT_DAY_TITLE, time: "", type: "off" }] },
+      { dayLabel: "Wednesday", dateLabel: "—", slots: [{ title: DEFAULT_DAY_TITLE, time: "", type: "off" }] },
+      { dayLabel: "Thursday", dateLabel: "—", slots: [{ title: DEFAULT_DAY_TITLE, time: "", type: "off" }] },
+      { dayLabel: "Friday", dateLabel: "—", slots: [{ title: DEFAULT_DAY_TITLE, time: "", type: "off" }] },
+      { dayLabel: "Saturday", dateLabel: "—", slots: [{ title: DEFAULT_DAY_TITLE, time: "", type: "off" }] },
+      { dayLabel: "Sunday", dateLabel: "—", slots: [{ title: DEFAULT_DAY_TITLE, time: "", type: "off" }] },
     ],
     approxSpawnText = "Mon / Wed / Thu · Around 9PM GMT+8",
-    accuracyRate = 0.75,
+    accuracyRate = 0.69,
     timezone = "GMT+8",
     categories = [],
     class: className = "",
@@ -89,6 +94,25 @@
   // Split schedule into left (Mon-Wed) and right (Thu-Sun) pages
   const leftPageDays = $derived(schedule.slice(0, 3));
   const rightPageDays = $derived(schedule.slice(3, 7));
+
+  // Check if we have valid schedule data for ICS download
+  const canDownloadIcs = $derived(Boolean(weekStartISO && schedule.length > 0));
+
+  function handleAddToCalendar() {
+    if (!canDownloadIcs) return;
+    
+    const weekData: WeekScheduleData = {
+      weekStartISO,
+      timezone,
+      approxSpawnText,
+      days: schedule.map((day, i) => ({
+        ...day,
+        dow: day.dow ?? i
+      }))
+    };
+    
+    downloadIcs(weekData);
+  }
 </script>
 
 <section id="schedule" class="schedule-section {className}" style="view-transition-name: section-schedule">
@@ -109,93 +133,108 @@
     </div>
 
     <!-- Planner spread: two-page layout -->
-    <div class="planner-spread" use:reveal={{ delay: 200, y: 15 }}>
-      <!-- Spine/binding decoration -->
-      <div class="planner-spine" aria-hidden="true">
-        <div class="spine-rings">
-          {#each Array(5) as _}
-            <div class="spine-ring"></div>
-          {/each}
+    <div class="planner-spread-wrapper">
+      <div class="planner-spread" use:reveal={{ delay: 200, y: 15 }}>
+        <!-- Spine/binding decoration -->
+        <div class="planner-spine" aria-hidden="true">
+          <div class="spine-rings">
+            {#each Array(5) as _}
+              <div class="spine-ring"></div>
+            {/each}
+          </div>
+        </div>
+
+        <!-- Left page: Mon-Wed -->
+        <div class="planner-page page-left">
+          <div class="page-ruled-lines" aria-hidden="true"></div>
+          <div class="page-margin" aria-hidden="true"></div>
+          
+          <div class="page-days">
+            {#each leftPageDays as day, i}
+              <div 
+                class="day-row" 
+                class:off={day.slots[0]?.type === "off"}
+                class:stream-day={day.slots[0]?.type !== "off"}
+                use:reveal={{ delay: 300 + (i * 100), x: -10 }}
+              >
+                <div class="day-marker" style="--marker-color: {getCategoryColor(day.slots[0]?.type)}"></div>
+                <div class="day-info">
+                  <span class="day-label font-serif">{day.dayLabel}</span>
+                  <span class="day-date font-sans">{day.dateLabel ?? '—'}</span>
+                </div>
+                <div class="day-content">
+                  {#each day.slots as slot}
+                    {#if slot.type === "off"}
+                      <span class="slot-off font-sans">{slot.title}</span>
+                    {:else}
+                      <div class="slot-active">
+                        <span class="slot-time font-sans">{slot.time}</span>
+                        <span class="slot-title font-sans">{slot.title}</span>
+                      </div>
+                    {/if}
+                  {/each}
+                </div>
+              </div>
+            {/each}
+          </div>
+          
+          <!-- Scribble margin note -->
+          <MarginNote text="sleep schedule: 404" position="bottom-left" delay={600} />
+        </div>
+
+        <!-- Right page: Thu-Sun -->
+        <div class="planner-page page-right">
+          <div class="page-ruled-lines" aria-hidden="true"></div>
+          <div class="page-margin" aria-hidden="true"></div>
+          
+          <div class="page-days">
+            {#each rightPageDays as day, i}
+              <div 
+                class="day-row" 
+                class:off={day.slots[0]?.type === "off"}
+                class:stream-day={day.slots[0]?.type !== "off"}
+                use:reveal={{ delay: 400 + (i * 100), x: 10 }}
+              >
+                <div class="day-marker" style="--marker-color: {getCategoryColor(day.slots[0]?.type)}"></div>
+                <div class="day-info">
+                  <span class="day-label font-serif">{day.dayLabel}</span>
+                  <span class="day-date font-sans">{day.dateLabel ?? '—'}</span>
+                </div>
+                <div class="day-content">
+                  {#each day.slots as slot}
+                    {#if slot.type === "off"}
+                      <span class="slot-off font-sans">{slot.title}</span>
+                    {:else}
+                      <div class="slot-active">
+                        <span class="slot-time font-sans">{slot.time}</span>
+                        <span class="slot-title font-sans">{slot.title}</span>
+                      </div>
+                    {/if}
+                  {/each}
+                </div>
+              </div>
+            {/each}
+          </div>
+
+          <!-- Handwritten annotation -->
+          <div class="handwritten-note font-serif" use:reveal={{ delay: 800, rotate: -2 }}>
+            * Times approximate
+          </div>
         </div>
       </div>
 
-      <!-- Left page: Mon-Wed -->
-      <div class="planner-page page-left">
-        <div class="page-ruled-lines" aria-hidden="true"></div>
-        <div class="page-margin" aria-hidden="true"></div>
-        
-        <div class="page-days">
-          {#each leftPageDays as day, i}
-            <div 
-              class="day-row" 
-              class:off={day.slots[0]?.type === "off"}
-              class:stream-day={day.slots[0]?.type !== "off"}
-              use:reveal={{ delay: 300 + (i * 100), x: -10 }}
-            >
-              <div class="day-marker" style="--marker-color: {getCategoryColor(day.slots[0]?.type)}"></div>
-              <div class="day-info">
-                <span class="day-label font-serif">{day.dayLabel}</span>
-                <span class="day-date font-sans">{day.dateLabel ?? '—'}</span>
-              </div>
-              <div class="day-content">
-                {#each day.slots as slot}
-                  {#if slot.type === "off"}
-                    <span class="slot-off font-sans">{slot.title}</span>
-                  {:else}
-                    <div class="slot-active">
-                      <span class="slot-time font-sans">{slot.time}</span>
-                      <span class="slot-title font-sans">{slot.title}</span>
-                    </div>
-                  {/if}
-                {/each}
-              </div>
-            </div>
-          {/each}
-        </div>
-        
-        <!-- Scribble margin note -->
-        <MarginNote text="sleep schedule: 404" position="bottom-left" delay={600} />
-      </div>
-
-      <!-- Right page: Thu-Sun -->
-      <div class="planner-page page-right">
-        <div class="page-ruled-lines" aria-hidden="true"></div>
-        <div class="page-margin" aria-hidden="true"></div>
-        
-        <div class="page-days">
-          {#each rightPageDays as day, i}
-            <div 
-              class="day-row" 
-              class:off={day.slots[0]?.type === "off"}
-              class:stream-day={day.slots[0]?.type !== "off"}
-              use:reveal={{ delay: 400 + (i * 100), x: 10 }}
-            >
-              <div class="day-marker" style="--marker-color: {getCategoryColor(day.slots[0]?.type)}"></div>
-              <div class="day-info">
-                <span class="day-label font-serif">{day.dayLabel}</span>
-                <span class="day-date font-sans">{day.dateLabel ?? '—'}</span>
-              </div>
-              <div class="day-content">
-                {#each day.slots as slot}
-                  {#if slot.type === "off"}
-                    <span class="slot-off font-sans">{slot.title}</span>
-                  {:else}
-                    <div class="slot-active">
-                      <span class="slot-time font-sans">{slot.time}</span>
-                      <span class="slot-title font-sans">{slot.title}</span>
-                    </div>
-                  {/if}
-                {/each}
-              </div>
-            </div>
-          {/each}
-        </div>
-
-        <!-- Handwritten annotation -->
-        <div class="handwritten-note font-serif" use:reveal={{ delay: 800, rotate: -2 }}>
-          * Times approximate
-        </div>
-      </div>
+      <!-- Add to Calendar bookmark tab (desktop & mobile) -->
+      {#if canDownloadIcs}
+        <button
+          class="calendar-tab"
+          onclick={handleAddToCalendar}
+          aria-label="Add schedule to calendar"
+          title="Download .ics file"
+        >
+          <span class="calendar-tab-icon" aria-hidden="true">📅</span>
+          <span class="calendar-tab-text font-sans">Add to calendar</span>
+        </button>
+      {/if}
     </div>
 
     <!-- Legend -->
@@ -545,6 +584,124 @@
 
     .page-right {
       padding-left: 2.5rem;
+    }
+  }
+
+  /* Planner spread wrapper - positions the calendar tab */
+  .planner-spread-wrapper {
+    position: relative;
+  }
+
+  /* Unified Calendar Bookmark Tab (Desktop & Mobile) */
+  .calendar-tab {
+    position: absolute;
+    right: 1rem;
+    bottom: -38px;
+    
+    /* Bookmark-style accent background */
+    padding: 0.5rem 0.875rem;
+    background: linear-gradient(
+      to bottom,
+      hsl(48, 85%, 88%),
+      hsl(48, 80%, 85%)
+    );
+    border: 1px solid hsl(48, 60%, 70%);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    
+    /* Subtle paper shadow with accent glow */
+    box-shadow: 
+      0 2px 4px rgba(0, 0, 0, 0.08),
+      inset 0 1px 2px rgba(255, 255, 255, 0.5),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.05);
+    
+    cursor: pointer;
+    transition: 
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.15s ease;
+    
+    z-index: 10;
+    
+    /* Horizontal layout */
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+  }
+
+  .calendar-tab:hover {
+    transform: translateY(3px);
+    background: linear-gradient(
+      to bottom,
+      hsl(48, 90%, 90%),
+      hsl(48, 85%, 87%)
+    );
+    box-shadow: 
+      0 4px 8px rgba(0, 0, 0, 0.12),
+      inset 0 1px 2px rgba(255, 255, 255, 0.6),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.05);
+  }
+
+  .calendar-tab:focus-visible {
+    outline: 2px solid hsl(48, 70%, 60%);
+    outline-offset: 2px;
+  }
+
+  .calendar-tab:active {
+    transform: translateY(1px);
+    box-shadow: 
+      0 1px 3px rgba(0, 0, 0, 0.1),
+      inset 0 1px 2px rgba(255, 255, 255, 0.4),
+      inset 0 -1px 1px rgba(0, 0, 0, 0.08);
+  }
+
+  .calendar-tab-text {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: hsl(48, 30%, 40%);
+    letter-spacing: 0.02em;
+    margin-left: 0.375rem;
+  }
+
+  .calendar-tab-icon {
+    display: inline;
+    font-size: 0.9rem;
+    filter: grayscale(0.2) brightness(0.9);
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 767px) {
+    .calendar-tab {
+      right: 0.75rem;
+      bottom: -36px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.65rem;
+    }
+
+    .calendar-tab-text {
+      font-size: 0.65rem;
+    }
+
+    .calendar-tab-icon {
+      font-size: 0.85rem;
+    }
+  }
+
+  /* Desktop refinements */
+  @media (min-width: 1024px) {
+    .calendar-tab {
+      right: 1.5rem;
+      padding: 0.625rem 1rem;
+    }
+
+    .calendar-tab-text {
+      font-size: 0.75rem;
+    }
+
+    .calendar-tab-icon {
+      font-size: 1rem;
     }
   }
 </style>
