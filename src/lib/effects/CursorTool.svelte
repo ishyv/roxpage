@@ -18,8 +18,10 @@
   let animationId: number;
   let lastTrailTime = 0;
 
+  let isPaused = $state(false);
+
   function update() {
-    if (!isEnabled || !isActive) {
+    if (!isEnabled || !isActive || isPaused) {
       animationId = requestAnimationFrame(update);
       return;
     }
@@ -65,6 +67,12 @@
     isEnabled = true;
     animationId = requestAnimationFrame(update);
 
+    // Handle visibility changes
+    const handleVisibilityChange = () => {
+      isPaused = document.visibilityState === 'hidden';
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     // Find interactive zones
     const zones = document.querySelectorAll('[data-cursor-tool]');
     zones.forEach((zone) => {
@@ -75,6 +83,7 @@
 
     return () => {
       cancelAnimationFrame(animationId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       zones.forEach((zone) => {
         zone.removeEventListener('mouseenter', handleMouseEnter);
         zone.removeEventListener('mouseleave', handleMouseLeave);

@@ -365,6 +365,19 @@ class PaperPhysicsEngine {
 			return;
 		}
 
+		// Skip all work when document is hidden (tab not visible)
+		if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+			this.lastTime = currentTime; // Reset to avoid huge delta on resume
+			this.rafId = requestAnimationFrame(this.loop);
+			return;
+		}
+
+		// Skip work if no bodies to simulate
+		if (this.bodies.size === 0) {
+			this.rafId = requestAnimationFrame(this.loop);
+			return;
+		}
+
 		const dt = Math.min((currentTime - this.lastTime) / 1000, 0.05); // Cap dt at 50ms
 		this.lastTime = currentTime;
 		this.windTime += dt;
@@ -374,7 +387,7 @@ class PaperPhysicsEngine {
 
 		const bodyArray = Array.from(this.bodies.values());
 
-		// Update each body
+		// Update each body only if not frozen
 		if (!this.frozen) {
 			bodyArray.forEach((body) => {
 				if (!body.dragging && !body.pinned) {

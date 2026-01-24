@@ -57,6 +57,7 @@
       let driftOffset = 0;
       let leftCycleH = 0;
       let rightCycleH = 0;
+      let isPaused = false;
 
       const updateHeights = () => {
         if (leftColumn) {
@@ -73,7 +74,16 @@
       setTimeout(updateHeights, 200);
       window.addEventListener("resize", updateHeights);
 
+      // Handle visibility changes
+      const handleVisibilityChange = () => {
+        isPaused = document.visibilityState === 'hidden';
+      };
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+
       const updatePositions = () => {
+        // Skip animation when tab is hidden
+        if (isPaused) return;
+        
         driftOffset += ATMOSPHERE_CONFIG.QUOTE_DRIFT_SPEED;
         const scrollY = window.scrollY;
 
@@ -96,6 +106,7 @@
       return () => {
         gsap.ticker.remove(updatePositions);
         window.removeEventListener("resize", updateHeights);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
       };
     }
   });

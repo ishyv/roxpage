@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
+	import { normalizedLerpFactor, isDocumentVisible } from '$lib/utils/performance';
 
 	// State
 	let isActive = $state(false);
@@ -9,6 +10,7 @@
 	let reducedMotion = $state(false);
 	let isOverInteractive = $state(false);
 	let isOverInput = $state(false);
+	let isPaused = $state(false);
 
 	// Position tracking
 	let mouseX = $state(0);
@@ -17,10 +19,11 @@
 	let displayedY = $state(0);
 	let displayedRotation = $state(-30);
 
-	// Movement tracking
+	// Movement tracking - now with last frame time for delta-time calculation
 	let prevX = 0;
 	let prevY = 0;
 	let prevTime = 0;
+	let lastFrameTime = 0;
 	let velocity = $state(0);
 	let angle = $state(0);
 
@@ -63,6 +66,11 @@
 	// SVG offset so tip is at cursor (brush tip at bottom-left area)
 	const tipOffsetX = 6;
 	const tipOffsetY = 28;
+
+	// Base lerp factors at 60fps - will be normalized for actual frame time
+	const BASE_POSITION_LERP = 0.25;
+	const BASE_ROTATION_LERP = 0.12;
+	const BASE_VELOCITY_DECAY = 0.1;
 
 	function lerp(a: number, b: number, t: number): number {
 		return a + (b - a) * t;
@@ -141,14 +149,37 @@
 
 		let animationId: number;
 
-		function animate() {
+		// Handle visibility changes to pause animation
+		function handleVisibilityChange() {
+			isPaused = document.visibilityState === 'hidden';
+			if (!isPaused) {
+				// Reset frame time to avoid huge delta on resume
+				lastFrameTime = performance.now();
+			}
+		}
+		document.addEventListener('visibilitychange', handleVisibilityChange);
+
+		function animate(currentTime: number) {
 			if (!isActive) {
 				animationId = requestAnimationFrame(animate);
 				return;
 			}
 
-			const lerpFactor = reducedMotion ? 1 : 0.25;
-			const rotationLerpFactor = reducedMotion ? 1 : 0.12;
+			// Skip animation when tab is hidden
+			if (isPaused) {
+				lastFrameTime = currentTime;
+				animationId = requestAnimationFrame(animate);
+				return;
+			}
+
+			// Calculate delta time for frame-rate independent animation
+			const deltaMs = lastFrameTime > 0 ? currentTime - lastFrameTime : 16.67;
+			lastFrameTime = currentTime;
+
+			// Use delta-time normalized lerp factors for consistent feel across refresh rates
+			const lerpFactor = reducedMotion ? 1 : normalizedLerpFactor(BASE_POSITION_LERP, deltaMs);
+			const rotationLerpFactor = reducedMotion ? 1 : normalizedLerpFactor(BASE_ROTATION_LERP, deltaMs);
+			const velocityDecay = normalizedLerpFactor(BASE_VELOCITY_DECAY, deltaMs);
 
 			displayedX = lerp(displayedX, mouseX, lerpFactor);
 			displayedY = lerp(displayedY, mouseY, lerpFactor);
@@ -163,8 +194,8 @@
 			}
 			displayedRotation = lerp(displayedRotation, targetRotation, rotationLerpFactor);
 
-			// Decay velocity when not moving
-			velocity = lerp(velocity, 0, 0.1);
+			// Decay velocity when not moving (also delta-time normalized)
+			velocity = lerp(velocity, 0, velocityDecay);
 
 			animationId = requestAnimationFrame(animate);
 		}
@@ -242,6 +273,7 @@
 			window.removeEventListener('pointerup', handlePointerUp);
 			document.documentElement.removeEventListener('pointerleave', handlePointerLeave);
 			document.documentElement.removeEventListener('pointerenter', handlePointerEnter);
+			document.removeEventListener('visibilitychange', handleVisibilityChange);
 			motionQuery.removeEventListener('change', handleMotionChange);
 			hoverQuery.removeEventListener('change', handleHoverChange);
 			styleEl.remove();

@@ -38,14 +38,27 @@
 		registerServiceWorker();
 		setupScrollManager();
 
-		// Defer loading of decorative components
+		// Staggered loading of decorative components to avoid startup jank
+		// Priority 1: Lightweight atmospheric effects (300ms)
 		deferUntilIdle(() => {
 			showBackgroundAtmosphere = true;
+		}, 300);
+
+		// Priority 2: Static overlays (500ms)
+		deferUntilIdle(() => {
 			showPageTurnOverlay = true;
+		}, 500);
+
+		// Priority 3: Desktop-only decorations (700ms)
+		deferUntilIdle(() => {
 			showToolRack = true;
+		}, 700);
+
+		// Priority 4: Animation-heavy effects (after main content is ready) (1000ms)
+		deferUntilIdle(() => {
 			showPaintDrops = true;
 			showCursorTool = true;
-		}, 500);
+		}, 1000);
 	});
 
 	// Global view transitions navigation wrapper

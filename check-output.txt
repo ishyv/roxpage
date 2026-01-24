@@ -1,42 +1,44 @@
+$ svelte-kit sync && svelte-check --tsconfig ./jsconfig.json
 Loading svelte-check in workspace: c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono
 Getting Svelte diagnostics...
 
 The following Vite config options will be overridden by SvelteKit:
   - publicDir
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:215:3
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:210:2
 [31mError[39m: Type 'RequestResult' is missing the following properties from type 'Response': headers, redirected, statusText, type, and 10 more. 
 [36masync function processWeekUpdate(item: WeekUpdateItem): Promise<Response> {
-  [35mreturn[36m await requestWithTimeout(
-    item.url,[39m
+	[35mreturn[36m await requestWithTimeout(
+		item.url,[39m
 
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:240:11
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:235:6
 [31mError[39m: Spread types may only be created from object types. 
-[36m          timezone: item.timezone,
-          [35m...item.payload[36m,
-        }),[39m
+[36m					timezone: item.timezone,
+					[35m...item.payload[36m
+				})[39m
 
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:247:31
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:242:29
 [31mError[39m: Property 'json' does not exist on type 'RequestResult'. 
-[36m    // Success! Extract server ID and map it
-    const data = await result.[35mjson[36m();
-    const serverId: string | undefined = data.id || data._id;[39m
+[36m		// Success! Extract server ID and map it
+		const data = await result.[35mjson[36m();
+		const serverId: string | undefined = data.id || data._id;[39m
 
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:256:5
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:251:3
 [31mError[39m: Type 'RequestResult' is missing the following properties from type 'Response': headers, redirected, statusText, type, and 10 more. 
-[36m    
-    [35mreturn[36m result;[39m
+[36m
+		[35mreturn[36m result;
+	} catch (err) {[39m
 
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:294:31
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:288:29
 [31mError[39m: Property 'json' does not exist on type 'RequestResult'. 
-[36m    );
-    const data = await result.[35mjson[36m();
-    if (Array.isArray(data)) {[39m
+[36m		const result = await requestWithTimeout(`/api/schedule/weeks`, { method: 'GET' }, 10000);
+		const data = await result.[35mjson[36m();
+		if (Array.isArray(data)) {[39m
 
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:309:3
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\admin\outbox-sync.ts[39m:303:2
 [31mError[39m: Type 'RequestResult' is missing the following properties from type 'Response': headers, redirected, statusText, type, and 10 more. 
 [36masync function processWeekPublish(item: WeekPublishItem): Promise<Response> {
-  [35mreturn[36m await requestWithTimeout(
-    `/api/admin/schedule/week/${encodeURIComponent(item.weekId)}/publish`,[39m
+	[35mreturn[36m await requestWithTimeout(
+		`/api/admin/schedule/week/${encodeURIComponent(item.weekId)}/publish`,[39m
 
 c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\comp\admin\GlossLabel.svelte[39m:59:3
 [33mWarn[39m: Unknown role 'text'
@@ -159,43 +161,26 @@ https://svelte.dev/e/a11y_no_static_element_interactions (svelte)
   <span class="inline-gloss" aria-hidden="true">{gloss}</span>
 </span>[36m[39m
 
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\decor\PaperTray.svelte[39m:401:9
-[33mWarn[39m: Visible, non-interactive elements with a click event must be accompanied by a keyboard event handler. Consider whether an interactive element such as `<button type="button">` or `<a>` might be more appropriate
-https://svelte.dev/e/a11y_click_events_have_key_events (svelte)
-[36m      {#each SCRAP_TEMPLATES as template (template.id)}
-        [35m<div 
-          class="tray-item"
-          data-template-id={template.id}
-          role="button"
-          tabindex="0"
-          aria-label="{isDesktop ? 'Drag' : 'Tap'} to create {template.label} scrap"
-          onclick={() => {!isDesktop && handleMobileScrapCreate(template)}}
-        >
-          <div 
-            class="item-preview"
-            style="
-              --clip: {THUMBNAIL_CLIPS[template.variant]};
-              --tint: {TINT_COLORS[template.tint]};
-            "
-          >
-            {#if template.showRules}
-              <div class="mini-rules"></div>
-            {/if}
-            {#if template.decoration === 'tape'}
-              <div class="mini-tape"></div>
-            {/if}
-          </div>
-          <span class="item-label">{template.label}</span>
-        </div>[36m
-      {/each}[39m
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\comp\decor\SectionDecor.svelte[39m:36:23
+[33mWarn[39m: This reference only captures the initial value of `variant`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+[36m  // Create seeded random based on variant + seed
+  const variantSeed = [35mvariant[36m.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  const rand = mulberry32(seed + variantSeed);[39m
 
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\decor\PaperTray.svelte[39m:195:17
-[31mError[39m: Property 'clearScraps' does not exist on type '{ $on?(type: string, callback: (e: any) => void): () => void; $set?(props: Partial<Props>): void; } & { addScrap: (scrap: Omit<ScrapData, "zIndex">) => ScrapData; ... 6 more ...; setWindStrength: (strength: number) => void; }'. (ts)
-[36m    if (canvasRef) {
-      canvasRef.[35mclearScraps[36m();
-    }[39m
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\comp\decor\SectionDecor.svelte[39m:37:27
+[33mWarn[39m: This reference only captures the initial value of `seed`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+[36m  const variantSeed = variant.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  const rand = mulberry32([35mseed[36m + variantSeed);[39m
 
-c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\comp\rox-page\sections\Hero.svelte[39m:27:7
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\comp\decor\StudioDoodles.svelte[39m:26:27
+[33mWarn[39m: This reference only captures the initial value of `seed`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+[36m
+  const rand = mulberry32([35mseed[36m);[39m
+
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\comp\rox-page\sections\Hero.svelte[39m:32:7
 [31mError[39m: Type '() => Promise<void>' is not assignable to type 'Callback'.
   Type 'Promise<void>' is not assignable to type 'void'. (ts)
 [36m      ease: "power2.out",
@@ -208,6 +193,20 @@ https://svelte.dev/e/state_referenced_locally (svelte)
 [36m  // Deterministic breathing duration
   const rng = seedrandom([35mid[36m);
   const breathDuration = rng() * 10 + ATMOSPHERE_CONFIG.ORNAMENT_BREATH_DURATION;[39m
+
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\features\gallery\GalleryPreview.svelte[39m:13:24
+[33mWarn[39m: This reference only captures the initial value of `items`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+[36m  // Show only the first few items (featured)
+  const previewItems = [35mitems[36m.slice(0, maxItems);
+</script>[39m
+
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\features\gallery\GalleryPreview.svelte[39m:13:39
+[33mWarn[39m: This reference only captures the initial value of `maxItems`. Did you mean to reference it inside a closure instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+[36m  // Show only the first few items (featured)
+  const previewItems = items.slice(0, [35mmaxItems[36m);
+</script>[39m
 
 c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\ui\LinkCard.svelte[39m:218:3
 [33mWarn[39m: Do not use empty rulesets (css)
@@ -270,6 +269,42 @@ c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\ui\LinkCard.svelte[3
 [36m      <div class="sketch-content">
         {#if icon} <span class="icon-pencil"><Fa {[35micon[36m} /></span> {/if}
         <span class="label-serif">{label}</span>[39m
+
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\decor\PaperTray.svelte[39m:401:9
+[33mWarn[39m: Visible, non-interactive elements with a click event must be accompanied by a keyboard event handler. Consider whether an interactive element such as `<button type="button">` or `<a>` might be more appropriate
+https://svelte.dev/e/a11y_click_events_have_key_events (svelte)
+[36m      {#each SCRAP_TEMPLATES as template (template.id)}
+        [35m<div 
+          class="tray-item"
+          data-template-id={template.id}
+          role="button"
+          tabindex="0"
+          aria-label="{isDesktop ? 'Drag' : 'Tap'} to create {template.label} scrap"
+          onclick={() => {!isDesktop && handleMobileScrapCreate(template)}}
+        >
+          <div 
+            class="item-preview"
+            style="
+              --clip: {THUMBNAIL_CLIPS[template.variant]};
+              --tint: {TINT_COLORS[template.tint]};
+            "
+          >
+            {#if template.showRules}
+              <div class="mini-rules"></div>
+            {/if}
+            {#if template.decoration === 'tape'}
+              <div class="mini-tape"></div>
+            {/if}
+          </div>
+          <span class="item-label">{template.label}</span>
+        </div>[36m
+      {/each}[39m
+
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\lib\decor\PaperTray.svelte[39m:195:17
+[31mError[39m: Property 'clearScraps' does not exist on type '{ $on?(type: string, callback: (e: any) => void): () => void; $set?(props: Partial<Props>): void; } & { addScrap: (scrap: Omit<ScrapData, "zIndex">) => ScrapData; ... 6 more ...; setWindStrength: (strength: number) => void; }'. (ts)
+[36m    if (canvasRef) {
+      canvasRef.[35mclearScraps[36m();
+    }[39m
 
 c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\routes\+page.svelte[39m:7:10
 [31mError[39m: The type 'readonly [{ readonly id: 0; readonly src: "/rox_page_assets/gallery/lg_rox_eat.jpg"; readonly alt: "Rox Eat"; readonly caption: "Rox Eat"; readonly size: "large"; }, { readonly id: 1; readonly src: "/rox_page_assets/gallery/lg_rox.jpg"; readonly alt: "Rox"; readonly caption: "Rox"; readonly size: "large"; }, ... 8 m...' is 'readonly' and cannot be assigned to the mutable type 'any[]'. (ts)
@@ -404,6 +439,12 @@ https://svelte.dev/e/a11y_label_has_associated_control (svelte)
           [35m<label>Timezone</label>[36m
           <input type="text" bind:value={cloneTimezone} placeholder="e.g. GMT+8 or UTC" />[39m
 
+c:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\[32msrc\routes\gallery\+page.svelte[39m:15:14
+[31mError[39m: The type 'readonly [{ readonly id: 0; readonly src: "/rox_page_assets/gallery/lg_rox_eat.jpg"; readonly alt: "Rox Eat"; readonly caption: "Rox Eat"; readonly size: "large"; }, { readonly id: 1; readonly src: "/rox_page_assets/gallery/lg_rox.jpg"; readonly alt: "Rox"; readonly caption: "Rox"; readonly size: "large"; }, ... 8 m...' is 'readonly' and cannot be assigned to the mutable type 'GalleryItem[]'. (ts)
+[36m
+<GalleryPage [35mitems[36m={data.galleryItems} />[39m
+
 ====================================
-[31msvelte-check found 17 errors and 15 warnings in 9 files
+[31msvelte-check found 18 errors and 20 warnings in 13 files
+error: script "check" exited with code 1
 [39m
