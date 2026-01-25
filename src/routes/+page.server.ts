@@ -124,7 +124,7 @@ export const load = async () => {
 //         else if (lowerName.startsWith('sm_')) size = 'small';
 
 //         // Infer caption from filename (remove prefix and extension)
-//         // e.g. mdh_rox_draw.jpg -> rox draw -> Rox Draw
+//         // e.g. mdh_rox_draw.webp -> rox draw -> Rox Draw
 //         let caption = filename.replace(/^(lg_|mdh_|mdv_|sm_)/i, '').replace(/\.[^/.]+$/, '').replace(/_/g, ' ');
 
 //         // Capitalize words

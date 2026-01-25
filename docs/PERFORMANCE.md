@@ -12,7 +12,7 @@ This document describes the performance optimizations and service worker caching
 - **Admin chunks**: `nodes/6.D49eTyN8.js` - 46.82 kB (14.69 kB gzipped)
 - **CSS bundle**: `3.Bb1vwS7r.css` - 111.04 kB (20.81 kB gzipped)
 - **Static assets**: 3.7M total
-- **Largest images**: portrait_2.jpg (640K), gallery/lg_rox.jpg (504K)
+- **Largest images**: portrait_2.jpg (640K), gallery/lg_rox.web (504K)
 
 ## Implementations
 
@@ -292,7 +292,7 @@ Potential next steps (not implemented):
 3. **Preload Critical Assets**:
 
    ```html
-   <link rel="preload" as="image" href="/hero-portrait.jpg" />
+   <link rel="preload" as="image" href="/hero-portrait.webp" />
    ```
 
 4. **Font Subsetting**: Only include needed font weights/characters

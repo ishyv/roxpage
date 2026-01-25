@@ -12,22 +12,22 @@
 
   let { class: className = '' }: Props = $props();
 
-  // Image panels - using gallery assets
+  // Image panels - using dedicated about section assets (optimized separately from gallery)
   const panels = [
     { 
-      src: '/rox_page_assets/gallery/lg_rox.jpg', 
+      src: '/rox_page_assets/about/panel_1.webp', 
       tint: 'rgba(76, 175, 80, 0.22)' // green-ish
     },
     { 
-      src: '/rox_page_assets/gallery/mdh_rox_draw.jpg', 
+      src: '/rox_page_assets/about/panel_2.webp', 
       tint: 'rgba(233, 30, 99, 0.18)' // pink/red-ish  
     },
     { 
-      src: '/rox_page_assets/gallery/mdh_rox_newell.jpg', 
+      src: '/rox_page_assets/about/panel_3.webp', 
       tint: 'rgba(33, 150, 243, 0.20)' // blue-ish
     },
     { 
-      src: '/rox_page_assets/gallery/sm_rox_maid.jpg', 
+      src: '/rox_page_assets/about/panel_4.webp', 
       tint: 'rgba(255, 152, 0, 0.18)' // warm brown/orange-ish
     }
   ];

@@ -88,7 +88,7 @@ function buildMockStatus(channel: string): TwitchStatus {
 		game: 'Just Chatting',
 		viewerCount: 420,
 		startedAt: new Date().toISOString(),
-		thumbnailUrl: '/rox_page_assets/main_banner.jpg'
+		thumbnailUrl: '/rox_page_assets/main_banner.webp'
 	};
 }
 

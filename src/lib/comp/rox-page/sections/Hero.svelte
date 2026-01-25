@@ -18,7 +18,8 @@
   import { PUBLIC_TWITCH_CHANNEL } from "$env/static/public";
 
   const ASSETS_DIR = "\\rox_page_assets\\";
-  const PORTRAITS_SRC = [`${ASSETS_DIR}portrait_1.png`, `${ASSETS_DIR}portrait_2.png`, `${ASSETS_DIR}portrait_3.png`];
+  const IMAGE_EXT = ".webp";
+  const PORTRAITS_SRC = [`${ASSETS_DIR}portrait_1${IMAGE_EXT}`, `${ASSETS_DIR}portrait_2${IMAGE_EXT}`, `${ASSETS_DIR}portrait_3${IMAGE_EXT}`];
   let currentPortraits = $state([...PORTRAITS_SRC]);
 
   async function handlePortraitClick() {
