@@ -1,7 +1,7 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
   import { MarginNote } from "$lib/effects";
-  import LinkCard from "$lib/ui/LinkCard.svelte";
+  import LinkArtifact from "$lib/ui/LinkArtifact.svelte";
   import RivalSocial from "$lib/ui/RivalSocial.svelte";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
   import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
@@ -11,17 +11,9 @@
     faYoutube,
   } from "@fortawesome/free-brands-svg-icons";
   import { faCoffee } from "@fortawesome/free-solid-svg-icons";
-  import type { IconDefinition } from "@fortawesome/free-brands-svg-icons";
-
-  interface SocialLink {
-    label: string;
-    url: string;
-    icon: IconDefinition | string;
-  }
 
   interface Props {
     title?: string;
-    links?: SocialLink[];
     twitterUrl?: string;
     blueskyUrl?: string;
     class?: string;
@@ -29,225 +21,339 @@
 
   let {
     title = "Find Me Here",
-    links = [
-      {
-        label: "Twitch",
-        url: "https://www.twitch.tv/roxxannexp",
-        icon: faTwitch,
-      },
-      {
-        label: "YouTube",
-        url: "https://www.youtube.com/@RoxxanneXP",
-        icon: faYoutube,
-      },
-      {
-        label: "Discord",
-        url: "https://discord.com/invite/YJgjHhy3b2",
-        icon: faDiscord,
-      },
-      {
-        label: "Cookie Tip Jar (Ko-fi)",
-        url: "https://ko-fi.com/roxxannexp",
-        icon: faCoffee,
-      },
-    ],
     twitterUrl = "https://twitter.com/roxxannexp",
     blueskyUrl = "https://bsky.app/profile/roxxannexp.bsky.social",
     class: className = "",
   }: Props = $props();
+
+  // Link data with assigned variants for intentional design
+  const artifacts = [
+    {
+      label: "Twitch",
+      url: "https://www.twitch.tv/roxxannexp",
+      icon: faTwitch,
+      variant: "polaroid" as const,
+      size: "large" as const,
+    },
+    {
+      label: "YouTube",
+      url: "https://www.youtube.com/@RoxxanneXP",
+      icon: faYoutube,
+      variant: "tornStrip" as const,
+      size: "large" as const,
+    },
+    {
+      label: "Discord",
+      url: "https://discord.com/invite/YJgjHhy3b2",
+      icon: faDiscord,
+      variant: "washi" as const,
+      size: "small" as const,
+    },
+    {
+      label: "Ko-fi",
+      url: "https://ko-fi.com/roxxannexp",
+      icon: faCoffee,
+      variant: "ticket" as const,
+      size: "small" as const,
+    },
+  ];
 </script>
 
-<section id="links" class="links-section {className} relative overflow-hidden" style="view-transition-name: section-links">
+<section id="links" class="links-section {className}" style="view-transition-name: section-links">
   <!-- Section decor background layer -->
   <SectionDecor variant="links" />
 
-  <!-- Glass Grid Backdrop -->
-  <div class="glass-grid-layer" aria-hidden="true">
-    <div class="grid-mesh"></div>
-    <div class="prismatic-beams"></div>
-  </div>
-
-  <!-- Rainbow Drips -->
-  <div class="drip-container" aria-hidden="true">
-    {#each Array(8) as _, i}
-      <div 
-        class="rainbow-drip" 
-        style="
-          --x: {10 + i * 12}%; 
-          --delay: {i * 0.4}s; 
-          --h: {100 + (i % 3) * 50}px;
-          --gradient: linear-gradient(to bottom, transparent, {['#ffb7b2', '#ffdac1', '#e2f0cb', '#b5ead7', '#c7ceea'][i % 5]});
-        "
-      ></div>
-    {/each}
-  </div>
-
   <OrnamentStamp id="links-ornament-cr" position="center-right" motif="inkRule" scale={1.8} rotation={90} opacity={0.03} offsetX="2%" />
   
-  <div class="links-container relative z-10">
+  <div class="links-container">
     <h2 class="links-title font-serif" use:reveal>{title}</h2>
 
-    <div class="links-grid">
-      {#each links as link, i}
-        <div 
-          class="link-wrapper"
-          use:reveal={{ delay: 200 + (i * 50), scale: 0.9, duration: 400 }}
-        >
-          <LinkCard 
-            label={link.label}
-            href={link.url}
-            icon={link.icon}
-            accent={i % 2 === 0 ? 'var(--color-accent-coral)' : 'var(--color-accent-blue)'}
-          />
-        </div>
-      {/each}
+    <!-- Pinboard backing surface -->
+    <div class="pinboard" use:reveal={{ delay: 100, y: 20 }}>
+      <!-- Board texture/decorations -->
+      <div class="board-texture" aria-hidden="true"></div>
+      <div class="board-corner-tape top-left" aria-hidden="true"></div>
+      <div class="board-corner-tape top-right" aria-hidden="true"></div>
       
-      <!-- Twitter vs Bluesky rivalry artifact -->
-      <div 
-        class="link-wrapper"
-        use:reveal={{ delay: 200 + (links.length * 50), scale: 0.9, duration: 400 }}
-      >
-        <RivalSocial {twitterUrl} {blueskyUrl} />
+      <!-- Pinboard grid layout -->
+      <div class="artifact-cluster">
+        <!-- Large artifacts: Twitch + YouTube -->
+        <div class="cluster-row primary-row">
+          {#each artifacts.slice(0, 2) as artifact, i}
+            <div 
+              class="artifact-slot slot-large"
+              use:reveal={{ delay: 200 + (i * 100), scale: 0.9 }}
+            >
+              <LinkArtifact 
+                label={artifact.label}
+                href={artifact.url}
+                icon={artifact.icon}
+                variant={artifact.variant}
+                size={artifact.size}
+              />
+            </div>
+          {/each}
+        </div>
+
+        <!-- Secondary row: Discord + Ko-fi + Rivalry -->
+        <div class="cluster-row secondary-row">
+          {#each artifacts.slice(2) as artifact, i}
+            <div 
+              class="artifact-slot slot-small"
+              use:reveal={{ delay: 400 + (i * 100), scale: 0.9 }}
+            >
+              <LinkArtifact 
+                label={artifact.label}
+                href={artifact.url}
+                icon={artifact.icon}
+                variant={artifact.variant}
+                size={artifact.size}
+              />
+            </div>
+          {/each}
+          
+          <!-- Twitter vs Bluesky rivalry -->
+          <div 
+            class="artifact-slot slot-rivalry"
+            use:reveal={{ delay: 600, scale: 0.9 }}
+          >
+            <RivalSocial {twitterUrl} {blueskyUrl} />
+          </div>
+        </div>
       </div>
+
+      <!-- Decorative pin heads -->
+      <div class="pin-head pin-1" aria-hidden="true"></div>
+      <div class="pin-head pin-2" aria-hidden="true"></div>
+      
+      <!-- Faint pencil mark -->
+      <div class="pencil-mark" aria-hidden="true"></div>
     </div>
     
     <!-- Scribble margin note -->
-    <MarginNote text="stalk responsibly ♡" position="bottom-right" delay={500} />
+    <MarginNote text="stalk responsibly ♡" position="bottom-right" delay={700} />
   </div>
 </section>
 
 <style>
   .links-section {
-    padding: 6rem 1.5rem;
+    padding: 5rem 1.5rem;
     background: var(--color-paper-edge);
     position: relative;
     z-index: 1;
     overflow: hidden;
   }
 
-  /* Glass Grid System */
-  .glass-grid-layer {
-    position: absolute;
-    inset: 1.5rem;
-    background: rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    border-radius: 20px;
-    z-index: 0;
-    overflow: hidden;
-    box-shadow: 
-      inset 0 0 40px rgba(255, 255, 255, 0.3),
-      0 12px 32px rgba(0, 0, 0, 0.04);
-  }
-
-  .grid-mesh {
-    position: absolute;
-    inset: 0;
-    background-image: 
-      linear-gradient(to right, rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
-    background-size: 40px 40px;
-    opacity: 0.5;
-  }
-
-  .prismatic-beams {
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 20% 30%, rgba(255, 183, 178, 0.1), transparent 40%),
-                radial-gradient(circle at 80% 70%, rgba(181, 234, 215, 0.1), transparent 40%);
-    filter: blur(40px);
-  }
-
-  /* Rainbow Drips Animation */
-  .drip-container {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .rainbow-drip {
-    position: absolute;
-    top: 0;
-    left: var(--x);
-    width: 3px;
-    height: var(--h);
-    background: var(--gradient);
-    opacity: 0.6;
-    border-radius: 0 0 100px 100px;
-    transform-origin: top;
-    animation: drip-flow 4s ease-in-out infinite alternate;
-    animation-delay: var(--delay);
-    filter: blur(0.5px);
-  }
-
-  @keyframes drip-flow {
-    0% { transform: scaleY(0.8) translateY(0); opacity: 0.3; }
-    100% { transform: scaleY(1.2) translateY(10px); opacity: 0.7; }
-  }
-
   .links-container {
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
-    text-align: center;
     position: relative;
+    z-index: 10;
   }
 
   .links-title {
-    font-size: 2.5rem;
+    font-size: 2.25rem;
     font-weight: 700;
     color: var(--color-ink);
-    margin: 0 0 4rem 0;
+    margin: 0 0 2.5rem 0;
     letter-spacing: -0.02em;
+    text-align: center;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
   }
 
-  .links-grid {
+  /* ========== PINBOARD BACKING ========== */
+  .pinboard {
+    position: relative;
+    background: linear-gradient(
+      145deg,
+      hsl(40, 30%, 92%) 0%,
+      hsl(38, 25%, 88%) 50%,
+      hsl(36, 28%, 90%) 100%
+    );
+    border: 1px solid hsl(35, 20%, 80%);
+    border-radius: 6px;
+    padding: 2.5rem 2rem;
+    box-shadow: 
+      0 4px 16px rgba(0, 0, 0, 0.08),
+      0 2px 4px rgba(0, 0, 0, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transform: rotate(-0.5deg);
+    overflow: visible;
+  }
+
+  /* Board texture (subtle grain) */
+  .board-texture {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+    opacity: 0.5;
+    pointer-events: none;
+    border-radius: 6px;
+  }
+
+  /* Corner tape decorations */
+  .board-corner-tape {
+    position: absolute;
+    width: 40px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    z-index: 5;
+  }
+
+  .board-corner-tape.top-left {
+    top: -6px;
+    left: 20px;
+    transform: rotate(-15deg);
+  }
+
+  .board-corner-tape.top-right {
+    top: -6px;
+    right: 20px;
+    transform: rotate(12deg);
+  }
+
+  /* ========== ARTIFACT CLUSTER LAYOUT ========== */
+  .artifact-cluster {
+    position: relative;
+    z-index: 2;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .cluster-row {
+    display: flex;
     justify-content: center;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .primary-row {
     gap: 2.5rem;
   }
-  
-  .link-wrapper {
+
+  .secondary-row {
+    gap: 1.25rem;
+  }
+
+  .artifact-slot {
+    position: relative;
     display: flex;
-    justify-content: center;
     align-items: center;
-    transition: transform 0.3s var(--transition-bounce);
+    justify-content: center;
   }
 
-  .link-wrapper:hover {
-    transform: scale(1.05) translateY(-5px);
+  .slot-large {
+    z-index: 3;
   }
 
+  .slot-small {
+    z-index: 2;
+  }
+
+  .slot-rivalry {
+    z-index: 1;
+  }
+
+  /* ========== DECORATIVE ELEMENTS ========== */
+  /* Push pin heads */
+  .pin-head {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: radial-gradient(circle at 30% 30%, 
+      hsl(0, 50%, 55%) 0%,
+      hsl(0, 45%, 45%) 50%,
+      hsl(0, 40%, 35%) 100%
+    );
+    border-radius: 50%;
+    box-shadow: 
+      0 2px 3px rgba(0, 0, 0, 0.2),
+      inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    z-index: 10;
+  }
+
+  .pin-1 {
+    top: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .pin-2 {
+    bottom: 1.5rem;
+    right: 2rem;
+    background: radial-gradient(circle at 30% 30%, 
+      hsl(210, 50%, 55%) 0%,
+      hsl(210, 45%, 45%) 50%,
+      hsl(210, 40%, 35%) 100%
+    );
+  }
+
+  /* Faint pencil mark */
+  .pencil-mark {
+    position: absolute;
+    bottom: 2rem;
+    left: 1.5rem;
+    width: 30px;
+    height: 1px;
+    background: linear-gradient(90deg, 
+      transparent 0%,
+      rgba(100, 100, 100, 0.15) 30%,
+      rgba(100, 100, 100, 0.2) 70%,
+      transparent 100%
+    );
+    transform: rotate(-8deg);
+  }
+
+  /* ========== RESPONSIVE ========== */
   @media (max-width: 768px) {
     .links-section {
       padding: 4rem 1rem;
     }
-    
-    .glass-grid-layer {
-      inset: 0.75rem;
+
+    .links-title {
+      font-size: 1.85rem;
+      margin-bottom: 2rem;
     }
 
-    .links-grid {
-      gap: 1.5rem;
+    .pinboard {
+      padding: 2rem 1.25rem;
+      transform: rotate(0deg);
     }
 
-    .rainbow-drip {
-      width: 2px;
-      opacity: 0.4;
+    .primary-row,
+    .secondary-row {
+      gap: 1rem;
+    }
+
+    .board-corner-tape {
+      width: 32px;
+      height: 12px;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .rainbow-drip {
-      animation: none !important;
+  @media (max-width: 480px) {
+    .cluster-row {
+      flex-direction: column;
+      gap: 1.25rem;
     }
-    .link-wrapper:hover {
-      transform: none !important;
+
+    .pinboard {
+      padding: 1.75rem 1rem;
+    }
+
+    .pin-head {
+      width: 8px;
+      height: 8px;
+    }
+  }
+
+  /* ========== REDUCED MOTION ========== */
+  @media (prefers-reduced-motion: reduce) {
+    .pinboard {
+      transform: none;
     }
   }
 </style>
-          
