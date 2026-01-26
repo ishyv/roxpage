@@ -1,6 +1,6 @@
 import type { ObjectId } from 'mongodb';
 
-export type StreamType = 'chaos' | 'art' | 'yap' | 'off';
+export type StreamType = 'chaos' | 'art' | 'yap' | 'off' | 'classified' | 'creative-chaos';
 
 export interface StreamSlot {
 	title: string;

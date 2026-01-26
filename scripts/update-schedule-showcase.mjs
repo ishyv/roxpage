@@ -21,46 +21,43 @@ const SHOWCASE_DAYS = [
 	{
 		dow: 0,
 		dayLabel: 'Monday',
-		slots: [{ title: 'Monday Morning Meltdown (Ranked)', time: '10:00 AM', type: 'yap-ranked' }]
+		slots: [{ title: "IT'S A SECRET 🙂↕️🔥", time: '9:00 PM', type: 'classified' }]
 	},
 	{
 		dow: 1,
 		dayLabel: 'Tuesday',
-		slots: [{ title: 'Drawing my FBI Agent from memory', time: '2:00 PM', type: 'art' }]
+		slots: [{ title: 'Recharging the brain cells 📵', type: 'off' }]
 	},
 	{
 		dow: 2,
 		dayLabel: 'Wednesday',
-		slots: [
-			{ title: 'Gaming: Titles that only exist in my dreams', time: '6:00 PM', type: 'gaming' }
-		]
+		slots: [{ title: 'Draw🎨 or Persona 4🥸', time: '9:00 PM', type: 'creative-chaos' }]
 	},
 	{
 		dow: 3,
 		dayLabel: 'Thursday',
-		slots: [{ title: 'Mandatory Grass Touching Procedure', type: 'off' }]
+		slots: [{ title: 'Draw🎨 or Persona 4🥸', time: '9:00 PM', type: 'creative-chaos' }]
 	},
 	{
 		dow: 4,
 		dayLabel: 'Friday',
-		slots: [{ title: 'Meowing at strangers in VR', time: '3:00 PM', type: 'meowing' }]
+		slots: [{ title: 'Mandatory Grass Touching Procedure 📵', type: 'off' }]
 	},
 	{
 		dow: 5,
 		dayLabel: 'Saturday',
-		slots: [{ title: 'Brainrot Marathon: 10 hours of nothing', time: '8:00 PM', type: 'brainrot' }]
+		slots: [{ title: 'Offline: Probably eepy 📵', type: 'off' }]
 	},
 	{
 		dow: 6,
 		dayLabel: 'Sunday',
-		slots: [
-			{ title: 'Asking ChatGPT to write my lore', time: '12:00 PM', type: 'chaos' },
-			{ title: 'Late night horror therapy', time: '11:00 PM', type: 'horror' }
-		]
+		slots: [{ title: 'Offline: Contemplating the void 📵', type: 'off' }]
 	}
 ];
 
 const EXTRA_CATEGORIES = [
+	{ key: 'classified', name: 'Bureau of Secrets', color: '#e57373', order: 10 },
+	{ key: 'creative-chaos', name: 'Art & Arcana', color: '#ba68c8', order: 11 },
 	{ key: 'gaming', name: 'Gaming', color: '#1E90FF', order: 5 },
 	{ key: 'horror', name: 'Horror', color: '#8B0000', order: 6 },
 	{ key: 'collab', name: 'Collab', color: '#FF8C00', order: 7 }
@@ -147,9 +144,9 @@ async function performUpdate(col, id, weekStartISO) {
 		$set: {
 			days,
 			accuracyRate: 0.69,
-			approxSpawnText: 'Usually around mid-afternoon, unless the cat decides otherwise.',
+			approxSpawnText: 'Around 9PM GMT+8 (unless I get distracted by a shiny object)',
 			updatedAt: new Date(),
-			timezone: 'America/New_York'
+			timezone: 'GMT+8'
 		}
 	};
 

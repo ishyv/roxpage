@@ -37,6 +37,8 @@ export function toScheduleCategory(doc: ScheduleCategoryDoc): ScheduleCategory {
 
 // Default categories matching existing StreamType values
 export const DEFAULT_CATEGORIES: Omit<ScheduleCategoryDoc, '_id' | 'createdAt' | 'updatedAt'>[] = [
+	{ key: 'classified', name: 'Bureau of Secrets', color: '#e57373', order: 10, isSystem: true },
+	{ key: 'creative-chaos', name: 'Art & Arcana', color: '#ba68c8', order: 11, isSystem: true },
 	{ key: 'chaos', name: 'Chaos', color: '#2B5CFF', order: 0, isSystem: true },
 	{ key: 'art', name: 'Art', color: '#9B59B6', order: 1, isSystem: true },
 	{ key: 'yap', name: 'Yap', color: '#27AE60', order: 2, isSystem: true },

@@ -969,3 +969,40 @@ section {
 		animation: none !important;
 	}
 }
+
+/* Section Anchor Links (¶) */
+.section-anchor {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-right: 0.5rem;
+	/* Changed to left-side positioning */
+	font-size: 0.75em;
+	color: var(--color-ink-faint);
+	text-decoration: none;
+	opacity: 0;
+	transition: opacity var(--transition-smooth), transform var(--transition-smooth), color var(--transition-smooth);
+	vertical-align: middle;
+	cursor: pointer;
+	transform: translateX(-4px) scale(0.9);
+	line-height: 1;
+}
+
+h2:hover .section-anchor,
+.section-anchor:hover,
+.section-anchor:focus-visible {
+	opacity: 0.4;
+	transform: translateX(0) scale(1);
+}
+
+.section-anchor:hover {
+	opacity: 1;
+	color: var(--color-accent-coral);
+}
+
+@media (max-width: 768px) {
+	.section-anchor {
+		opacity: 0.3;
+		transform: none;
+	}
+}

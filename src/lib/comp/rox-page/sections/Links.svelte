@@ -66,7 +66,10 @@
   <OrnamentStamp id="links-ornament-cr" position="center-right" motif="inkRule" scale={1.8} rotation={90} opacity={0.03} offsetX="2%" />
   
   <div class="links-container">
-    <h2 class="links-title font-serif" use:reveal>{title}</h2>
+    <h2 class="links-title font-serif" use:reveal>
+      <a href="#links" class="section-anchor" aria-label="Link to {title}">¶</a>
+      {title}
+    </h2>
 
     <!-- Pinboard backing surface -->
     <div class="pinboard" use:reveal={{ delay: 100, y: 20 }}>
@@ -159,6 +162,10 @@
     letter-spacing: -0.02em;
     text-align: center;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
   }
 
   /* ========== PINBOARD BACKING ========== */

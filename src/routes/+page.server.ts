@@ -13,50 +13,50 @@ const DEFAULT_SCHEDULE: Omit<
 	weekStartISO: '',
 	timezone: 'GMT+8',
 	accuracyRate: 0.69,
-	approxSpawnText: 'Mon / Wed / Thu · Around 9PM GMT+8',
+	approxSpawnText: 'Around 9PM GMT+8 (unless distracted by a shiny object)',
 	status: 'published',
 	days: [
 		{
 			dow: 0,
 			dayLabel: 'Monday',
 			dateLabel: '—',
-			slots: [{ title: 'Chat Brainwash + Bad Games', time: '9:00 PM-ish', type: 'chaos' }]
+			slots: [{ title: "IT'S A SECRET 🙂↕️🔥", time: '9:00 PM', type: 'classified' }]
 		},
 		{
 			dow: 1,
 			dayLabel: 'Tuesday',
 			dateLabel: '—',
-			slots: [{ title: 'Buffering IRL', time: '', type: 'off' }]
+			slots: [{ title: 'Recharging brain cells 📵', time: '', type: 'off' }]
 		},
 		{
 			dow: 2,
 			dayLabel: 'Wednesday',
 			dateLabel: '—',
-			slots: [{ title: 'BL/Anime Art Crimes', time: '9:00 PM-ish', type: 'art' }]
+			slots: [{ title: 'Draw🎨 or Persona 4🥸', time: '9:00 PM', type: 'creative-chaos' }]
 		},
 		{
 			dow: 3,
 			dayLabel: 'Thursday',
 			dateLabel: '—',
-			slots: [{ title: 'Lore? Maybe. Snacks? Yes.', time: '9:00 PM-ish', type: 'yap' }]
+			slots: [{ title: 'Draw🎨 or Persona 4🥸', time: '9:00 PM', type: 'creative-chaos' }]
 		},
 		{
 			dow: 4,
 			dayLabel: 'Friday',
 			dateLabel: '—',
-			slots: [{ title: 'Patch Notes + Recovery', time: '', type: 'off' }]
+			slots: [{ title: 'Touching Grass Procedure 📵', time: '', type: 'off' }]
 		},
 		{
 			dow: 5,
 			dayLabel: 'Saturday',
 			dateLabel: '—',
-			slots: [{ title: 'Side Quest Roulette', time: '', type: 'off' }]
+			slots: [{ title: 'Probably eepy 📵', time: '', type: 'off' }]
 		},
 		{
 			dow: 6,
 			dayLabel: 'Sunday',
 			dateLabel: '—',
-			slots: [{ title: 'Cult Meeting Adjourned', time: '', type: 'off' }]
+			slots: [{ title: 'Contemplating the void 📵', time: '', type: 'off' }]
 		}
 	]
 };

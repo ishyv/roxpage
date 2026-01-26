@@ -11,14 +11,17 @@
   }: GalleryPreviewProps = $props();
 
   // Show only the first few items (featured)
-  const previewItems = items.slice(0, maxItems);
+  const previewItems = $derived(items.slice(0, maxItems));
 </script>
 
 <section id="gallery" class="gallery-preview-section {className}">
   <div class="gallery-container">
     <!-- Simplified header -->
     <div class="gallery-header" use:reveal={{ delay: 100 }}>
-      <h2 class="gallery-title font-serif">Gallery</h2>
+      <h2 class="gallery-title font-serif">
+        <a href="#gallery" class="section-anchor" aria-label="Link to Gallery">¶</a>
+        Gallery
+      </h2>
       <a 
         href="/gallery" 
         class="view-all-link font-sans"
@@ -102,10 +105,13 @@
   }
 
   .gallery-title {
-    font-size: 1.75rem;
+    font-size: 2.4rem;
     font-weight: 600;
     color: var(--color-ink);
     margin: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
   }
 
   .view-all-link {

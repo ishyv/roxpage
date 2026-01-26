@@ -123,6 +123,7 @@
     <!-- Planner header -->
     <div class="planner-header" use:reveal={{ delay: 100 }}>
       <h2 class="planner-title font-serif">
+        <a href="#schedule" class="section-anchor" aria-label="Link to {title}">¶</a>
         {title}
         <SketchLine mode="underline" delay={200} color="var(--color-ink-muted)" />
       </h2>
@@ -275,7 +276,7 @@
   }
 
   .planner-title {
-    font-size: 1.75rem;
+    font-size: 2.2rem;
     font-weight: 600;
     color: var(--color-ink);
     margin: 0;
@@ -658,7 +659,7 @@
   }
 
   .calendar-tab-text {
-    font-size: 0.7rem;
+    font-size: 1.2rem;
     font-weight: 600;
     color: hsl(48, 30%, 40%);
     letter-spacing: 0.02em;
