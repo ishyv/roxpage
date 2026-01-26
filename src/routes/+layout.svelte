@@ -28,7 +28,7 @@
 	let { children } = $props();
 
 	// Route guard: admin pages should be clean (no decorative overlays)
-	const isAdminRoute = $derived(() => $page.url.pathname.startsWith('/admin'));
+	const isAdminRoute = $derived(() => page.url.pathname.startsWith('/admin'));
 
 	// Deferred decorative components state
 	let showBackgroundAtmosphere = $state(false);
