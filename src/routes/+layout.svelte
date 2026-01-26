@@ -27,6 +27,9 @@
 
 	let { children } = $props();
 
+	// Route guard: admin pages should be clean (no decorative overlays)
+	const isAdminRoute = $derived(() => $page.url.pathname.startsWith('/admin'));
+
 	// Deferred decorative components state
 	let showBackgroundAtmosphere = $state(false);
 	let showPageTurnOverlay = $state(false);
@@ -37,6 +40,9 @@
 	onMount(() => {
 		registerServiceWorker();
 		setupScrollManager();
+
+		// Admin pages should stay clean + performant: no decorative overlays.
+		if (isAdminRoute()) return;
 
 		// Staggered loading of decorative components to avoid startup jank
 		// Priority 1: Lightweight atmospheric effects (300ms)
@@ -80,33 +86,35 @@
 </svelte:head>
 
 <div class="app-shell">
-	<!-- Scroll progress indicator -->
-	<ScrollProgressBar />
-	
-	{#if showBackgroundAtmosphere}
-		<BackgroundAtmosphere />
-	{/if}
-	<LightSweep intensity="medium" warmth="warm" durationMs={14000} />
-	{#if showToolRack}
-		<ToolRack />
-	{/if}
-	<PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
-	<PaperGrainOverlay opacity={0.25} />
-	{#if showPageTurnOverlay}
-		<PageTurnOverlay />
-	{/if}
-	
-	<!-- Primary navigation rail (handles all pages internally) -->
-	<IndexTabsRail />
-	
-	{#if showPaintDrops}
-		<PaintDrops />
-	{/if}
-	{#if showCursorTool}
-		<CursorTool />
-	{/if}
+	{#if !isAdminRoute()}
+		<!-- Scroll progress indicator -->
+		<ScrollProgressBar />
 
-	<BrushCursor />
+		{#if showBackgroundAtmosphere}
+			<BackgroundAtmosphere />
+		{/if}
+		<LightSweep intensity="medium" warmth="warm" durationMs={14000} />
+		{#if showToolRack}
+			<ToolRack />
+		{/if}
+		<PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
+		<PaperGrainOverlay opacity={0.25} />
+		{#if showPageTurnOverlay}
+			<PageTurnOverlay />
+		{/if}
+
+		<!-- Primary navigation rail (handles all pages internally) -->
+		<IndexTabsRail />
+
+		{#if showPaintDrops}
+			<PaintDrops />
+		{/if}
+		{#if showCursorTool}
+			<CursorTool />
+		{/if}
+
+		<BrushCursor />
+	{/if}
 
 	{@render children?.()}
 </div>
