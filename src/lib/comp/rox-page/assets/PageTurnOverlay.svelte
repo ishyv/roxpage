@@ -4,7 +4,18 @@
   import { ATMOSPHERE_CONFIG } from "../atmosphere-constants";
 
   let overlay: HTMLElement;
+
+  // Section state
   let activeSectionId = "";
+  let candidateSectionId: string | null = null;
+  let candidateTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Guardrails against observer jitter + layout shifts causing repeated triggers
+  let lastTurnAt = 0;
+
+  const INTERSECTION_MIN = 0.6; // require a "real" intersection
+  const STABLE_MS = 160; // must remain candidate for a short time
+  const COOLDOWN_MS = 1400; // minimum time between page-turn sweeps
 
   onMount(() => {
     const prefersReducedMotion = window.matchMedia(
@@ -12,27 +23,60 @@
     ).matches;
     if (prefersReducedMotion || !ATMOSPHERE_CONFIG.ENABLE_PAGE_TURN) return;
 
-    // Reuse similar logic to Nav to detect section changes
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const newId = entry.target.id;
+        // Choose the most dominant visible entry as the candidate.
+        // IntersectionObserver can fire repeatedly during subtle animations;
+        // we debounce + require a high intersectionRatio.
+        const best = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => (b.intersectionRatio ?? 0) - (a.intersectionRatio ?? 0))[0];
+
+        if (!best) return;
+        if ((best.intersectionRatio ?? 0) < INTERSECTION_MIN) return;
+
+        const newId = (best.target as HTMLElement).id;
+        if (!newId) return;
+
+        // If the candidate changed, reset the stability timer.
+        if (candidateSectionId !== newId) {
+          candidateSectionId = newId;
+          if (candidateTimer) clearTimeout(candidateTimer);
+          candidateTimer = setTimeout(() => {
+            // Still the same candidate after STABLE_MS?
+            if (candidateSectionId !== newId) return;
+
+            // Only trigger when we actually switch sections.
             if (activeSectionId && newId !== activeSectionId) {
-              triggerPageTurn();
+              const now = Date.now();
+              if (now - lastTurnAt > COOLDOWN_MS) {
+                lastTurnAt = now;
+                triggerPageTurn();
+              }
             }
+
             activeSectionId = newId;
-          }
-        });
+          }, STABLE_MS);
+        }
       },
-      { rootMargin: "-40% 0px -60% 0px" },
+      {
+        // The old rootMargin was pretty aggressive and can cause rapid flips
+        // between nearby elements during minor layout shifts.
+        rootMargin: "-35% 0px -55% 0px",
+        threshold: [0, 0.25, 0.5, 0.6, 0.75, 1]
+      },
     );
 
-    document.querySelectorAll("section[id], div.reveal-section > div[id]").forEach((el) => {
+    // Observe ONLY real sections. Observing nested div[id] inside reveal containers
+    // is a common source of intersection jitter during animations.
+    document.querySelectorAll("section[id]").forEach((el) => {
       observer.observe(el);
     });
 
-    return () => observer.disconnect();
+    return () => {
+      if (candidateTimer) clearTimeout(candidateTimer);
+      observer.disconnect();
+    };
   });
 
   function triggerPageTurn() {
@@ -50,13 +94,13 @@
       duration: ATMOSPHERE_CONFIG.PAGE_TURN_DURATION * 0.6,
       ease: "power2.in",
     })
-    // Slide out to left
-    .to(overlay, {
-      x: "-100%",
-      opacity: 0,
-      duration: ATMOSPHERE_CONFIG.PAGE_TURN_DURATION * 0.4,
-      ease: "power2.out",
-    });
+      // Slide out to left
+      .to(overlay, {
+        x: "-100%",
+        opacity: 0,
+        duration: ATMOSPHERE_CONFIG.PAGE_TURN_DURATION * 0.4,
+        ease: "power2.out",
+      });
   }
 </script>
 
