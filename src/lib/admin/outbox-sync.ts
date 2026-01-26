@@ -45,13 +45,15 @@ export interface SyncStatus {
 	lastError?: string;
 }
 
-// Svelte 5 reactive state
-let syncStatus = $state<SyncStatus>({
+// NOTE: This module is a plain .ts file. Svelte 5 runes like `$state` only work
+// inside .svelte and .svelte.js/ts files. Keep this as a simple mutable value.
+// If/when we want UI reactivity, expose a store from here instead.
+let syncStatus: SyncStatus = {
 	state: 'idle',
 	pendingCount: 0,
 	lastSyncAt: null,
 	message: ''
-});
+};
 
 /**
  * Get current sync status (reactive).
