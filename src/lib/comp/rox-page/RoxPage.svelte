@@ -12,6 +12,7 @@
   import Lore from "./sections/Lore.svelte";
   import Schedule from "./sections/Schedule.svelte";
   import GalleryPreview from "$lib/features/gallery/GalleryPreview.svelte";
+  import type { GalleryItem } from "$lib/features/gallery/gallery.model";
   import Links from "./sections/Links.svelte";
   import Footer from "./sections/Footer.svelte";
   import { uiState } from "./ui-state.svelte";
@@ -38,7 +39,7 @@
   }
 
   interface Props {
-    galleryItems?: any[];
+    galleryItems?: ReadonlyArray<GalleryItem>;
     schedule?: ScheduleData;
     loreCards?: LoreCardData[];
     categories?: CategoryData[];

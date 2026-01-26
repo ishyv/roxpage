@@ -4,79 +4,156 @@
 export const galleryItems = [
   {
     "id": 0,
-    "src": "/rox_page_assets/gallery/lg_rox_eat.webp",
     "alt": "Rox Eat",
     "caption": "Rox Eat",
-    "size": "large"
+    "size": "large",
+    "width": 1275,
+    "height": 1539,
+    "blurDataURL": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAAAQBACdASoYAB0APwF4slOrJySiqAgBYCAJaQAAPPSDGcD/Gw7/oOe3AAD+77jkXQ/8TPw95qFP90Uw/wh36xuh5EdMl4CWMTIz+vWLYwjhuHgcp387i2hy12VSatPA/QIc5Tex4KC8pJ4Tk2ya1xmPzX/3e3NUXooydtZgdtV1MVY8LnWWLOWXFf0YgAAA",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/lg_rox_eat-1024.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/lg_rox_eat-320.avif 320w, /rox_page_assets/gallery/generated/lg_rox_eat-480.avif 480w, /rox_page_assets/gallery/generated/lg_rox_eat-768.avif 768w, /rox_page_assets/gallery/generated/lg_rox_eat-1024.avif 1024w",
+      "webp": "/rox_page_assets/gallery/generated/lg_rox_eat-320.webp 320w, /rox_page_assets/gallery/generated/lg_rox_eat-480.webp 480w, /rox_page_assets/gallery/generated/lg_rox_eat-768.webp 768w, /rox_page_assets/gallery/generated/lg_rox_eat-1024.webp 1024w"
+    }
   },
   {
     "id": 1,
-    "src": "/rox_page_assets/gallery/lg_rox.webp",
     "alt": "Rox",
     "caption": "Rox",
-    "size": "large"
+    "size": "large",
+    "width": 2048,
+    "height": 1502,
+    "blurDataURL": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAAAwBQCdASoYABIAPwFyslGrJqSiqAqpYCAJZgCdL8CA6gWRwFpdi83GdaKDkrlh57lQAAD+3p6F90H9UhhA3Snx1BGGGGl4fctTx7KJQ0mnSZwIFltkGCIsy3AAnE9sYicSzt4yE5yXLoaoCRHAkZ2PqqdhgiK04x5JDEthZgYNNaEE/RsPyRKJiMcJ/D4dz6kUnTyge5cs7Hxrax6kXR/l/4oJKD46Cnh0G3+WYXSwM4AA",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/lg_rox-1600.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/lg_rox-320.avif 320w, /rox_page_assets/gallery/generated/lg_rox-480.avif 480w, /rox_page_assets/gallery/generated/lg_rox-768.avif 768w, /rox_page_assets/gallery/generated/lg_rox-1024.avif 1024w, /rox_page_assets/gallery/generated/lg_rox-1280.avif 1280w, /rox_page_assets/gallery/generated/lg_rox-1600.avif 1600w",
+      "webp": "/rox_page_assets/gallery/generated/lg_rox-320.webp 320w, /rox_page_assets/gallery/generated/lg_rox-480.webp 480w, /rox_page_assets/gallery/generated/lg_rox-768.webp 768w, /rox_page_assets/gallery/generated/lg_rox-1024.webp 1024w, /rox_page_assets/gallery/generated/lg_rox-1280.webp 1280w, /rox_page_assets/gallery/generated/lg_rox-1600.webp 1600w"
+    }
   },
   {
     "id": 2,
-    "src": "/rox_page_assets/gallery/mdh_rox_draw.webp",
     "alt": "Rox Draw",
     "caption": "Rox Draw",
-    "size": "medium-h"
+    "size": "medium-h",
+    "width": 1920,
+    "height": 1080,
+    "blurDataURL": "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAAAQBQCdASoYAA4APwFqrE8rJiQiMAgBYCAJbACdMoRwGQaFQGJ/WX3rtpp1HhzvsYAAAPyyFcei97GlTHhtKwAoYQ1KIw674gCllZdWC41VjDBYyDr4qh1pwGG/5xqNk9+s8fLXNdUIfUFZZSgUBW77yq6B5bztX8GSdMPIdlC9t98x/t/BKYtv6YGgV0bSoBxAritz+zrlw6Uu29VJ7Uc5nPrEp3mwj80XW/ofY1onpJhpIw7TbU2vQ63cT4ArAAA=",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/mdh_rox_draw-1600.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/mdh_rox_draw-320.avif 320w, /rox_page_assets/gallery/generated/mdh_rox_draw-480.avif 480w, /rox_page_assets/gallery/generated/mdh_rox_draw-768.avif 768w, /rox_page_assets/gallery/generated/mdh_rox_draw-1024.avif 1024w, /rox_page_assets/gallery/generated/mdh_rox_draw-1280.avif 1280w, /rox_page_assets/gallery/generated/mdh_rox_draw-1600.avif 1600w",
+      "webp": "/rox_page_assets/gallery/generated/mdh_rox_draw-320.webp 320w, /rox_page_assets/gallery/generated/mdh_rox_draw-480.webp 480w, /rox_page_assets/gallery/generated/mdh_rox_draw-768.webp 768w, /rox_page_assets/gallery/generated/mdh_rox_draw-1024.webp 1024w, /rox_page_assets/gallery/generated/mdh_rox_draw-1280.webp 1280w, /rox_page_assets/gallery/generated/mdh_rox_draw-1600.webp 1600w"
+    }
   },
   {
     "id": 3,
-    "src": "/rox_page_assets/gallery/mdh_rox_newell.webp",
     "alt": "Rox Newell",
     "caption": "Rox Newell",
-    "size": "medium-h"
+    "size": "medium-h",
+    "width": 1280,
+    "height": 720,
+    "blurDataURL": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAwBACdASoYAA4APwForE8rJaQiMAgBYCAJYwAD5RHSW5CFAM7CGR2v0AAA/uJV+sbK49Ljb6PtgCUec67gVQbpYFSTWMxERk63HlX+/n9tuXKhuTgEIj1d2zLZGEyFQN9yOElCZv7KKNt4tjhXMi4eT2T1GL/Lu2uJ0GWTFgCXqc6RQQkXitiCdiAAAA==",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/mdh_rox_newell-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/mdh_rox_newell-320.avif 320w, /rox_page_assets/gallery/generated/mdh_rox_newell-480.avif 480w, /rox_page_assets/gallery/generated/mdh_rox_newell-768.avif 768w, /rox_page_assets/gallery/generated/mdh_rox_newell-1024.avif 1024w, /rox_page_assets/gallery/generated/mdh_rox_newell-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/mdh_rox_newell-320.webp 320w, /rox_page_assets/gallery/generated/mdh_rox_newell-480.webp 480w, /rox_page_assets/gallery/generated/mdh_rox_newell-768.webp 768w, /rox_page_assets/gallery/generated/mdh_rox_newell-1024.webp 1024w, /rox_page_assets/gallery/generated/mdh_rox_newell-1280.webp 1280w"
+    }
   },
   {
     "id": 4,
-    "src": "/rox_page_assets/gallery/mdh_rox_weird.webp",
     "alt": "Rox Weird",
     "caption": "Rox Weird",
-    "size": "medium-h"
+    "size": "medium-h",
+    "width": 1280,
+    "height": 720,
+    "blurDataURL": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAACQBACdASoYAA4APwFqrE8rJiQiMAgBYCAJagB3AYx2RGYqohI+EKg8mBe0TAAA/sozD/31/YtsQDY3fL7UugQgaOdK78xT2t2jS8cIAEEfGsIUmlyEcvR+B6mjxcDEYaODNqdG86tGokt4vWqKsBmhQWbRfnigViRd5oZcMyH23X4ZmkpGeRehr/YFlI32vI6Ug1Gjj7CbH6B3A7CrVMTggIAAAA==",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/mdh_rox_weird-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/mdh_rox_weird-320.avif 320w, /rox_page_assets/gallery/generated/mdh_rox_weird-480.avif 480w, /rox_page_assets/gallery/generated/mdh_rox_weird-768.avif 768w, /rox_page_assets/gallery/generated/mdh_rox_weird-1024.avif 1024w, /rox_page_assets/gallery/generated/mdh_rox_weird-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/mdh_rox_weird-320.webp 320w, /rox_page_assets/gallery/generated/mdh_rox_weird-480.webp 480w, /rox_page_assets/gallery/generated/mdh_rox_weird-768.webp 768w, /rox_page_assets/gallery/generated/mdh_rox_weird-1024.webp 1024w, /rox_page_assets/gallery/generated/mdh_rox_weird-1280.webp 1280w"
+    }
   },
   {
     "id": 5,
-    "src": "/rox_page_assets/gallery/mdv_comic.webp",
     "alt": "Comic",
     "caption": "Comic",
-    "size": "medium-v"
+    "size": "medium-v",
+    "width": 955,
+    "height": 2048,
+    "blurDataURL": "data:image/webp;base64,UklGRlQBAABXRUJQVlA4IEgBAAAwCACdASoYADMAPwFuqE+rJqOiLAzJYCAJaQAOi1YnLUYJ6XRosRvTv0NPTaLYSE3hx7JBIdBr8uw1xQIyNVuwM+g9i1t0qbSrmAD+3yQ+FN6I4YH3FZeIYgkG98ieeJgwDJHzKMPpINwCHN1y2CRADAbtsjAmuPAnWnmBTjWWIwIfSDjtyT1q/8OZweFupcwD9CA77AKjxOeSU7VxhTTdjveXf36M2JPWsIzwUl+XEVn6BMFOcaeI2yg3EwuLTHjXHEy4piViehjQYdY0PadEShJZbeSwq3z9PG52D4nm5O3iefGcW8/Dz1vDQmyAAmQeFfcGKmgFf+F3S25hCL2zAu4eD/kD8om1uHMzGtcmSZX8cVlLs9nklxhgm+OUtrBYnqZ4cDru58+YsxotvPqjqBqreNHBaI0xdaPIzXRTQF7jhKQAAAAA",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/mdv_comic-768.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/mdv_comic-320.avif 320w, /rox_page_assets/gallery/generated/mdv_comic-480.avif 480w, /rox_page_assets/gallery/generated/mdv_comic-768.avif 768w",
+      "webp": "/rox_page_assets/gallery/generated/mdv_comic-320.webp 320w, /rox_page_assets/gallery/generated/mdv_comic-480.webp 480w, /rox_page_assets/gallery/generated/mdv_comic-768.webp 768w"
+    }
   },
   {
     "id": 6,
-    "src": "/rox_page_assets/gallery/sm_hny.webp",
     "alt": "Hny",
     "caption": "Hny",
-    "size": "small"
+    "size": "small",
+    "width": 826,
+    "height": 779,
+    "blurDataURL": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAAAQBQCdASoYABcAPvVmqU6qpaOiN/VYAVAeiWYAeFYCLQ5zozXh1Qs4LmbFH0nBwdQAAP7x2WwSc1vea/5FuS2tA8+X6ZpOd9c52+l9LJWGfjXTzN4QFOgmhau49uO8rdVV4PuV2MXw8pMaRU3Al38dL+Kcge9zoYrXptPtYle9Tr665DiR4JusNEIyKm7ILAmsStxQbPMVTJ3YD/5zaTeWRcqgeYSFr7yM5e48/5AAAA==",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_hny-768.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_hny-320.avif 320w, /rox_page_assets/gallery/generated/sm_hny-480.avif 480w, /rox_page_assets/gallery/generated/sm_hny-768.avif 768w",
+      "webp": "/rox_page_assets/gallery/generated/sm_hny-320.webp 320w, /rox_page_assets/gallery/generated/sm_hny-480.webp 480w, /rox_page_assets/gallery/generated/sm_hny-768.webp 768w"
+    }
   },
   {
     "id": 7,
-    "src": "/rox_page_assets/gallery/sm_pimple.webp",
     "alt": "Pimple",
     "caption": "Pimple",
-    "size": "small"
+    "size": "small",
+    "width": 2048,
+    "height": 2048,
+    "blurDataURL": "data:image/webp;base64,UklGRvwAAABXRUJQVlA4IPAAAACwBQCdASoYABgAPwFysFIrJqSiqAqpYCAJaACw7ywTmYW81yQFsHh8wSX4OpTA2K0m7QcnaAAAyO4caGCVBu+gGJPyCll39Zmzk9XHDxHKKi0nCgm6aOirDBq8NfuhrExPML+73XPxGOmYq69G0HZ9OXnP1q1sXT4LE0F/IJvp63a0kiyfzOZcQJ08Y0l+dfD4ubFp1WCRpFQL1/U3Q6CBkniuO1E5QT1ut7VPcHY3SG3MIIva5/+x/w/rZKv0TbPq+hKPx0dBWpUz6PSTcoXCDee3/sjjlxIyC7TldCeTs9tdH34S05b/ixLvRTdgAAA=",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_pimple-1600.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_pimple-320.avif 320w, /rox_page_assets/gallery/generated/sm_pimple-480.avif 480w, /rox_page_assets/gallery/generated/sm_pimple-768.avif 768w, /rox_page_assets/gallery/generated/sm_pimple-1024.avif 1024w, /rox_page_assets/gallery/generated/sm_pimple-1280.avif 1280w, /rox_page_assets/gallery/generated/sm_pimple-1600.avif 1600w",
+      "webp": "/rox_page_assets/gallery/generated/sm_pimple-320.webp 320w, /rox_page_assets/gallery/generated/sm_pimple-480.webp 480w, /rox_page_assets/gallery/generated/sm_pimple-768.webp 768w, /rox_page_assets/gallery/generated/sm_pimple-1024.webp 1024w, /rox_page_assets/gallery/generated/sm_pimple-1280.webp 1280w, /rox_page_assets/gallery/generated/sm_pimple-1600.webp 1600w"
+    }
   },
   {
     "id": 8,
-    "src": "/rox_page_assets/gallery/sm_rox_eat.webp",
     "alt": "Rox Eat",
     "caption": "Rox Eat",
-    "size": "small"
+    "size": "small",
+    "width": 1536,
+    "height": 2048,
+    "blurDataURL": "data:image/webp;base64,UklGRhwBAABXRUJQVlA4IBABAADQBgCdASoYACAAPwFysFIrJqSiqAqpYCAJZQDInAgdgNZ1v4Vs3Zyw6jsR8P0LblKGSYWhSgPcgUnbMaV48KAA/vcJWUE86xsJAkfPBJ9UDxhRXQTrTinv3PNcUTLhRqr0aJDq5RisTU8e0lPiPnjmUTvt0EOwjkpt2pFM8DBWCsAdlg3x3WSu/G8rZLsLEcAzKS/QWc9IlmLQY9hyyRaDyjkErof5c9Qh+gtDaVGKArE2bDGh3x8LQcPmB8slS4b07LH1jkSHo2yfVAzYSDtkUmCHbtfP9/RMnQc/1/8wz0RNuS++yfvL+DldPQVZJWSKkB1KtGxN3DV41E+lKhOiyNnuzkty/bBxYQX9nIAAAA==",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_eat-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_eat-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_eat-480.avif 480w, /rox_page_assets/gallery/generated/sm_rox_eat-768.avif 768w, /rox_page_assets/gallery/generated/sm_rox_eat-1024.avif 1024w, /rox_page_assets/gallery/generated/sm_rox_eat-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_eat-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_eat-480.webp 480w, /rox_page_assets/gallery/generated/sm_rox_eat-768.webp 768w, /rox_page_assets/gallery/generated/sm_rox_eat-1024.webp 1024w, /rox_page_assets/gallery/generated/sm_rox_eat-1280.webp 1280w"
+    }
   },
   {
     "id": 9,
-    "src": "/rox_page_assets/gallery/sm_rox_list.webp",
     "alt": "Rox List",
     "caption": "Rox List",
-    "size": "small"
+    "size": "small",
+    "width": 936,
+    "height": 1063,
+    "blurDataURL": "data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAABQBQCdASoYABsAPvlopk6qpiMiMAwBUB8JagDGfywYYJm0W99b3yalMAaou5PG7Z1WmAAAse1XEI6rlfVAP42BeD3nX8KdKqrG8GI2e/Dfj/teCA07/KwLaKxLG957/oMJl2eAa8qPWJxYZqltCUoynf4+jj4i0iM9nvPva3XPj1Mw4KNU3flMqpkwTiaRNqMTA/o+lqEQD2jNRl+Hf6o7D+U2fsFH5tj4C0XNLFyIKa7ErDWXr+HTTmIB+Njx0olNhQ3PekmgAA==",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_list-768.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_list-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_list-480.avif 480w, /rox_page_assets/gallery/generated/sm_rox_list-768.avif 768w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_list-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_list-480.webp 480w, /rox_page_assets/gallery/generated/sm_rox_list-768.webp 768w"
+    }
   },
   {
     "id": 10,
-    "src": "/rox_page_assets/gallery/sm_rox_maid.webp",
     "alt": "Rox Maid",
     "caption": "Rox Maid",
-    "size": "small"
+    "size": "small",
+    "width": 1502,
+    "height": 2048,
+    "blurDataURL": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAACQBACdASoYACEAPwF0rlGrJyQiqrgMAWAgCWkA0qw3LeSnTNFxcL04W8CEn4AA9wQauSWVi6IsGkSBfzQIqM0E5/NVGHeONPUTzUHhnh15qrWrDn9wVBoZMKFX9hPC1bQF5ClS7K2qs3OBbL3QXQksoAA=",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_maid-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_maid-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_maid-480.avif 480w, /rox_page_assets/gallery/generated/sm_rox_maid-768.avif 768w, /rox_page_assets/gallery/generated/sm_rox_maid-1024.avif 1024w, /rox_page_assets/gallery/generated/sm_rox_maid-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_maid-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_maid-480.webp 480w, /rox_page_assets/gallery/generated/sm_rox_maid-768.webp 768w, /rox_page_assets/gallery/generated/sm_rox_maid-1024.webp 1024w, /rox_page_assets/gallery/generated/sm_rox_maid-1280.webp 1280w"
+    }
   }
 ] as const;

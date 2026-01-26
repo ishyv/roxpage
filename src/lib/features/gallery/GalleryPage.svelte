@@ -2,6 +2,7 @@
   import { reveal } from "$lib/motion/reveal";
   import { SketchLine, MarginNote, PaletteStrip } from "$lib/effects";
   import { vtName } from "$lib/transitions/viewTransitions";
+  import ResponsiveImage from "$lib/ui/ResponsiveImage.svelte";
   import type { GalleryPageProps } from "./gallery.model";
 
   let {
@@ -92,13 +93,15 @@
             <div class="tape-corner tape-tr" style="--tape-rotation: {3 + (i % 4)}deg"></div>
             
             <div class="print-image">
-              {#if item.src}
-                <img 
-                  src={item.src} 
-                  alt={item.alt}
+              {#if item.fallbackSrc || item.src}
+                <ResponsiveImage
+                  image={item}
                   class="gallery-img"
                   loading="lazy"
                   decoding="async"
+                  sizes={(item.size === 'large' || featured)
+                    ? '(max-width: 768px) 92vw, 720px'
+                    : '(max-width: 768px) 80vw, 420px'}
                 />
               {:else}
                 <div class="image-placeholder">
@@ -434,7 +437,7 @@
     transition: transform var(--transition-smooth);
   }
 
-  .print-card:hover .gallery-img {
+  .print-card:hover .gallery-img .ri-img {
     transform: scale(1.02);
   }
 

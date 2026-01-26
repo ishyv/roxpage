@@ -1,6 +1,7 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
   import { vtName } from "$lib/transitions/viewTransitions";
+  import ResponsiveImage from "$lib/ui/ResponsiveImage.svelte";
   import type { GalleryPreviewProps } from "./gallery.model";
 
   let {
@@ -48,13 +49,13 @@
             <div class="tape-corner tape-tr"></div>
             
             <div class="preview-image">
-              {#if item.src}
-                <img 
-                  src={item.src} 
-                  alt={item.alt}
+              {#if item.fallbackSrc || item.src}
+                <ResponsiveImage
+                  image={item}
                   class="preview-img"
                   loading="lazy"
                   decoding="async"
+                  sizes="(max-width: 768px) 46vw, 260px"
                 />
               {:else}
                 <div class="image-placeholder">

@@ -1,19 +1,33 @@
 export interface GalleryItem {
 	id: number;
+	/** Back-compat plain src (may exist for non-generated images) */
 	src?: string;
+	/** Responsive fallback (largest generated) */
+	fallbackSrc?: string;
+	/** srcset strings (e.g. "/path 480w, /path 768w") */
+	sources?: {
+		avif?: string;
+		webp?: string;
+	};
+	/** Intrinsic size for CLS prevention */
+	width?: number;
+	height?: number;
+	/** Base64 LQIP */
+	blurDataURL?: string;
+
 	alt: string;
 	caption?: string;
 	size?: 'small' | 'medium-h' | 'medium-v' | 'large';
 }
 
 export interface GalleryPreviewProps {
-	items: GalleryItem[];
+	items: ReadonlyArray<GalleryItem>;
 	maxItems?: number;
 	class?: string;
 }
 
 export interface GalleryPageProps {
-	items: GalleryItem[];
+	items: ReadonlyArray<GalleryItem>;
 	title?: string;
 	class?: string;
 }
