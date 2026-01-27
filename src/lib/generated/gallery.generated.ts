@@ -1,5 +1,5 @@
 // AUTO-GENERATED. DO NOT EDIT.
-// Generated from: C:\Users\Hyvnt\T\Svelte\hyvnt.dev\RoxPageMono\static\rox_page_assets\gallery
+// Generated from: C:\Users\Hyvnt\T\Svelte\RoxPage\static\rox_page_assets\gallery
 
 export const galleryItems = [
   {

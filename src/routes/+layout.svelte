@@ -9,6 +9,7 @@
 	import BrushCursor from '$lib/decor/BrushCursor.svelte';
 	import { registerServiceWorker } from '$lib/utils/sw-registration';
 	import { deferUntilIdle } from "$lib/utils/defer";
+	import { createVisibilityPause } from "$lib/utils/visibility-pause";
 	import { setupScrollManager } from '$lib/ux/scroll/scroll-manager';
 
 	// Navigation components
@@ -24,6 +25,10 @@
 	import PaperTray from "$lib/decor/PaperTray.svelte";
 	import LightSweep from "$lib/decor/LightSweep.svelte";
 	import { uiState } from "$lib/comp/rox-page/ui-state.svelte";
+	import Toast from "$lib/comp/ui/Toast.svelte";
+	import SkipLink from "$lib/comp/ui/SkipLink.svelte";
+	import KeyboardHelp from "$lib/comp/ui/KeyboardHelp.svelte";
+	import OfflineIndicator from "$lib/comp/ui/OfflineIndicator.svelte";
 
 	let { children } = $props();
 
@@ -40,9 +45,23 @@
 	onMount(() => {
 		registerServiceWorker();
 		setupScrollManager();
+		
+		// Pause expensive animations when tab is hidden
+		const breathingLightPause = createVisibilityPause({
+			onPause: () => {
+				document.documentElement.style.setProperty('--breathing-play-state', 'paused');
+			},
+			onResume: () => {
+				document.documentElement.style.setProperty('--breathing-play-state', 'running');
+			}
+		});
 
 		// Admin pages should stay clean + performant: no decorative overlays.
-		if (isAdminRoute()) return;
+		if (isAdminRoute()) {
+			return () => {
+				breathingLightPause.destroy();
+			};
+		}
 
 		// Staggered loading of decorative components to avoid startup jank
 		// Priority 1: Lightweight atmospheric effects (300ms)
@@ -65,6 +84,10 @@
 			showPaintDrops = true;
 			showCursorTool = true;
 		}, 1000);
+		
+		return () => {
+			breathingLightPause.destroy();
+		};
 	});
 
 	// Global view transitions navigation wrapper
@@ -84,6 +107,8 @@
 <svelte:head>
 	<link rel="icon" href={favicon} />
 </svelte:head>
+
+<SkipLink targetId="main-content" />
 
 <div class="app-shell">
 	{#if !isAdminRoute()}
@@ -116,7 +141,18 @@
 		<BrushCursor />
 	{/if}
 
-	{@render children?.()}
+	<div id="main-content" class="main-content">
+		{@render children?.()}
+	</div>
+	
+	<!-- Toast notifications -->
+	<Toast />
+	
+	<!-- Keyboard shortcuts help -->
+	<KeyboardHelp />
+	
+	<!-- Online/offline indicator -->
+	<OfflineIndicator />
 </div>
 
 <style>
