@@ -23,7 +23,7 @@ import {
 	type WeekPublishItem,
 	type WeekUpdateItem
 } from './outbox';
-import { requestWithTimeout, isOnline, isRequestError, type RequestError } from './request';
+import { requestWithTimeout, isOnline, isRequestError, type RequestError, type RequestResult } from './request';
 import { addIdMapping } from './id-map';
 import { remapDraftKeys } from '$lib/draft-storage';
 
@@ -143,7 +143,7 @@ async function processItem(item: OutboxItem): Promise<boolean> {
 	refreshStatus();
 
 	try {
-		let result: Response;
+		let result: RequestResult;
 
 		// Handle different operation kinds
 		switch (item.kind) {
@@ -208,7 +208,7 @@ async function processItem(item: OutboxItem): Promise<boolean> {
 /**
  * Process a week:update operation.
  */
-async function processWeekUpdate(item: WeekUpdateItem): Promise<Response> {
+async function processWeekUpdate(item: WeekUpdateItem): Promise<RequestResult> {
 	return await requestWithTimeout(
 		item.url,
 		{
@@ -224,7 +224,7 @@ async function processWeekUpdate(item: WeekUpdateItem): Promise<Response> {
  * Process a week:create operation.
  * Handles 409 conflict (week already exists) by fetching the existing week and mapping IDs.
  */
-async function processWeekCreate(item: WeekCreateItem): Promise<Response> {
+async function processWeekCreate(item: WeekCreateItem): Promise<RequestResult> {
 	try {
 		const result = await requestWithTimeout(
 			'/api/admin/schedule/week',
@@ -234,15 +234,15 @@ async function processWeekCreate(item: WeekCreateItem): Promise<Response> {
 				body: JSON.stringify({
 					weekStartISO: item.weekStartISO,
 					timezone: item.timezone,
-					...item.payload
+					...(item.payload as Record<string, unknown>)
 				})
 			},
 			15000
 		);
 
 		// Success! Extract server ID and map it
-		const data = await result.json();
-		const serverId: string | undefined = data.id || data._id;
+		const data = result.data as Record<string, unknown>;
+		const serverId = (data.id || data._id) as string | undefined;
 		if (serverId) {
 			addIdMapping(item.placeholderId, serverId, item.weekStartISO);
 			remapOutboxWeekIds(item.placeholderId, serverId);
@@ -265,7 +265,7 @@ async function processWeekCreate(item: WeekCreateItem): Promise<Response> {
 					remapDraftKeys(item.placeholderId, existingId);
 					if (onIdMapped) onIdMapped(item.placeholderId, existingId);
 					// Return a fake successful response so item is removed
-					return new Response(JSON.stringify({ id: existingId }), { status: 200 });
+					return { ok: true, status: 200, data: { id: existingId } } as RequestResult;
 				} else {
 					// Couldn't safely resolve: mark retryable and bubble as unknown to trigger failed_server
 					updateOutboxItemStatus(
@@ -287,7 +287,7 @@ async function processWeekCreate(item: WeekCreateItem): Promise<Response> {
 async function resolveExistingWeekIdFromList(weekStartISO: string): Promise<string | null> {
 	try {
 		const result = await requestWithTimeout(`/api/schedule/weeks`, { method: 'GET' }, 10000);
-		const data = await result.json();
+		const data = result.data;
 		if (Array.isArray(data)) {
 			const match = data.find((w: { weekStartISO?: string }) => w.weekStartISO === weekStartISO);
 			return match ? match.id || match._id || null : null;
@@ -301,7 +301,7 @@ async function resolveExistingWeekIdFromList(weekStartISO: string): Promise<stri
 /**
  * Process a week:publish operation.
  */
-async function processWeekPublish(item: WeekPublishItem): Promise<Response> {
+async function processWeekPublish(item: WeekPublishItem): Promise<RequestResult> {
 	return await requestWithTimeout(
 		`/api/admin/schedule/week/${encodeURIComponent(item.weekId)}/publish`,
 		{

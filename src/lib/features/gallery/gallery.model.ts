@@ -1,5 +1,5 @@
 export interface GalleryItem {
-	id: number;
+	id: string;
 	/** Back-compat plain src (may exist for non-generated images) */
 	src?: string;
 	/** Responsive fallback (largest generated) */
@@ -14,10 +14,17 @@ export interface GalleryItem {
 	height?: number;
 	/** Base64 LQIP */
 	blurDataURL?: string;
+	/** Remote URL for hot-linked images */
+	remoteUrl?: string;
 
 	alt: string;
 	caption?: string;
 	size?: 'small' | 'medium-h' | 'medium-v' | 'large';
+	tags?: string[];
+	order?: number;
+	published?: boolean;
+	createdAt?: string;
+	updatedAt?: string;
 }
 
 export interface GalleryPreviewProps {

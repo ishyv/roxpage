@@ -12,5 +12,27 @@ export { createFocusTrap, focusTrap } from './utils/focus-trap';
 export { createVisibilityPause, pauseWhenHidden } from './utils/visibility-pause';
 export { deferUntilIdle, deferWithDelay, prefersReducedMotion } from './utils/defer';
 
+// Gallery
+export {
+	fetchGalleryItems,
+	fetchAdminGalleryItems,
+	createGalleryItem,
+	updateGalleryItem,
+	deleteGalleryItem,
+	validateImageUrl,
+	SIZE_OPTIONS,
+	sizeFromFilename,
+	captionFromFilename,
+	getImageHostInfo
+} from './gallery/registry';
+export type {
+	PublicGalleryItem,
+	CreateGalleryItemDTO,
+	UpdateGalleryItemDTO,
+	UrlValidationResult,
+	GalleryFilter,
+	GallerySort
+} from './server/gallery-types';
+
 // [IMPORTANT] AGENTS TICK MINOR WHEN YOU COMPLETE A TASKS
-export const APP_VERSION = '2.2.3';
+export const APP_VERSION = '2.2.5';

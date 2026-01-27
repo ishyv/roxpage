@@ -1,10 +1,11 @@
-import { galleryItems } from '$lib/generated/gallery.generated';
+import { getGalleryItems } from '$lib/server/gallery';
 import { getLatestPublished } from '$lib/server/schedules';
 import { getAllCards } from '$lib/server/lore';
 import { listCategories } from '$lib/server/categories';
 import type { WeeklySchedule } from '$lib/server/schedules-types';
 import type { LoreCard } from '$lib/server/lore-types';
 import type { ScheduleCategory } from '$lib/server/categories-types';
+import type { PublicGalleryItem } from '$lib/server/gallery-types';
 
 const DEFAULT_SCHEDULE: Omit<
 	WeeklySchedule,
@@ -65,6 +66,7 @@ export const load = async () => {
 	let schedule: WeeklySchedule | typeof DEFAULT_SCHEDULE = DEFAULT_SCHEDULE;
 	let loreCards: LoreCard[] = [];
 	let categories: ScheduleCategory[] = [];
+	let galleryItems: PublicGalleryItem[] = [];
 
 	try {
 		const published = await getLatestPublished();
@@ -85,6 +87,14 @@ export const load = async () => {
 		categories = await listCategories();
 	} catch (error) {
 		console.error('Failed to fetch categories:', error);
+	}
+
+	try {
+		// Fetch from new gallery registry
+		galleryItems = await getGalleryItems({ published: true }, 'order');
+	} catch (error) {
+		console.error('Failed to fetch gallery:', error);
+		galleryItems = [];
 	}
 
 	return {

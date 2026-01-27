@@ -11,6 +11,30 @@
     class: className = "",
   }: GalleryPageProps = $props();
 
+  let brokenItems = $state<Record<string, boolean>>({});
+  const brokenCount = $derived(Object.keys(brokenItems).length);
+
+  function markBroken(id: string) {
+    if (!brokenItems[id]) {
+      brokenItems = { ...brokenItems, [id]: true };
+    }
+  }
+
+  $effect(() => {
+    const ids = new Set(items.map(item => item.id));
+    const next = { ...brokenItems };
+    let changed = false;
+    for (const key of Object.keys(next)) {
+      if (!ids.has(key)) {
+        delete next[key];
+        changed = true;
+      }
+    }
+    if (changed) {
+      brokenItems = next;
+    }
+  });
+
   // Deterministic positioning for scattered layout
   function getLayoutStyle(index: number, total: number): { rotation: number; offsetX: number; offsetY: number } {
     const seed = (index * 7 + 13) % 17;
@@ -20,9 +44,9 @@
     return { rotation, offsetX, offsetY };
   }
 
-  // Determine if item should be featured (first large one or random)
-  function isFeatured(index: number): boolean {
-    return index === 0 || (items.length > 5 && index === 3);
+  // Feature only items explicitly marked large by admin size.
+  function isFeatured(item: GalleryPageProps['items'][number]): boolean {
+    return item.size === 'large';
   }
 </script>
 
@@ -70,48 +94,66 @@
         <PaletteStrip size="sm" delay={250} />
       </div>
 
-      <div class="prints-scatter">
-        {#each items as item, i}
-          {@const layout = getLayoutStyle(i, items.length)}
-          {@const featured = isFeatured(i)}
-          <div
-            class="print-card"
-            class:featured={featured}
-            class:size-large={item.size === 'large' || featured}
-            class:size-medium-h={item.size === 'medium-h'}
-            class:size-medium-v={item.size === 'medium-v'}
-            style="--rotation: {layout.rotation}deg; --offset-x: {layout.offsetX}px; --offset-y: {layout.offsetY}px"
-            use:reveal={{ 
-              delay: 400 + (Math.min(i, 10) * 80), 
-              rotate: layout.rotation,
-              scale: 0.92,
-              y: 20
-            }}
-          >
-            <!-- Tape corners -->
-            <div class="tape-corner tape-tl" style="--tape-rotation: {-5 + (i % 3)}deg"></div>
-            <div class="tape-corner tape-tr" style="--tape-rotation: {3 + (i % 4)}deg"></div>
-            
-            <div class="print-image">
-              {#if item.fallbackSrc || item.src}
-                <ResponsiveImage
-                  image={item}
-                  class="gallery-img"
-                  loading="lazy"
-                  decoding="async"
+      {#if items.length === 0}
+        <div class="gallery-empty">
+          <span class="empty-icon">🖼️</span>
+          <p>No artwork available yet.</p>
+        </div>
+      {:else}
+        {#if brokenCount > 0}
+          <div class="gallery-warning" role="status">
+            Some images could not be loaded. They will display placeholders.
+          </div>
+        {/if}
+
+        <div class="prints-scatter">
+          {#each items as item, i}
+            {@const layout = getLayoutStyle(i, items.length)}
+            {@const featured = isFeatured(item)}
+            <div
+              class="print-card"
+              class:featured={featured}
+              class:size-large={item.size === 'large'}
+              class:size-medium-h={item.size === 'medium-h'}
+              class:size-medium-v={item.size === 'medium-v'}
+              style="--rotation: {layout.rotation}deg; --offset-x: {layout.offsetX}px; --offset-y: {layout.offsetY}px"
+              use:reveal={{ 
+                delay: 400 + (Math.min(i, 10) * 80), 
+                rotate: layout.rotation,
+                scale: 0.92,
+                y: 20
+              }}
+            >
+              <!-- Tape corners -->
+              <div class="tape-corner tape-tl" style="--tape-rotation: {-5 + (i % 3)}deg"></div>
+              <div class="tape-corner tape-tr" style="--tape-rotation: {3 + (i % 4)}deg"></div>
+              
+              <div class="print-image">
+                {#if item.fallbackSrc || item.src || item.remoteUrl}
+                  {@const imageData = item.remoteUrl 
+                    ? { ...item, fallbackSrc: item.remoteUrl, src: item.remoteUrl }
+                    : item
+                  }
+                  <ResponsiveImage
+                    image={imageData}
+                    class="gallery-img"
+                    loading="lazy"
+                    decoding="async"
                   sizes={(item.size === 'large' || featured)
                     ? '(max-width: 768px) 92vw, 720px'
                     : '(max-width: 768px) 80vw, 420px'}
-                />
-              {:else}
-                <div class="image-placeholder">
-                  <span class="placeholder-icon">🎨</span>
-                </div>
-              {/if}
+                    on:error={() => markBroken(item.id)}
+                  />
+                {:else}
+                  <div class="image-placeholder">
+                    <span class="placeholder-icon">🎨</span>
+                  </div>
+                {/if}
+              </div>
             </div>
-          </div>
-        {/each}
-      </div>
+          {/each}
+        </div>
+      {/if}
 
       <!-- Washi tape strip decoration at bottom -->
       <div class="washi-strip washi-bottom" aria-hidden="true"></div>
@@ -302,6 +344,33 @@
     position: relative;
     z-index: 5;
     filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  }
+
+  .gallery-warning {
+    margin: 0 0 1rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(255, 251, 235, 0.9) 0%, rgba(254, 243, 199, 0.9) 100%);
+    border: 1px solid rgba(252, 211, 77, 0.5);
+    color: var(--color-ink);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .gallery-empty {
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--color-ink-muted);
+    text-align: center;
+  }
+
+  .gallery-empty .empty-icon {
+    font-size: 2rem;
+    opacity: 0.6;
   }
 
   /* Washi tape decorations - Icy Crystal */

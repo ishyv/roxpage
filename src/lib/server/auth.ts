@@ -8,6 +8,25 @@ const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const SESSION_COOKIE_NAME = 'rox_admin_session';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'fallback-dev-secret-change-in-prod';
 
+function authErrorResponse(
+	code: string,
+	message: string,
+	status: number
+): Response {
+	return json(
+		{
+			ok: false,
+			error: {
+				code,
+				message,
+				userMessage: message,
+				statusCode: status
+			}
+		},
+		{ status }
+	);
+}
+
 // Verify signed session token
 function verifySession(signedSession: string): boolean {
 	const parts = signedSession.split('.');
@@ -36,7 +55,7 @@ function verifySession(signedSession: string): boolean {
 export function requireAdminAuth(event: RequestEvent): Response | null {
 	if (!ADMIN_TOKEN) {
 		console.error('ADMIN_TOKEN environment variable is not set');
-		return json({ error: 'Server misconfiguration' }, { status: 500 });
+		return authErrorResponse('SERVER_MISCONFIG', 'Server misconfiguration', 500);
 	}
 
 	// First, check for session cookie (browser admin UI)
@@ -49,20 +68,21 @@ export function requireAdminAuth(event: RequestEvent): Response | null {
 	const authHeader = event.request.headers.get('Authorization');
 
 	if (!authHeader) {
-		return json({ error: 'Authentication required' }, { status: 401 });
+		return authErrorResponse('AUTH_REQUIRED', 'Authentication required', 401);
 	}
 
 	const match = authHeader.match(/^Bearer\s+(.+)$/i);
 	if (!match) {
-		return json(
-			{ error: 'Invalid Authorization header format. Use: Bearer <token>' },
-			{ status: 401 }
+		return authErrorResponse(
+			'AUTH_INVALID_FORMAT',
+			'Invalid Authorization header format. Use: Bearer <token>',
+			401
 		);
 	}
 
 	const token = match[1];
 	if (token !== ADMIN_TOKEN) {
-		return json({ error: 'Invalid token' }, { status: 401 });
+		return authErrorResponse('AUTH_INVALID', 'Invalid token', 401);
 	}
 
 	return null; // Auth passed via header

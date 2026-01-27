@@ -2,6 +2,7 @@ import { MongoClient, ServerApiVersion, type Db, type Collection } from 'mongodb
 import type { WeeklyScheduleDoc } from './schedules-types';
 import type { ScheduleCategoryDoc } from './categories-types';
 import type { LoreCardDoc, LoreBlockDoc, RateLimitDoc } from './lore-types';
+import type { GalleryItemDoc } from './gallery-types';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -61,6 +62,10 @@ export const collections = {
 	async rateLimits(): Promise<Collection<RateLimitDoc>> {
 		const db = await getDb();
 		return db.collection<RateLimitDoc>('rate_limits');
+	},
+	async galleryItems(): Promise<Collection<GalleryItemDoc>> {
+		const db = await getDb();
+		return db.collection<GalleryItemDoc>('gallery_items');
 	}
 };
 

@@ -12,6 +12,30 @@
 
   // Show only the first few items (featured)
   const previewItems = $derived(items.slice(0, maxItems));
+
+  let brokenItems = $state<Record<string, boolean>>({});
+  const brokenCount = $derived(Object.keys(brokenItems).length);
+
+  function markBroken(id: string) {
+    if (!brokenItems[id]) {
+      brokenItems = { ...brokenItems, [id]: true };
+    }
+  }
+
+  $effect(() => {
+    const ids = new Set(previewItems.map(item => item.id));
+    const next = { ...brokenItems };
+    let changed = false;
+    for (const key of Object.keys(next)) {
+      if (!ids.has(key)) {
+        delete next[key];
+        changed = true;
+      }
+    }
+    if (changed) {
+      brokenItems = next;
+    }
+  });
 </script>
 
 <section id="gallery" class="gallery-preview-section {className}">
@@ -39,36 +63,54 @@
       <!-- Simplified frost texture -->
       <div class="frost-texture" aria-hidden="true"></div>
       
-      <!-- Preview grid - simplified, no animations -->
-      <div class="preview-grid">
-        {#each previewItems as item, i}
-          <div
-            class="preview-card"
-            class:size-large={item.size === 'large'}
-            use:reveal={{ delay: 300 + (i * 60), scale: 0.95 }}
-          >
-            <!-- Tape corners -->
-            <div class="tape-corner tape-tl"></div>
-            <div class="tape-corner tape-tr"></div>
-            
-            <div class="preview-image">
-              {#if item.fallbackSrc || item.src}
-                <ResponsiveImage
-                  image={item}
-                  class="preview-img"
-                  loading="lazy"
-                  decoding="async"
-                  sizes="(max-width: 768px) 46vw, 260px"
-                />
-              {:else}
-                <div class="image-placeholder">
-                  <span class="placeholder-icon">🎨</span>
-                </div>
-              {/if}
-            </div>
+      {#if previewItems.length === 0}
+        <div class="preview-empty">
+          <span class="empty-icon">🖼️</span>
+          <p>No gallery items yet.</p>
+        </div>
+      {:else}
+        {#if brokenCount > 0}
+          <div class="preview-warning" role="status">
+            Some images could not be loaded.
           </div>
-        {/each}
-      </div>
+        {/if}
+
+        <!-- Preview grid - simplified, no animations -->
+        <div class="preview-grid">
+          {#each previewItems as item, i}
+            <div
+              class="preview-card"
+              class:size-large={item.size === 'large'}
+              use:reveal={{ delay: 300 + (i * 60), scale: 0.95 }}
+            >
+              <!-- Tape corners -->
+              <div class="tape-corner tape-tl"></div>
+              <div class="tape-corner tape-tr"></div>
+              
+              <div class="preview-image">
+                {#if item.fallbackSrc || item.src || item.remoteUrl}
+                  {@const imageData = item.remoteUrl 
+                    ? { ...item, fallbackSrc: item.remoteUrl, src: item.remoteUrl }
+                    : item
+                  }
+                  <ResponsiveImage
+                    image={imageData}
+                    class="preview-img"
+                    loading="lazy"
+                    decoding="async"
+                    sizes="(max-width: 768px) 46vw, 260px"
+                    on:error={() => markBroken(item.id)}
+                  />
+                {:else}
+                  <div class="image-placeholder">
+                    <span class="placeholder-icon">🎨</span>
+                  </div>
+                {/if}
+              </div>
+            </div>
+          {/each}
+        </div>
+      {/if}
 
       <div class="preview-overlay">
         <a 
@@ -176,6 +218,33 @@
     gap: 1rem;
     position: relative;
     z-index: 1;
+  }
+
+  .preview-warning {
+    margin: 0 0 1rem 0;
+    padding: 0.625rem 0.875rem;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(255, 251, 235, 0.9) 0%, rgba(254, 243, 199, 0.9) 100%);
+    border: 1px solid rgba(252, 211, 77, 0.5);
+    color: var(--color-ink);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .preview-empty {
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: var(--color-ink-muted);
+    text-align: center;
+  }
+
+  .preview-empty .empty-icon {
+    font-size: 2rem;
+    opacity: 0.6;
   }
 
   @media (min-width: 768px) {

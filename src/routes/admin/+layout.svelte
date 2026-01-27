@@ -12,6 +12,7 @@
     <div class="nav-links font-sans">
       <a href="/admin/schedule" class="nav-link" class:active={page.url.pathname === '/admin/schedule'}>Schedule</a>
       <a href="/admin/lore" class="nav-link" class:active={page.url.pathname === '/admin/lore'}>Lore</a>
+      <a href="/admin/gallery" class="nav-link" class:active={page.url.pathname === '/admin/gallery'}>Gallery</a>
       <a href="/" target="_blank" class="nav-link nav-link-external">View Site →</a>
     </div>
   </nav>
