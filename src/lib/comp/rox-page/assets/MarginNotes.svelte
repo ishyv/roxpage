@@ -59,24 +59,19 @@
       `.scribble-for-${sectionId}`,
     );
     if (relevant.length) {
+      // Animate with simple fade (DrawSVG plugin not available)
       gsap.fromTo(
         relevant,
-        { drawSVG: "0%", opacity: 0 },
+        { opacity: 0, scale: 0.8 },
         {
-          drawSVG: "100%", // Requires DrawSVG plugin, fallback to simple fade if not available
           opacity: ATMOSPHERE_CONFIG.MARGIN_NOTE_OPACITY,
-          duration: 1,
+          scale: 1,
+          duration: 0.8,
           ease: "power2.out",
-          stagger: 0.2,
-          delay: 0.3,
+          stagger: 0.15,
+          delay: 0.2,
         },
       );
-      // Fallback for no DrawSVG
-       gsap.to(relevant, {
-          opacity: ATMOSPHERE_CONFIG.MARGIN_NOTE_OPACITY,
-          duration: 0.8,
-          delay: 0.2
-       });
     }
   }
 </script>
