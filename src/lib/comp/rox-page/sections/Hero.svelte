@@ -59,7 +59,7 @@
     name = "Rox",
     tagline = "Give me a million dollars.",
     alt_tagline = "This is NOT a cult.",
-    intro = "Paper gone astray who streams to terrorizes chat, to play games badly and to draws bl/anime ✏️",
+    intro = "Paper gone astray who streams to terrorize chat, play games badly, and draw bl/anime ✏️",
     class: className = "",
   }: Props = $props();
 
@@ -101,11 +101,11 @@
     animateTagline(tagline);
   }
 
-  // Sticky notes data for right side
+  // Stream tag data - each with distinct visual variants
   const stickyNotes = [
-    { text: "Mon · Wed · Thu", subtext: "~9PM GMT+8", color: "yellow", rotation: -2, size: "medium" },
-    { text: "BL / Fujo", subtext: "enthusiast", color: "pink", rotation: 3, size: "small" },
-    { text: "Bad Gamer™", subtext: "certified", color: "blue", rotation: -1, size: "small" },
+    { text: "Mon · Wed · Thu", subtext: "~9PM GMT+8", color: "yellow", rotation: -2, size: "medium", variant: "sticky" },
+    { text: "BL / Fujo", subtext: "enthusiast", color: "pink", rotation: 3, size: "small", variant: "washi" },
+    { text: "Bad Gamer™", subtext: "certified", color: "blue", rotation: -1, size: "small", variant: "stamp" },
   ];
 
   const fallbackChannel = PUBLIC_TWITCH_CHANNEL || "roxxannexp";
@@ -295,17 +295,17 @@
           </div>
         </div>
 
-        <!-- Sticky note cluster -->
+        <!-- Stream tag cluster -->
         <div class="sticky-cluster">
           {#each stickyNotes as note, i}
             <div 
-              class="sticky-note sticky-{note.color} sticky-{note.size}"
+              class="stream-tag tag-{note.variant} tag-{note.color} tag-{note.size}"
               style="--rotation: {note.rotation}deg"
               use:reveal={{ delay: 500 + (i * 100), y: 15, scale: 0.95 }}
             >
-              <span class="sticky-text font-sans">{note.text}</span>
+              <span class="tag-text font-sans">{note.text}</span>
               {#if note.subtext}
-                <span class="sticky-subtext font-sans">{note.subtext}</span>
+                <span class="tag-subtext font-sans">{note.subtext}</span>
               {/if}
             </div>
           {/each}
@@ -780,7 +780,203 @@
     justify-content: center;
     padding: 0.5rem;
   }
+  /* ========== STREAM TAGS (Distinct Variants) ========== */
+  .stream-tag {
+    position: relative;
+    transform: rotate(var(--rotation, 0deg));
+    transition: transform var(--transition-bounce), box-shadow var(--transition-smooth);
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
 
+  .stream-tag:hover {
+    transform: rotate(0deg) scale(1.05);
+    z-index: 5;
+  }
+
+  /* Shared text styles */
+  .tag-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .tag-subtext {
+    font-size: 0.65rem;
+    color: var(--color-ink-soft);
+    opacity: 0.8;
+  }
+
+  /* Size variants */
+  .tag-small { padding: 0.5rem 0.75rem; }
+  .tag-medium { padding: 0.75rem 1rem; }
+
+  /* ═══ VARIANT: Sticky (Classic Post-It) ═══ */
+  .tag-sticky {
+    padding: 0.75rem 1rem;
+    border-radius: 2px;
+    box-shadow: var(--shadow-sticky);
+    background: var(--color-postit-yellow);
+  }
+
+  .tag-sticky::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, 
+      rgba(0,0,0,0.03) 0%, 
+      rgba(0,0,0,0.08) 50%, 
+      rgba(0,0,0,0.03) 100%
+    );
+  }
+
+  .tag-sticky:hover {
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* ═══ VARIANT: Washi (Decorative Tape) ═══ */
+  .tag-washi {
+    padding: 0.5rem 1.25rem;
+    background: linear-gradient(135deg, 
+      hsla(330, 70%, 82%, 0.85) 0%, 
+      hsla(335, 65%, 78%, 0.9) 100%
+    );
+    box-shadow: 
+      0 1px 4px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.4);
+    /* Torn tape edges */
+    clip-path: polygon(
+      0% 15%, 3% 0%, 8% 12%, 14% 0%, 20% 10%, 26% 0%, 32% 12%, 38% 0%, 44% 10%, 50% 0%, 56% 12%, 62% 0%, 68% 10%, 74% 0%, 80% 12%, 86% 0%, 92% 10%, 97% 0%, 100% 15%,
+      100% 85%, 97% 100%, 92% 88%, 86% 100%, 80% 88%, 74% 100%, 68% 88%, 62% 100%, 56% 88%, 50% 100%, 44% 88%, 38% 100%, 32% 88%, 26% 100%, 20% 88%, 14% 100%, 8% 88%, 3% 100%, 0% 85%
+    );
+  }
+
+  /* Subtle pattern overlay */
+  .tag-washi::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle, rgba(255,255,255,0.3) 1px, transparent 1px);
+    background-size: 6px 6px;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  /* Diagonal stripes */
+  .tag-washi::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      45deg, 
+      rgba(255,255,255,0.1) 25%, 
+      transparent 25%, 
+      transparent 50%, 
+      rgba(255,255,255,0.1) 50%, 
+      rgba(255,255,255,0.1) 75%, 
+      transparent 75%, 
+      transparent
+    );
+    background-size: 10px 10px;
+    pointer-events: none;
+  }
+
+  .tag-washi .tag-text,
+  .tag-washi .tag-subtext {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tag-washi .tag-text {
+    color: hsl(340, 35%, 25%);
+    text-shadow: 0 1px 1px rgba(255,255,255,0.4);
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+
+  .tag-washi .tag-subtext {
+    color: hsl(340, 30%, 35%);
+  }
+
+  .tag-washi:hover {
+    filter: brightness(1.05);
+    box-shadow: 
+      0 3px 10px rgba(0,0,0,0.12),
+      inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  /* ═══ VARIANT: Stamp (Official Seal) ═══ */
+  .tag-stamp {
+    padding: 0.5rem 1rem;
+    background: var(--color-paper);
+    border: 2px solid hsla(210, 50%, 55%, 0.7);
+    border-radius: 3px;
+    box-shadow: 
+      0 1px 3px rgba(0,0,0,0.08),
+      inset 0 0 0 1px rgba(255,255,255,0.5);
+  }
+
+  /* Ink letterpress effect */
+  .tag-stamp::before {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: -2px;
+    transform: translateY(-50%) rotate(-12deg);
+    font-size: 1.5rem;
+    color: hsla(210, 50%, 55%, 0.25);
+    font-weight: 900;
+    pointer-events: none;
+  }
+
+  /* Corner fold */
+  .tag-stamp::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    height: 10px;
+    background: linear-gradient(135deg, 
+      transparent 50%, 
+      hsla(210, 30%, 75%, 0.4) 50%
+    );
+    pointer-events: none;
+  }
+
+  .tag-stamp .tag-text {
+    font-variant: small-caps;
+    letter-spacing: 0.8px;
+    color: hsl(210, 45%, 35%);
+    font-weight: 700;
+  }
+
+  .tag-stamp .tag-subtext {
+    font-style: italic;
+    color: hsl(210, 35%, 45%);
+    letter-spacing: 0.3px;
+  }
+
+  .tag-stamp:hover {
+    border-color: hsla(210, 50%, 50%, 0.85);
+    box-shadow: 
+      0 3px 8px rgba(0,0,0,0.1),
+      inset 0 0 0 1px rgba(255,255,255,0.6);
+  }
+
+  /* Color overrides for sticky variant */
+  .tag-sticky.tag-yellow { background: var(--color-postit-yellow); }
+  .tag-sticky.tag-pink { background: var(--color-postit-pink); }
+  .tag-sticky.tag-blue { background: var(--color-postit-blue); }
+  .tag-sticky.tag-orange { background: var(--color-postit-orange); }
+  .tag-sticky.tag-green { background: var(--color-postit-green); }
+
+  /* Keep original sticky-note class for Ko-fi tip jar */
   .sticky-note {
     padding: 0.75rem 1rem;
     border-radius: 2px;

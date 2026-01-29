@@ -3,6 +3,7 @@
   import interact from 'interactjs';
   import PaperCanvas from './PaperCanvas.svelte';
   import { uiState } from '../comp/rox-page/ui-state.svelte';
+  import { toast } from '../comp/ui/Toast.svelte';
   import type { ScrapData, ShapeVariant, TintPreset, DecorationType, ScrapTemplate } from './paper-types';
 
   const SCRAP_TEMPLATES: ScrapTemplate[] = [
@@ -70,23 +71,31 @@
   // Physics state
   const PHYSICS_STORAGE_KEY = 'paper_physics:v1';
 
-  // React to clear trigger from UtilityBar - track previous value to only react to increments
+  // NOTE: Clear trigger is handled by PaperCanvas directly to avoid race conditions
+  // We only need to listen for feedback purposes
   let lastClearTrigger = $state(uiState.clearScrapsTrigger);
   $effect(() => {
     const currentTrigger = uiState.clearScrapsTrigger;
-    if (currentTrigger > lastClearTrigger) {
-      clearAllScraps();
+    if (currentTrigger > lastClearTrigger && scraps.length > 0) {
+      // Show toast feedback (actual clearing is done by PaperCanvas)
+      toast.success('Scraps cleared', { duration: 2000 });
     }
     lastClearTrigger = currentTrigger;
   });
 
-  // React to freeze from UtilityBar
+  // Track freeze state changes for feedback
+  let lastFrozenState = $state(uiState.physicsFrozen);
   $effect(() => {
-    if (uiState.physicsFrozen) {
-      handleFreeze();
-    } else {
-      // Logic for unfreeze if canvas supports it
-      canvasRef?.unfreezeAll?.();
+    const frozen = uiState.physicsFrozen;
+    if (frozen !== lastFrozenState) {
+      if (frozen) {
+        handleFreeze();
+        toast.info('Physics frozen', { duration: 1500 });
+      } else {
+        canvasRef?.unfreezeAll?.();
+        toast.info('Physics unfrozen', { duration: 1500 });
+      }
+      lastFrozenState = frozen;
     }
   });
 
@@ -189,14 +198,19 @@
     saveScraps(newScraps);
   }
 
-  // Clear all scraps
+  // Clear all scraps (triggered by tray's own clear button)
   function handleClearScraps() {
+    if (scraps.length === 0) {
+      toast.info('No scraps to clear', { duration: 1500 });
+      return;
+    }
     if (canvasRef) {
-      canvasRef.clearScraps();
+      canvasRef.clearAll();
     }
     scraps = [];
     scrapCounter = 0;
     localStorage.removeItem(STORAGE_KEY);
+    toast.success('Scraps cleared', { duration: 2000 });
   }
 
   // Generate unique ID

@@ -302,14 +302,16 @@
 
   .torn-edge-top {
     top: -7px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cpath d='M0,8 L5,2 L10,6 L15,1 L20,5 L25,2 L30,7 L35,3 L40,6 L45,1 L50,4 L55,2 L60,6 L65,1 L70,5 L75,2 L80,7 L85,3 L90,5 L95,1 L100,8 Z' fill='%23f0ebe3'/%3E%3C/svg%3E");
+    /* Color matches hsl(40, 30%, 94%) from the gradient */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cpath d='M0,8 L5,2 L10,6 L15,1 L20,5 L25,2 L30,7 L35,3 L40,6 L45,1 L50,4 L55,2 L60,6 L65,1 L70,5 L75,2 L80,7 L85,3 L90,5 L95,1 L100,8 Z' fill='%23f2ece2'/%3E%3C/svg%3E");
     background-size: 50px 8px;
     background-repeat: repeat-x;
   }
 
   .torn-edge-bottom {
     bottom: -7px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cpath d='M0,0 L5,6 L10,2 L15,7 L20,3 L25,6 L30,1 L35,5 L40,2 L45,7 L50,4 L55,6 L60,2 L65,7 L70,3 L75,6 L80,1 L85,5 L90,3 L95,7 L100,0 Z' fill='%23f0ebe3'/%3E%3C/svg%3E");
+    /* Color matches hsl(40, 28%, 93%) from gradient bottom */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8'%3E%3Cpath d='M0,0 L5,6 L10,2 L15,7 L20,3 L25,6 L30,1 L35,5 L40,2 L45,7 L50,4 L55,6 L60,2 L65,7 L70,3 L75,6 L80,1 L85,5 L90,3 L95,7 L100,0 Z' fill='%23f0eadd'/%3E%3C/svg%3E");
     background-size: 50px 8px;
     background-repeat: repeat-x;
   }

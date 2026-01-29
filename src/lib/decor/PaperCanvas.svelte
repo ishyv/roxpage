@@ -257,10 +257,16 @@
     return newScrap;
   }
 
-  // Clear all scraps
+  // Clear all scraps - idempotent, safe to call when empty
   export function clearAll() {
+    // Guard: skip if already empty
+    if (scraps.length === 0 && scrapElements.size === 0) {
+      return;
+    }
+    
     physics.clear();
     scrapElements.clear();
+    registeredIdSet = new Set(); // Reset tracking set
     scraps = [];
     nextZIndex = 10;
     onScrapUpdate?.(scraps);
