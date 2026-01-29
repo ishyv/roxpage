@@ -1,6 +1,6 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
-  import { FramedCharacterArt } from "./artifacts";
+  import { MuseumExhibit } from "./artifacts";
   import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
 
   interface Props {
@@ -16,12 +16,12 @@
 
   <!-- Section label tab -->
   <div class="section-tab" use:reveal={{ delay: 100, y: -10 }}>
-    <span class="tab-text font-sans">Character Sheet</span>
+    <span class="tab-text font-sans">About</span>
   </div>
 
-  <!-- Framed artwork: the character sheet as a gallery piece -->
+  <!-- Museum exhibit: the character sheet as a gallery piece -->
   <div class="artwork-wrapper">
-    <FramedCharacterArt delay={150} />
+    <MuseumExhibit delay={150} />
   </div>
 </section>
 

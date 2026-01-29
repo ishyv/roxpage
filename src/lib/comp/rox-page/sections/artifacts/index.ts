@@ -3,6 +3,7 @@ export { default as CharacterSheetPaper } from './CharacterSheetPaper.svelte';
 export { default as CanvasPaint } from './CanvasPaint.svelte';
 export { default as AboutBackdrop } from './AboutBackdrop.svelte';
 export { default as FramedCharacterArt } from './FramedCharacterArt.svelte';
+export { default as MuseumExhibit } from './MuseumExhibit.svelte';
 export { default as DeskClockBadge } from './DeskClockBadge.svelte';
 export { default as FujoBadge } from './FujoBadge.svelte';
 export { default as HeartPin } from './HeartPin.svelte';
