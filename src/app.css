@@ -1,3 +1,52 @@
+/*
+ * ============================================================================
+ * TOKEN COVERAGE NOTE
+ * ============================================================================
+ * 
+ * This file defines the semantic color tokens for the RoxPage theme.
+ * The token system enables palette swapping for dynamic theming.
+ *
+ * CORE TOKENS (Used across main site components):
+ * -----------------------------------------------
+ * --color-paper, --color-paper-warm, --color-paper-dark
+ *   → Page backgrounds, card surfaces, panel bases
+ * 
+ * --color-ink, --color-ink-soft, --color-ink-muted
+ *   → Primary text, secondary text, hints/labels
+ * 
+ * --color-border, --color-border-soft
+ *   → Card borders, dividers, frame edges
+ * 
+ * --color-accent-coral, --color-accent-lavender
+ *   → CTAs, highlights, stamps, decorative accents
+ * 
+ * --color-focus
+ *   → Focus rings for accessibility
+ * 
+ * FILES UPDATED TO USE TOKENS:
+ * ----------------------------
+ * - Hero.svelte: CTA buttons, text colors, borders
+ * - About.svelte: Tab text, borders, shadows
+ * - Footer.svelte: Card stamp, dividers, borders
+ * 
+ * INTENTIONALLY NOT TOKENIZED (Decorative/Artistic):
+ * --------------------------------------------------
+ * - CanvasPaint.svelte: Artistic paint gradients (unique asset colors)
+ * - CharacterSheetPaper.svelte: Paper texture shadows (artistic effect)
+ * - AboutBackdrop.svelte: Panel tint colors (decorative overlays)
+ * - PlayingCardFrame.svelte: Card-specific styling (self-contained component)
+ * - ToolRack.svelte: Tool-specific colors (decorative item colors)
+ * - All "artifacts" folder contents: Artistic/doodle elements
+ * 
+ * RATIONALE:
+ * ----------
+ * Only repeated UI colors are tokenized. One-off artistic colors that define
+ * the site's unique character are left as hardcoded values to preserve the
+ * intentional visual design. Shadows with rgba() used for depth are kept as-is
+ * when they're part of the artistic layering effect.
+ * ============================================================================
+ */
+
 @import 'tailwindcss';
 
 /* Disabling selectio highlight globally to avoid clashes with custom ink effects */
@@ -75,6 +124,14 @@
 	/* Focus ring */
 	--color-success: #86efac;
 	--color-error: #fca5a5;
+	/* Notes / Callouts */
+	--color-note-bg: #faf0c6;
+	--color-note-bg-strong: #f7ebba;
+	--color-note-bg-hover: #fcf3cf;
+	--color-note-bg-hover-strong: #faefc2;
+	--color-note-border: #e0ce85;
+	--color-note-text: #857847;
+	--color-note-focus: #e0c452;
 
 	/* Legacy aliases for compatibility - now point to breathing dynamic tokens */
 	--color-ink-blue: #4b5563;

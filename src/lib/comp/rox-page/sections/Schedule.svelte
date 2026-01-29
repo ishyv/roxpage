@@ -457,7 +457,11 @@
   }
 
   .day-row.stream-day {
-    background: linear-gradient(90deg, rgba(255,245,157,0.1) 0%, transparent 50%);
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-note-bg) 12%, transparent) 0%,
+      transparent 50%
+    );
     margin: 0 -0.5rem;
     padding: 0.625rem 0.5rem;
     border-radius: 2px;
@@ -603,10 +607,10 @@
     padding: 0.5rem 0.875rem;
     background: linear-gradient(
       to bottom,
-      hsl(48, 85%, 88%),
-      hsl(48, 80%, 85%)
+      var(--color-note-bg),
+      var(--color-note-bg-strong)
     );
-    border: 1px solid hsl(48, 60%, 70%);
+    border: 1px solid var(--color-note-border);
     border-top: none;
     border-radius: 0 0 6px 6px;
     
@@ -636,8 +640,8 @@
     transform: translateY(3px);
     background: linear-gradient(
       to bottom,
-      hsl(48, 90%, 90%),
-      hsl(48, 85%, 87%)
+      var(--color-note-bg-hover),
+      var(--color-note-bg-hover-strong)
     );
     box-shadow: 
       0 4px 8px rgba(0, 0, 0, 0.12),
@@ -646,7 +650,7 @@
   }
 
   .calendar-tab:focus-visible {
-    outline: 2px solid hsl(48, 70%, 60%);
+    outline: 2px solid var(--color-note-focus);
     outline-offset: 2px;
   }
 
@@ -661,7 +665,7 @@
   .calendar-tab-text {
     font-size: 1.2rem;
     font-weight: 600;
-    color: hsl(48, 30%, 40%);
+    color: var(--color-note-text);
     letter-spacing: 0.02em;
     margin-left: 0.375rem;
   }

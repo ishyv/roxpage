@@ -101,7 +101,8 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(245, 241, 232, 0.95);
+    background: var(--color-paper-warm);
+    background: color-mix(in oklab, var(--color-paper-warm) 95%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     padding: 0.75rem 1rem;

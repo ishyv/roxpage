@@ -370,8 +370,8 @@
   /* Fallback */
   @supports not (backdrop-filter: blur(1px)) {
     .pinboard-wall {
-      background: #eef2f6;
-      border-color: #ccd6e0;
+      background: var(--color-paper);
+      border-color: var(--color-border);
       transform: none !important;
     }
   }

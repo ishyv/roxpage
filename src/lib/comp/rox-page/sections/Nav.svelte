@@ -135,11 +135,11 @@
     position: sticky;
     top: 0;
     z-index: 100;
-    background: var(--color-paper);
+    background: var(--color-paper-warm);
     border-bottom: 1px solid var(--color-border);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    background: rgba(245, 241, 232, 0.9);
+    background: color-mix(in oklab, var(--color-paper-warm) 90%, transparent);
     width: 100%;
     box-shadow: 
       0 1px 0 rgba(255, 255, 255, 0.8) inset,
@@ -269,7 +269,7 @@
     background: var(--color-paper);
     transform: translateY(-2px);
     box-shadow: 0 4px 6px rgba(0,0,0,0.05);
-    border-color: rgba(0,0,0,0.05);
+    border-color: color-mix(in oklab, var(--color-border) 60%, transparent);
   }
 
   .book-nav.hover-fx .nav-spine:hover::before {
@@ -283,7 +283,7 @@
   }
 
   .nav-spine:focus-visible {
-    outline: 2px solid var(--color-sky-blue);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 

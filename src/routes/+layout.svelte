@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 	import { onMount } from 'svelte';
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -11,6 +11,7 @@
 	import { deferUntilIdle } from "$lib/utils/defer";
 	import { createVisibilityPause } from "$lib/utils/visibility-pause";
 	import { setupScrollManager } from '$lib/ux/scroll/scroll-manager';
+	import { hydrateThemeFromCache, startThemePolling } from '$lib/theme/apply-theme';
 
 	// Navigation components
 	import IndexTabsRail from "$lib/comp/rox-page/assets/IndexTabsRail.svelte";
@@ -32,6 +33,10 @@
 
 	let { children } = $props();
 
+	if (browser) {
+		hydrateThemeFromCache();
+	}
+
 	// Route guard: admin pages should be clean (no decorative overlays)
 	const isAdminRoute = $derived(() => page.url.pathname.startsWith('/admin'));
 
@@ -41,6 +46,20 @@
 	let showToolRack = $state(false);
 	let showPaintDrops = $state(false);
 	let showCursorTool = $state(false);
+
+	let stopThemePolling: (() => void) | null = null;
+
+	$effect(() => {
+		if (!browser) return;
+		if (isAdminRoute()) {
+			stopThemePolling?.();
+			stopThemePolling = null;
+			return;
+		}
+		if (!stopThemePolling) {
+			stopThemePolling = startThemePolling();
+		}
+	});
 
 	onMount(() => {
 		registerServiceWorker();

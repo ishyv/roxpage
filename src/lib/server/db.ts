@@ -3,6 +3,7 @@ import type { WeeklyScheduleDoc } from './schedules-types';
 import type { ScheduleCategoryDoc } from './categories-types';
 import type { LoreCardDoc, LoreBlockDoc, RateLimitDoc } from './lore-types';
 import type { GalleryItemDoc } from './gallery-types';
+import type { ThemeDoc } from './theme-types';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -66,6 +67,10 @@ export const collections = {
 	async galleryItems(): Promise<Collection<GalleryItemDoc>> {
 		const db = await getDb();
 		return db.collection<GalleryItemDoc>('gallery_items');
+	},
+	async siteTheme(): Promise<Collection<ThemeDoc>> {
+		const db = await getDb();
+		return db.collection<ThemeDoc>('site_theme');
 	}
 };
 

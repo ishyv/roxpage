@@ -224,8 +224,12 @@
     margin: 0 0 1rem 0;
     padding: 0.625rem 0.875rem;
     border-radius: 8px;
-    background: linear-gradient(135deg, rgba(255, 251, 235, 0.9) 0%, rgba(254, 243, 199, 0.9) 100%);
-    border: 1px solid rgba(252, 211, 77, 0.5);
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--color-note-bg) 90%, transparent) 0%,
+      color-mix(in oklab, var(--color-note-bg-strong) 90%, transparent) 100%
+    );
+    border: 1px solid color-mix(in oklab, var(--color-note-border) 50%, transparent);
     color: var(--color-ink);
     font-size: 0.8rem;
     text-align: center;
@@ -344,9 +348,9 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1.5rem;
-    background: rgba(255, 255, 255, 0.9);
+    background: color-mix(in oklab, var(--color-paper) 90%, transparent);
     backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.7);
+    border: 1px solid color-mix(in oklab, var(--color-paper) 70%, transparent);
     border-radius: 24px;
     color: var(--color-ink);
     text-decoration: none;
@@ -370,8 +374,8 @@
   /* Fallback */
   @supports not (backdrop-filter: blur(1px)) {
     .preview-wall {
-      background: #eef2f6;
-      border-color: #ccd6e0;
+      background: var(--color-paper);
+      border-color: var(--color-border);
       transform: none !important;
     }
   }

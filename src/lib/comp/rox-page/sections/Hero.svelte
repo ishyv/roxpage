@@ -566,7 +566,8 @@
   }
 
   .cta-secondary:hover {
-    background: #d66a55;
+    background: var(--color-accent-coral);
+    filter: brightness(0.9);
     transform: translateY(-1px);
   }
 

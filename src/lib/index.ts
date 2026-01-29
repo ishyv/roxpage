@@ -35,4 +35,4 @@ export type {
 } from './server/gallery-types';
 
 // [IMPORTANT] AGENTS TICK MINOR WHEN YOU COMPLETE A TASKS
-export const APP_VERSION = '2.2.5';
+export const APP_VERSION = '2.3.0';

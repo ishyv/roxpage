@@ -206,7 +206,7 @@
     align-items: center;
     justify-content: center;
     transform: rotate(-15deg);
-    opacity: 0.25;
+    opacity: 0.5;
     pointer-events: none;
   }
 
@@ -243,8 +243,9 @@
   }
 
   .footer-divider {
-    color: var(--color-border);
+    color: var(--color-ink-muted);
     font-size: 0.5rem;
+    opacity: 0.5;
   }
 
   .footer-copyright {

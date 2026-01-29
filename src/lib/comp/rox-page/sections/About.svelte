@@ -54,7 +54,7 @@
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--color-ink-muted);
-    box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 -2px 4px var(--shadow-color, rgba(0, 0, 0, 0.03));
   }
 
   /* Artwork wrapper - centers the framed piece */
