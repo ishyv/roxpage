@@ -27,7 +27,7 @@
 	let themeChannel: ReturnType<typeof createThemeChannel> | null = null;
 	let applyTimer: ReturnType<typeof setTimeout> | null = null;
 
-	const hasUnsavedChanges = $derived(() => !areTokensEqual(savedTokens, draftTokens));
+	const hasUnsavedChanges = $derived(!areTokensEqual(savedTokens, draftTokens));
 
 	const presets = [
 		{
@@ -61,8 +61,8 @@
 		},
 		{
 			id: 'night',
-			name: 'Night Ink',
-			description: 'Inky desk light with bright accents, doensn\'t really works properly',
+			name: 'Night',
+			description: 'Dark theme with soft accents. Doesn\'t really works properly',
 			tokens: {
 				'--color-paper': '#14161b',
 				'--color-paper-warm': '#1a1c22',

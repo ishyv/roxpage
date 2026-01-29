@@ -12,6 +12,7 @@
 	import { createVisibilityPause } from "$lib/utils/visibility-pause";
 	import { setupScrollManager } from '$lib/ux/scroll/scroll-manager';
 	import { hydrateThemeFromCache, startThemePolling } from '$lib/theme/apply-theme';
+	import { atmosphereRuntime } from '$lib/atmosphere/runtime.svelte';
 
 	// Navigation components
 	import IndexTabsRail from "$lib/comp/rox-page/assets/IndexTabsRail.svelte";
@@ -61,9 +62,20 @@
 		}
 	});
 
-	onMount(() => {
+	onMount(async () => {
 		registerServiceWorker();
 		setupScrollManager();
+		
+		// Load atmosphere configuration from server and apply
+		try {
+			const res = await fetch('/api/atmosphere');
+			if (res.ok) {
+				const config = await res.json();
+				atmosphereRuntime.replaceConfig(config);
+			}
+		} catch (error) {
+			console.warn('Failed to load atmosphere config, using defaults:', error);
+		}
 		
 		// Pause expensive animations when tab is hidden
 		const breathingLightPause = createVisibilityPause({
