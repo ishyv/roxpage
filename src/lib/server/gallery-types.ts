@@ -19,6 +19,8 @@ export interface GalleryItemDoc {
 		generated: boolean;
 		/** Path to generated variants (relative to static) */
 		generatedPath?: string;
+		/** Available generated widths (derived from srcset) */
+		generatedWidths?: number[];
 	};
 
 	/** For remote images (Discord, Twitter, Bluesky, etc.) */

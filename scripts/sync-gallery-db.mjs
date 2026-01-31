@@ -38,6 +38,17 @@ function extractOriginalFilename(src) {
 	return generatedName.replace(/-\d+\.(webp|avif|jpg|png)$/i, '.$1');
 }
 
+function parseWidthsFromSrcset(srcset) {
+	if (!srcset || typeof srcset !== 'string') return [];
+	const widths = srcset
+		.split(',')
+		.map(entry => entry.trim().split(' ')[1])
+		.filter(Boolean)
+		.map(token => Number.parseInt(token.replace('w', ''), 10))
+		.filter(width => Number.isFinite(width));
+	return Array.from(new Set(widths)).sort((a, b) => a - b);
+}
+
 async function sync() {
 	const client = new MongoClient(DB_URI, {
 		serverApi: {
@@ -56,17 +67,29 @@ async function sync() {
 
 		// Get all currently registered local filenames
 		const registered = await collection
-			.find({ kind: 'local' }, { projection: { 'local.filename': 1 } })
+			.find({ kind: 'local' }, { projection: { 'local.filename': 1, 'local.generated': 1, 'local.generatedPath': 1, 'local.generatedWidths': 1 } })
 			.toArray();
-		const registeredNames = new Set(registered.map(r => r.local?.filename).filter(Boolean));
+		const registeredByName = new Map(
+			registered
+				.map(doc => [doc.local?.filename, doc])
+				.filter(([filename]) => Boolean(filename))
+		);
 
 		// Find items in gallery.generated.ts that aren't in DB
 		const toSync = [];
+		const toUpdate = [];
 		for (let i = 0; i < galleryItems.length; i++) {
 			const item = galleryItems[i];
 			const originalFilename = extractOriginalFilename(item.fallbackSrc);
+			const generatedWidthsFromAvif = parseWidthsFromSrcset(item?.sources?.avif);
+			const generatedWidths =
+				generatedWidthsFromAvif.length > 0
+					? generatedWidthsFromAvif
+					: parseWidthsFromSrcset(item?.sources?.webp);
+			const generatedPath = item.fallbackSrc?.replace('/rox_page_assets/gallery/', '');
+			const existing = registeredByName.get(originalFilename);
 			
-			if (!registeredNames.has(originalFilename)) {
+			if (!existing) {
 				const id = Math.random().toString(36).substring(2, 15) + 
 				           Math.random().toString(36).substring(2, 15);
 				
@@ -76,7 +99,8 @@ async function sync() {
 					local: {
 						filename: originalFilename,
 						generated: true,
-						generatedPath: item.fallbackSrc?.replace('/rox_page_assets/gallery/', '')
+						generatedPath,
+						generatedWidths
 					},
 					caption: item.caption || item.alt || originalFilename,
 					alt: item.alt || item.caption || originalFilename,
@@ -88,11 +112,26 @@ async function sync() {
 					updatedAt: new Date(),
 					createdBy: 'sync-script'
 				});
+			} else if (existing.local?.generated) {
+				const updates = {};
+				if (!existing.local.generatedPath && generatedPath) {
+					updates['local.generatedPath'] = generatedPath;
+				}
+				if (
+					(!Array.isArray(existing.local.generatedWidths) ||
+						existing.local.generatedWidths.length === 0) &&
+					generatedWidths.length > 0
+				) {
+					updates['local.generatedWidths'] = generatedWidths;
+				}
+				if (Object.keys(updates).length > 0) {
+					toUpdate.push({ filename: originalFilename, updates });
+				}
 			}
 		}
 
-		if (toSync.length === 0) {
-			console.log(`✅ Gallery DB sync: ${registeredNames.size} items, no new images to sync`);
+		if (toSync.length === 0 && toUpdate.length === 0) {
+			console.log(`✅ Gallery DB sync: ${registeredByName.size} items, no new images to sync`);
 			return;
 		}
 
@@ -114,7 +153,20 @@ async function sync() {
 			}
 		}
 
-		console.log(`✅ Gallery DB sync: ${inserted} new images synced${errors > 0 ? `, ${errors} errors` : ''}`);
+		let updated = 0;
+		for (const entry of toUpdate) {
+			const result = await collection.updateOne(
+				{ kind: 'local', 'local.filename': entry.filename },
+				{ $set: entry.updates }
+			);
+			if (result.modifiedCount > 0) {
+				updated++;
+			}
+		}
+
+		console.log(
+			`✅ Gallery DB sync: ${inserted} new images synced, ${updated} updated${errors > 0 ? `, ${errors} errors` : ''}`
+		);
 		
 	} catch (err) {
 		console.error('⚠️  Gallery DB sync failed:', err.message);

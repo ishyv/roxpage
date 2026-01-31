@@ -394,12 +394,17 @@ function toPublicItem(doc: GalleryItemDoc): PublicGalleryItem {
 				if (doc.local.generatedPath) {
 					base.fallbackSrc = `/rox_page_assets/gallery/${doc.local.generatedPath}`;
 				} else {
-					base.fallbackSrc = `/rox_page_assets/gallery/generated/${name}-1024.webp`;
+					const fallbackWidth = Array.isArray(doc.local.generatedWidths) && doc.local.generatedWidths.length > 0
+						? Math.max(...doc.local.generatedWidths)
+						: 1024;
+					base.fallbackSrc = `/rox_page_assets/gallery/generated/${name}-${fallbackWidth}.webp`;
 				}
 				
 				// Build srcset from available sizes (320, 480, 768, 1024, 1280, 1600)
 				// Not all images have all sizes, so we check what's typically available
-				const widths = [320, 480, 768, 1024, 1280, 1600];
+				const widths = Array.isArray(doc.local.generatedWidths) && doc.local.generatedWidths.length > 0
+					? doc.local.generatedWidths
+					: [320, 480, 768, 1024, 1280, 1600];
 				const avifSrcset = widths
 					.map(w => `/rox_page_assets/gallery/generated/${name}-${w}.avif ${w}w`)
 					.join(', ');
