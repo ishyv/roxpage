@@ -31,16 +31,6 @@
 </script>
 
 <div class="utility-bar {className}" aria-label="Page utilities">
-  <!-- 90s Style Mobile Stamp - Moved outside container to avoid scroll clipping -->
-  <div class="mobile-stamp" aria-hidden="true">
-    <div class="stamp-body">
-      <div class="stamp-text">
-        <span class="line-1">BETTER ON</span>
-        <span class="line-2">DESKTOP</span>
-      </div>
-      <div class="stamp-badge">NEW!</div>
-    </div>
-  </div>
 
   <div class="utility-container">
     <div class="utility-tabs">
