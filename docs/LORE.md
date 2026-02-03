@@ -20,7 +20,12 @@ Public-editable lore cards with rate limiting, cooldowns, history/rollback, and 
 | GET    | `/api/lore`           | Get all lore cards (key, title, content, updatedAt) |
 | POST   | `/api/lore/:key/edit` | Edit a card (rate-limited, sets editor cookie)      |
 
-### Admin (requires `Authorization: Bearer <ADMIN_TOKEN>`)
+### Admin (requires admin auth)
+
+Admin endpoints accept either:
+
+- Cookie session from the admin UI (`rox_admin_session`), created by `POST /api/admin/auth/login`, or
+- `Authorization: Bearer <ADMIN_TOKEN>` header (useful for scripts).
 
 | Method | Endpoint                        | Description                                                        |
 | ------ | ------------------------------- | ------------------------------------------------------------------ |

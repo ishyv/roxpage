@@ -5,7 +5,7 @@
 	import { browser } from '$app/environment';
 	import '../tufte.css';
 	import '../app.css';
-	import favicon from '$lib/assets/rox_icon.jpeg';
+	import favicon from '$lib/assets/favicon.jpeg';
 	import BrushCursor from '$lib/decor/BrushCursor.svelte';
 	import { registerServiceWorker } from '$lib/utils/sw-registration';
 	import { deferUntilIdle } from "$lib/utils/defer";

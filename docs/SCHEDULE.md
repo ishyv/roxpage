@@ -28,7 +28,12 @@ ADMIN_TOKEN=your-secure-random-token-here
 | ------ | ---------------------- | ------------------------------------------------------------- |
 | GET    | `/api/schedule/latest` | Get the latest published week. Returns 404 if none published. |
 
-### Admin (requires `Authorization: Bearer <ADMIN_TOKEN>` header)
+### Admin (requires admin auth)
+
+Admin endpoints accept either:
+
+- Cookie session from the admin UI (`rox_admin_session`), created by `POST /api/admin/auth/login`, or
+- `Authorization: Bearer <ADMIN_TOKEN>` header (useful for scripts).
 
 | Method | Endpoint                         | Description                                             |
 | ------ | -------------------------------- | ------------------------------------------------------- |
@@ -38,6 +43,12 @@ ADMIN_TOKEN=your-secure-random-token-here
 | PUT    | `/api/schedule/week/:id`         | Update a draft week (fails if published)                |
 | DELETE | `/api/schedule/week/:id`         | Delete a draft week (fails if published)                |
 | POST   | `/api/schedule/week/:id/publish` | Publish a week (unpublishes all others)                 |
+
+### Admin Diagnostics
+
+| Method | Endpoint                         | Description                                                     |
+| ------ | -------------------------------- | --------------------------------------------------------------- |
+| GET    | `/api/admin/schedule/selftest`   | Checks schedule DB connectivity and verifies expected indexes.   |
 
 ### Categories API (Admin)
 
@@ -69,9 +80,12 @@ ADMIN_TOKEN=your-secure-random-token-here
 {
 	"weekStartISO": "2025-01-20",
 	"timezone": "GMT+8",
-	"cloneFromLatest": true
+	"cloneFromLatest": true,
+	"autoPublish": false
 }
 ```
+
+- `autoPublish` is optional. If `true`, the newly created week becomes the live schedule and any other published week is unpublished. Use with caution.
 
 ### Update Week Body
 
@@ -201,6 +215,8 @@ The following indexes are created automatically:
 
 - `{ status: 1, publishedAt: -1 }` - for finding latest published
 - `{ weekStartISO: 1 }` unique - prevents duplicate weeks
+
+Indexes are ensured at runtime by `src/hooks.server.ts` (best-effort, once per server instance).
 
 ## File Structure
 

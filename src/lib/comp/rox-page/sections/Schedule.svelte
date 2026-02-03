@@ -36,7 +36,7 @@
     class?: string;
   }
 
-  const DEFAULT_DAY_TITLE = "TBD"
+  const DEFAULT_DAY_TITLE = "TBA"
   
   let {
     title = "Weekly Planner",

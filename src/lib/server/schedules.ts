@@ -269,7 +269,7 @@ function generateEmptyDays(): ScheduleDay[] {
 		dow: i as 0 | 1 | 2 | 3 | 4 | 5 | 6,
 		dayLabel: label,
 		dateLabel: '—',
-		slots: [{ title: 'TBD', type: 'off' as StreamType }]
+		slots: [{ title: 'To Be Announced', type: 'off' as StreamType }]
 	}));
 }
 
@@ -277,6 +277,7 @@ export async function createWeek(input: {
 	weekStartISO: string;
 	timezone: string;
 	cloneFromLatest?: boolean;
+	autoPublish?: boolean;
 }): Promise<WeeklySchedule> {
 	const col = await collections.weeklySchedules();
 	const now = new Date();
@@ -290,14 +291,28 @@ export async function createWeek(input: {
 		days = generateEmptyDays();
 	}
 
+	const status = input.autoPublish ? 'published' : 'draft';
+
 	const doc: Omit<WeeklyScheduleDoc, '_id'> = {
 		weekStartISO: input.weekStartISO,
 		timezone: input.timezone,
 		days,
-		status: 'draft',
+		status,
 		createdAt: now,
-		updatedAt: now
+		updatedAt: now,
+		...(input.autoPublish && { publishedAt: now })
 	};
+
+	// If auto-publishing, unpublish all currently published schedules first
+	if (input.autoPublish) {
+		await col.updateMany(
+			{ status: 'published' },
+			{
+				$set: { status: 'draft', updatedAt: now },
+				$unset: { publishedAt: '' }
+			}
+		);
+	}
 
 	const result = await col.insertOne(doc as WeeklyScheduleDoc);
 

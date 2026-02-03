@@ -34,7 +34,7 @@ export const POST: RequestHandler = async (event) => {
 	try {
 		const body = await event.request.json();
 
-		const { weekStartISO, timezone, cloneFromLatest } = body;
+		const { weekStartISO, timezone, cloneFromLatest, autoPublish } = body;
 
 		if (
 			!weekStartISO ||
@@ -55,7 +55,8 @@ export const POST: RequestHandler = async (event) => {
 		const schedule = await createWeek({
 			weekStartISO,
 			timezone,
-			cloneFromLatest: !!cloneFromLatest
+			cloneFromLatest: !!cloneFromLatest,
+			autoPublish: !!autoPublish
 		});
 
 		return json(schedule, { status: 201 });

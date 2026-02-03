@@ -42,6 +42,14 @@
     resolveId,
     loadIdMap
   } from '$lib/admin/id-map';
+  import {
+    ensureWeeksExist,
+    clearEnsureGuard,
+    getCachedTimezone,
+    cacheTimezone,
+    type WeekSummary as EnsureWeekSummary,
+    type EnsureWeeksOptions
+  } from '$lib/admin/ensure-weeks';
   import { onMount, onDestroy } from 'svelte';
 
   // --- Local UI state for clone modal ---
@@ -139,7 +147,23 @@
       pendingCount = status.pendingCount;
     }, 500);
     
-    return () => clearInterval(statusPollId);
+    // Re-run ensure weeks when coming back online
+    const handleOnline = () => {
+      if (authenticated && weeks.length > 0) {
+        // Clear the guard to allow re-check after coming online
+        clearEnsureGuard();
+        // Delay slightly to let network stabilize
+        setTimeout(() => {
+          if (isOnline()) runEnsureWeeks();
+        }, 1000);
+      }
+    };
+    window.addEventListener('online', handleOnline);
+    
+    return () => {
+      clearInterval(statusPollId);
+      window.removeEventListener('online', handleOnline);
+    };
   });
   
   onDestroy(() => {
@@ -225,8 +249,121 @@
       if (await handleAuthFailure(res)) return;
       if (!res.ok) throw new Error((await res.json()).error || 'Failed to load');
       weeks = await res.json();
+      
+      // Auto-ensure weeks exist up to current + 1
+      await runEnsureWeeks();
     } catch (e: any) { error = e.message; }
     finally { loading = false; }
+  }
+  
+  /**
+   * Run the ensure-weeks logic to auto-create missing draft weeks.
+   * Called after weeks load and when coming back online.
+   * Timezone is resolved explicitly (no silent defaults).
+   */
+  async function runEnsureWeeks() {
+    if (!authenticated) return;
+    
+    // 1. Try to get timezone from currently selected week
+    let timezone: string | null = selectedWeek?.timezone ?? null;
+    let timezoneSource: string | null = null;
+    
+    if (timezone) {
+      timezoneSource = 'selected';
+    } else {
+      // 2. Try cached timezone
+      timezone = getCachedTimezone();
+      if (timezone) {
+        timezoneSource = 'cache';
+      }
+    }
+    
+    // 3. If no timezone yet and we have weeks, fetch latest week detail
+    if (!timezone && weeks.length > 0) {
+      const sortedWeeks = [...weeks].sort((a, b) => b.weekStartISO.localeCompare(a.weekStartISO));
+      // Prefer published week, else latest
+      const targetWeek = sortedWeeks.find(w => w.status === 'published') || sortedWeeks[0];
+      
+      if (targetWeek && !isPlaceholderId(targetWeek.id)) {
+        try {
+          const res = await fetch(`/api/schedule/week/${targetWeek.id}`, { headers: authHeaders() });
+          if (res.ok) {
+            const weekDetail = await res.json() as { timezone?: string; id?: string; weekStartISO?: string };
+            const detailTimezone = weekDetail.timezone;
+            if (detailTimezone) {
+              timezone = detailTimezone;
+              timezoneSource = 'fetched';
+              // Cache for future use
+              cacheTimezone(detailTimezone, weekDetail.id ?? undefined, weekDetail.weekStartISO ?? undefined);
+            }
+          }
+        } catch (e) {
+          // Silently continue - will show needsTimezone error below
+        }
+      }
+    }
+    
+    // 4. If still no timezone, we cannot proceed
+    if (!timezone) {
+      // Don't auto-create weeks without explicit timezone
+      // User must create a week manually first (which sets timezone)
+      if (weeks.length === 0) {
+        successMsg = '📅 Create your first week to enable auto-creation';
+        setTimeout(() => successMsg = '', 5000);
+      }
+      return;
+    }
+    
+    // Cache timezone from selectedWeek if that's what we used
+    if (timezoneSource === 'selected' && selectedWeek?.timezone) {
+      cacheTimezone(selectedWeek.timezone, selectedWeek.id, selectedWeek.weekStartISO);
+    }
+    
+    try {
+      const result = await ensureWeeksExist(weeks, {
+        timezone,
+        callbacks: {
+          createWeekOnServer: async (weekStartISO: string, tz: string) => {
+            return fetch('/api/schedule/weeks', {
+              method: 'POST',
+              headers: authHeaders(),
+              body: JSON.stringify({ weekStartISO, timezone: tz, cloneFromLatest: false, autoPublish: false })
+            });
+          },
+          onWeekCreated: (week: EnsureWeekSummary, isLocal: boolean) => {
+            // Add to weeks list in sorted position
+            const exists = weeks.some(w => w.weekStartISO === week.weekStartISO);
+            if (!exists) {
+              weeks = [...weeks, week].sort((a, b) => b.weekStartISO.localeCompare(a.weekStartISO));
+            }
+          },
+          onAllCreated: (created: EnsureWeekSummary[], localCount: number) => {
+            if (created.length === 0) return;
+            
+            // Show toast
+            if (created.length === 1) {
+              successMsg = localCount > 0
+                ? `📅 Created empty week for ${created[0].weekStartISO} (pending sync)`
+                : `📅 Created empty week for ${created[0].weekStartISO}`;
+            } else {
+              successMsg = localCount > 0
+                ? `📅 Created ${created.length} empty weeks (${localCount} pending sync)`
+                : `📅 Created ${created.length} empty weeks`;
+            }
+            setTimeout(() => successMsg = '', 4000);
+          }
+        }
+      });
+      
+      // Handle explicit needsTimezone error (shouldn't happen since we guard above, but handle defensively)
+      if (result.needsTimezone) {
+        successMsg = '📅 Open any week to set timezone for auto-creation';
+        setTimeout(() => successMsg = '', 5000);
+      }
+    } catch (e) {
+      // Silently fail - ensure is a convenience feature
+      console.warn('[EnsureWeeks] Error:', e);
+    }
   }
 
   async function loadWeek(id: string) {
@@ -526,13 +663,14 @@
   
   /**
    * Create empty days structure for a new week.
+   * Uses dow 0-6 (0=Monday, 6=Sunday) to match server validation.
    */
   function createEmptyDays(): ScheduleDay[] {
     const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return dayLabels.map((label, i) => ({
-      dow: i + 1,
+      dow: i,
       dayLabel: label,
-      slots: []
+      slots: [{ title: 'TBA', time: '', type: 'off' }]
     }));
   }
   
@@ -1883,7 +2021,7 @@
   }
   .spine-date {
     font-weight: 500;
-    font-size: 0.8rem;
+    font-size: 1.1rem;
     color: var(--color-ink);
   }
   .spine-badge {

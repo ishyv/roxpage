@@ -227,7 +227,7 @@ async function processWeekUpdate(item: WeekUpdateItem): Promise<RequestResult> {
 async function processWeekCreate(item: WeekCreateItem): Promise<RequestResult> {
 	try {
 		const result = await requestWithTimeout(
-			'/api/admin/schedule/week',
+			'/api/schedule/weeks',
 			{
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -303,7 +303,7 @@ async function resolveExistingWeekIdFromList(weekStartISO: string): Promise<stri
  */
 async function processWeekPublish(item: WeekPublishItem): Promise<RequestResult> {
 	return await requestWithTimeout(
-		`/api/admin/schedule/week/${encodeURIComponent(item.weekId)}/publish`,
+		`/api/schedule/week/${encodeURIComponent(item.weekId)}/publish`,
 		{
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' }
