@@ -1161,7 +1161,7 @@ select:focus-visible {
 	outline-offset: 3px;
 }
 
-/* Link artifacts (LinkCard, LinkArtifact) */
+/* Link artifacts (LinkArtifact) */
 .link-artifact:focus-visible {
 	outline: 2px solid var(--color-accent-coral);
 	outline-offset: 4px;

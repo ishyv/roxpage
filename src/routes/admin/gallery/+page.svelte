@@ -544,7 +544,8 @@
 
     <!-- Add/Edit Modal -->
     {#if showAddModal}
-      <div class="modal-overlay" onclick={(e) => e.target === e.currentTarget && closeModal()} transition:fade role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <div class="modal-overlay" onclick={(e) => e.target === e.currentTarget && closeModal()} transition:fade role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1">
         <div class="modal" transition:slide>
           <header class="modal-header">
             <div class="modal-title-wrapper">
@@ -574,8 +575,8 @@
             <!-- Mode toggle (only for new items) -->
             {#if !editingItem}
               <div class="form-group">
-                <label>Image Source</label>
-                <div class="mode-toggle">
+                <span class="form-label" id="image-source-label">Image Source</span>
+                <div class="mode-toggle" role="group" aria-labelledby="image-source-label">
                   <button 
                     class="mode-btn" 
                     class:active={formMode === 'remote'}
@@ -632,7 +633,7 @@
               <!-- Local filename input -->
               {#if editingItem}
                 <div class="form-group">
-                  <label>Filename</label>
+                  <span class="form-label">Filename</span>
                   <p class="form-hint">
                     Filename is locked for local items. To change the file, update the source
                     in <code>static/rox_page_assets/gallery/</code> and re-sync.
@@ -1540,8 +1541,7 @@
     margin-bottom: 1.25rem;
   }
 
-  .form-group.has-error input,
-  .form-group.has-error select {
+  .form-group.has-error input {
     border-color: #ef4444;
     background-color: #fef2f2;
   }

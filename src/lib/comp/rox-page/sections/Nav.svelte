@@ -3,7 +3,7 @@
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
   import { reveal } from "$lib/motion/reveal";
-  import { NAV_ITEMS, getNavHref, isCurrentPage } from "$lib/site/nav";
+  import { NAV_ITEMS, getNavHref, isCurrentPage } from "$lib/nav/sections";
   import { ATMOSPHERE_CONFIG } from "../atmosphere-constants";
 
   interface Props {

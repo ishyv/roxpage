@@ -1,7 +1,7 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
   import { SketchLine, MarginNote, PaletteStrip } from "$lib/effects";
-  import { vtName } from "$lib/transitions/viewTransitions";
+  import { vtName } from "$lib/ux/view-transitions";
   import ResponsiveImage from "$lib/ui/ResponsiveImage.svelte";
   import type { GalleryPageProps } from "./gallery.model";
 
@@ -508,10 +508,6 @@
     object-fit: cover;
     display: block;
     transition: transform var(--transition-smooth);
-  }
-
-  .print-card:hover .gallery-img .ri-img {
-    transform: scale(1.02);
   }
 
   .image-placeholder {

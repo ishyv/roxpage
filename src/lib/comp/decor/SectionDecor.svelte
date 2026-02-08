@@ -32,8 +32,10 @@
     };
   }
 
-  // Create seeded random based on variant + seed
+  // Create seeded random based on variant + seed (props are stable after mount)
+  // svelte-ignore state_referenced_locally
   const variantSeed = variant.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
+  // svelte-ignore state_referenced_locally
   const rand = mulberry32(seed + variantSeed);
 
   function randRange(min: number, max: number): number {

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { EFFECTS_CONFIG, prefersReducedMotion } from "./constants";
+  import { EFFECTS_CONFIG } from "./constants";
+  import { prefersReducedMotion } from "$lib/utils/defer";
 
   interface Props {
     color?: string;

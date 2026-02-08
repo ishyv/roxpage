@@ -1,6 +1,12 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { EFFECTS_CONFIG, prefersReducedMotion, isTouchDevice } from "./constants";
+  import { EFFECTS_CONFIG } from "./constants";
+  import { prefersReducedMotion } from "$lib/utils/defer";
+
+  function isTouchDevice(): boolean {
+    if (typeof window === 'undefined') return false;
+    return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  }
 
   interface TrailPoint {
     x: number;

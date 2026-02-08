@@ -32,7 +32,8 @@
   let hasRevealed = $state(false);
   let prefersReducedMotion = $state(false);
 
-  // Deterministic breathing duration
+  // Deterministic breathing duration (prop is stable after mount)
+  // svelte-ignore state_referenced_locally
   const rng = seedrandom(id);
   const breathDuration = rng() * 10 + ATMOSPHERE_CONFIG.ORNAMENT_BREATH_DURATION;
   const driftAmp = (rng() * 0.5 + 0.5) * ATMOSPHERE_CONFIG.ORNAMENT_DRIFT_AMPLITUDE;

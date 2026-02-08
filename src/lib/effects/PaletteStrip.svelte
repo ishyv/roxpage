@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { prefersReducedMotion } from "./constants";
+  import { prefersReducedMotion } from "$lib/utils/defer";
 
   interface Props {
     swatches?: string[];

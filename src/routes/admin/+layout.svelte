@@ -41,15 +41,6 @@
     box-shadow: var(--shadow-page);
   }
 
-  .nav-container {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
   .nav-brand {
     display: flex;
     align-items: center;
@@ -60,12 +51,6 @@
 
   .brand-icon {
     font-size: 1.125rem;
-  }
-
-  .brand-text {
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
   }
 
   .nav-links {

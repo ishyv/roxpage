@@ -75,8 +75,38 @@ export const NAV_SECTIONS: NavSection[] = [
 ];
 
 /**
- * Get the anchor element ID (without #)
+ * Sections that have dedicated pages (excludes hero)
  */
-export function getAnchorId(section: NavSection): string {
-    return section.anchor.replace('#', '');
+export const NAV_ITEMS = NAV_SECTIONS.filter(
+    (s): s is NavSection & { route: string } => s.route !== null
+);
+
+/**
+ * Get navigation href based on current path
+ * @param item - The nav section
+ * @param currentPath - Current page pathname (e.g., '/', '/gallery')
+ * @returns The appropriate href (anchor on index, route elsewhere)
+ */
+export function getNavHref(item: NavSection, currentPath: string): string {
+    if (currentPath === '/') {
+        return item.anchor;
+    }
+    return item.route ?? item.anchor;
 }
+
+/**
+ * Check if a nav item represents the current page
+ */
+export function isCurrentPage(item: NavSection, currentPath: string): boolean {
+    return currentPath === item.route;
+}
+
+/**
+ * Get the home link configuration
+ */
+export const HOME_LINK = {
+    id: 'home',
+    label: 'Rox',
+    route: '/',
+    anchor: '#hero',
+};

@@ -2,7 +2,7 @@
 	/**
 	 * Toast notification system - module-level store
 	 */
-	import { prefersReducedMotion } from '$lib/effects/constants';
+	import { prefersReducedMotion } from '$lib/utils/defer';
 
 	export type ToastType = 'info' | 'success' | 'error' | 'neutral';
 	export type ToastPosition = 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'bottom-center';

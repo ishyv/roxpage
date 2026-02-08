@@ -51,19 +51,21 @@
   }
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <span
   class={`gloss-label ${className}`.trim()}
   data-active={active}
   data-reduce={prefersReduced}
   style={`--max-chars:${maxLen};`}
-  role="text"
-  tabindex="0"
+  role={mode === 'toggle' ? 'button' : 'img'}
+  tabindex={mode === 'toggle' ? 0 : -1}
   aria-label={ariaLabel}
   on:mouseenter={handleEnter}
   on:mouseleave={handleLeave}
   on:focus={handleEnter}
   on:blur={handleLeave}
   on:click={mode === 'toggle' ? handleToggle : undefined}
+  on:keydown={mode === 'toggle' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggle(); } } : undefined}
 >
   <span class="sr-only">{ariaLabel}</span>
   <span class="rows" aria-hidden="true">

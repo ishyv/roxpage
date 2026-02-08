@@ -18,15 +18,6 @@ export function deferUntilIdle(callback: () => void, timeout: number = 2000): vo
 }
 
 /**
- * Defer execution until after a delay
- * @param callback Function to execute after delay
- * @param delay Delay in milliseconds
- */
-export function deferWithDelay(callback: () => void, delay: number = 100): void {
-	setTimeout(callback, delay);
-}
-
-/**
  * Check if user prefers reduced motion
  */
 export function prefersReducedMotion(): boolean {

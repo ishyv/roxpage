@@ -3,14 +3,12 @@
  */
 
 export {
-    setupViewTransitions,
+    vtName,
     viewTransitionName,
     prefersReducedMotion,
     supportsViewTransitions
 } from './view-transitions';
 
 export {
-    setupScrollManager,
-    saveCurrentScrollPosition,
-    clearScrollPositions
+    setupScrollManager
 } from './scroll/scroll-manager';

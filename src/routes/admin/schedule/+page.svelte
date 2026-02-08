@@ -1223,8 +1223,9 @@
 
 <!-- Live Edit Confirmation Modal -->
 {#if showLiveEditConfirm}
-  <div class="modal-overlay" role="dialog" aria-modal="true" onclick={cancelLiveEdit} onkeydown={(e) => e.key === 'Escape' && cancelLiveEdit()}>
-    <div class="modal-card paper-surface depth-2" role="document" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" onclick={(e) => e.target === e.currentTarget && cancelLiveEdit()} onkeydown={(e) => e.key === 'Escape' && cancelLiveEdit()}>
+    <div class="modal-card paper-surface depth-2" role="document">
       <div class="modal-header">
         <span class="modal-stamp">⚠ CAUTION</span>
         <h3 class="font-serif">Edit Published Schedule</h3>
@@ -1244,19 +1245,20 @@
 
 <!-- Clone Modal -->
 {#if showCloneModal}
-  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" onclick={cancelClone} onkeydown={(e) => e.key === 'Escape' && cancelClone()}>
-    <div class="modal-card paper-surface depth-2" role="document" onclick={(e) => e.stopPropagation()}>
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
+  <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" onclick={(e) => e.target === e.currentTarget && cancelClone()} onkeydown={(e) => e.key === 'Escape' && cancelClone()}>
+    <div class="modal-card paper-surface depth-2" role="document">
       <div class="modal-header">
         <h3 class="font-serif">Clone to New Week</h3>
       </div>
       <div class="modal-body font-sans">
         <div class="form-row">
-          <label>New week start (Monday)</label>
-          <input type="date" bind:value={cloneWeekStart} />
+          <label for="clone-week-start">New week start (Monday)</label>
+          <input id="clone-week-start" type="date" bind:value={cloneWeekStart} />
         </div>
         <div class="form-row">
-          <label>Timezone</label>
-          <input type="text" bind:value={cloneTimezone} placeholder="e.g. GMT+8 or UTC" />
+          <label for="clone-timezone">Timezone</label>
+          <input id="clone-timezone" type="text" bind:value={cloneTimezone} placeholder="e.g. GMT+8 or UTC" />
         </div>
         {#if cloneError}
           <div class="alert alert-error">{cloneError}</div>

@@ -24,6 +24,11 @@
 	let baselineTokens = $state<ThemeTokens>({});
 	let appliedTokens: ThemeTokens = {};
 
+	let savedDisplayTokens = $state<ThemeTokens>({});
+	let draftDisplayTokens = $state<ThemeTokens>({});
+	let collapsedGroups = $state<Record<string, boolean>>({});
+	let resolverEl: HTMLElement | null = null;
+
 	let themeChannel: ReturnType<typeof createThemeChannel> | null = null;
 	let applyTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -255,7 +260,14 @@
 	}
 
 	function parseRgb(value: string) {
-		const match = value.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+		let match = value.match(
+			/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i
+		);
+		if (!match) {
+			match = value.match(
+				/rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/i
+			);
+		}
 		if (!match) return null;
 		const r = Number(match[1]);
 		const g = Number(match[2]);
@@ -277,13 +289,23 @@
 		}
 		const parsed = parseRgb(trimmed);
 		if (!parsed) return null;
-		const toChannel = (channel: number) => Math.max(0, Math.min(255, Math.round(channel)));
-		const r = toChannel(parsed.r);
-		const g = toChannel(parsed.g);
-		const b = toChannel(parsed.b);
-		return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b
-			.toString(16)
-			.padStart(2, '0')}`;
+		const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+		return `#${clamp(parsed.r).toString(16).padStart(2, '0')}${clamp(parsed.g).toString(16).padStart(2, '0')}${clamp(parsed.b).toString(16).padStart(2, '0')}`;
+	}
+
+	function resolveToHex(value: string): string | null {
+		const hex = toHex(value);
+		if (hex) return hex;
+		if (!resolverEl) return null;
+		try {
+			resolverEl.style.color = '';
+			resolverEl.style.color = value;
+			if (!resolverEl.style.color) return null;
+			const computed = getComputedStyle(resolverEl).color;
+			return toHex(computed);
+		} catch {
+			return null;
+		}
 	}
 
 	function normalizeColorValue(value: string): string {
@@ -312,22 +334,30 @@
 		return draftTokens[key] ?? baselineTokens[key] ?? '';
 	}
 
+	function getTextInputValue(key: string): string {
+		return draftDisplayTokens[key] ?? draftTokens[key] ?? baselineTokens[key] ?? '';
+	}
+
 	function getColorInputValue(key: string): string {
 		const value = getDisplayValue(key);
-		return toHex(value) ?? '#000000';
+		return resolveToHex(value) ?? '#000000';
 	}
 
 	function updateToken(key: string, value: string) {
 		const trimmed = value.trim();
 		const next = { ...draftTokens };
+		const nextDisplay = { ...draftDisplayTokens };
 
 		if (!trimmed) {
 			delete next[key];
+			delete nextDisplay[key];
 		} else {
 			next[key] = trimmed;
+			nextDisplay[key] = trimmed;
 		}
 
 		draftTokens = next;
+		draftDisplayTokens = nextDisplay;
 		scheduleApply();
 	}
 
@@ -356,8 +386,11 @@
 			if (!res.ok) throw new Error((await res.json()).error || 'Failed to load theme');
 			const data = await res.json();
 			const tokens = sanitizeThemeTokens(data.tokens ?? {});
+			const displayTokens = data.displayTokens ?? {};
 			savedTokens = tokens;
 			draftTokens = { ...tokens };
+			savedDisplayTokens = displayTokens;
+			draftDisplayTokens = { ...displayTokens };
 			lastSavedAt = data.updatedAt ?? null;
 			applyThemeTokens(tokens);
 			themeChannel?.broadcast(tokens);
@@ -379,16 +412,19 @@
 		error = null;
 		try {
 			const tokens = sanitizeThemeTokens(draftTokens);
+			const displayTokens = { ...draftDisplayTokens };
 			const res = await fetch('/api/admin/theme', {
 				method: 'PUT',
 				headers: authHeaders(),
-				body: JSON.stringify({ tokens })
+				body: JSON.stringify({ tokens, displayTokens })
 			});
 			if (await handleAuthFailure(res)) return;
 			if (!res.ok) throw new Error((await res.json()).error || 'Save failed');
 			const data = await res.json();
 			savedTokens = sanitizeThemeTokens(data.tokens ?? tokens);
 			draftTokens = { ...savedTokens };
+			savedDisplayTokens = data.displayTokens ?? displayTokens;
+			draftDisplayTokens = { ...savedDisplayTokens };
 			lastSavedAt = new Date().toISOString();
 			toast.success('Theme saved');
 		} catch (e: any) {
@@ -413,6 +449,7 @@
 		if (!authenticated) return;
 		if (preset.tokens === null) {
 			draftTokens = {};
+			draftDisplayTokens = {};
 			clearThemeTokens(Object.keys(appliedTokens));
 			appliedTokens = {};
 			themeChannel?.broadcast({});
@@ -421,10 +458,25 @@
 		}
 		const tokens = sanitizeThemeTokens(preset.tokens);
 		draftTokens = { ...tokens };
+		draftDisplayTokens = { ...tokens };
 		applyThemeTokens(tokens);
 		themeChannel?.broadcast(tokens);
 		appliedTokens = tokens;
 		refreshBaselineFromComputed();
+	}
+
+	function toggleGroup(name: string) {
+		collapsedGroups = { ...collapsedGroups, [name]: !collapsedGroups[name] };
+	}
+
+	function resetToken(key: string) {
+		const next = { ...draftTokens };
+		const nextDisplay = { ...draftDisplayTokens };
+		delete next[key];
+		delete nextDisplay[key];
+		draftTokens = next;
+		draftDisplayTokens = nextDisplay;
+		scheduleApply();
 	}
 
 	function handleConnect() {
@@ -439,18 +491,19 @@
 		error = null;
 		savedTokens = {};
 		draftTokens = {};
+		savedDisplayTokens = {};
+		draftDisplayTokens = {};
 		lastSavedAt = null;
 	}
 </script>
 
+<div bind:this={resolverEl} class="color-resolver"></div>
+
 <div class="admin-page">
 	<header class="page-header paper-surface depth-2">
-		<div class="header-decoration left"></div>
-		<div class="header-decoration right"></div>
 		<h1 class="font-serif">
 			<GlossLabel primary="Theme Atelier" gloss="Palette Editor" className="font-serif" />
 		</h1>
-		<div class="header-divider"></div>
 		<p class="header-subtitle font-sans">Semantic Token Swaps • Live Preview</p>
 	</header>
 
@@ -472,21 +525,20 @@
 							>
 								<span class="preset-name">{preset.name}</span>
 								<span class="preset-desc">{preset.description}</span>
+								{#if preset.tokens}
+									<div class="preset-dots">
+										{#each ['--color-paper', '--color-ink', '--color-accent-coral', '--color-accent-lavender', '--color-border'] as dotKey}
+											{#if (preset.tokens as Record<string, string>)[dotKey]}
+												<span
+													class="preset-dot"
+													style="background:{(preset.tokens as Record<string, string>)[dotKey]}"
+												></span>
+											{/if}
+										{/each}
+									</div>
+								{/if}
 							</button>
 						{/each}
-					</div>
-
-					<div class="action-stack">
-						<button
-							class="btn-primary"
-							onclick={saveTheme}
-							disabled={saving || loading || !hasUnsavedChanges}
-						>
-							{saving ? 'Saving…' : 'Save Theme'}
-						</button>
-						<button class="btn-ghost" onclick={revertTheme} disabled={loading}>
-							Revert to Saved
-						</button>
 					</div>
 				</aside>
 
@@ -498,155 +550,171 @@
 
 					{#each TOKEN_GROUPS as group}
 						<section class="token-group">
-							<header class="group-header">
-								<h3 class="group-title">{group.name}</h3>
-								<p class="group-desc">{group.description}</p>
-							</header>
-							<div class="token-list">
-								{#each group.keys as key}
-									{@const currentValue = getDisplayValue(key)}
-									{@const isValid = !currentValue || isValidCssColor(currentValue)}
-									<div class="token-row" class:token-invalid={!isValid}>
-										<div class="token-label">
-											<span class="token-name">{formatTokenLabel(key)}</span>
-											<span class="token-key">{key}</span>
-										</div>
-										<div class="token-inputs">
-											<input
-												type="color"
-												class="color-input"
-												value={getColorInputValue(key)}
-												oninput={(e) => updateToken(key, (e.currentTarget as HTMLInputElement).value)}
-											/>
-											<input
-												type="text"
-												class="text-input"
-												value={currentValue}
-												oninput={(e) => updateToken(key, (e.currentTarget as HTMLInputElement).value)}
-												placeholder="#rrggbb or rgb()"
-											/>
-											<div
-												class="swatch"
-												style={`background:${isValid ? currentValue : 'transparent'};`}
-											></div>
-										</div>
-										{#if !isValid}
-											<span class="token-warning">Invalid color</span>
-										{/if}
+							<button
+								class="group-header"
+								onclick={() => toggleGroup(group.name)}
+								type="button"
+							>
+								<div class="group-header-left">
+									<span
+										class="group-chevron"
+										class:collapsed={collapsedGroups[group.name]}>▾</span
+									>
+									<div>
+										<h3 class="group-title">{group.name}</h3>
+										<p class="group-desc">{group.description}</p>
 									</div>
-								{/each}
-							</div>
+								</div>
+								<div class="group-dots">
+									{#each group.keys.slice(0, 6) as dotKey}
+										{@const dotVal = getDisplayValue(dotKey)}
+										{#if dotVal && isValidCssColor(dotVal)}
+											<span class="group-dot" style="background:{dotVal}"></span>
+										{/if}
+									{/each}
+								</div>
+							</button>
+
+							{#if !collapsedGroups[group.name]}
+								<div class="token-list">
+									{#each group.keys as key}
+										{@const displayValue = getDisplayValue(key)}
+										{@const isOverridden = key in draftTokens}
+										{@const isValid = !displayValue || isValidCssColor(displayValue)}
+										<div
+											class="token-row"
+											class:token-invalid={!isValid}
+											class:token-overridden={isOverridden}
+										>
+											<div class="token-swatch-col">
+												<div class="swatch-wrap">
+													<div
+														class="swatch"
+														style={`background:${isValid && displayValue ? displayValue : 'transparent'};`}
+													></div>
+												</div>
+												<input
+													type="color"
+													class="color-input"
+													value={getColorInputValue(key)}
+													oninput={(e) =>
+														updateToken(
+															key,
+															(e.currentTarget as HTMLInputElement).value
+														)}
+													title="Pick a color"
+												/>
+											</div>
+											<div class="token-info">
+												<div class="token-label">
+													<span class="token-name"
+														>{formatTokenLabel(key)}</span
+													>
+													<code class="token-key">{key}</code>
+												</div>
+												<div class="token-input-row">
+													<input
+														type="text"
+														class="text-input"
+														value={getTextInputValue(key)}
+														oninput={(e) =>
+															updateToken(
+																key,
+																(e.currentTarget as HTMLInputElement)
+																	.value
+															)}
+														placeholder="e.g. #ff6347, salmon, rgb(255,99,71)"
+													/>
+													{#if isOverridden}
+														<button
+															class="btn-reset"
+															onclick={() => resetToken(key)}
+															title="Reset to default"
+															type="button">×</button
+														>
+													{/if}
+												</div>
+												{#if !isValid}
+													<span class="token-warning">Invalid color</span>
+												{/if}
+											</div>
+										</div>
+									{/each}
+								</div>
+							{/if}
 						</section>
 					{/each}
 				</main>
+			</div>
 
-				<aside class="status-panel paper-surface depth-1">
-					<h2 class="panel-title font-serif">Live Status</h2>
-					<div class="status-block">
-						<span class="status-label">Unsaved changes</span>
-						<span class={`status-pill ${hasUnsavedChanges ? 'dirty' : 'clean'}`}>
-							{hasUnsavedChanges ? 'Yes' : 'No'}
-						</span>
-					</div>
-					<div class="status-block">
-						<span class="status-label">Last saved</span>
-						<span class="status-value">{formatTimestamp(lastSavedAt)}</span>
-					</div>
-					<div class="status-block">
-						<span class="status-label">Preview sync</span>
-						<span class="status-value">BroadcastChannel</span>
-					</div>
-					<div class="status-hint">
-						Edits apply instantly and broadcast to other open tabs.
-					</div>
-				</aside>
+			<div class="action-bar paper-surface depth-2">
+				<div class="action-bar-left">
+					<span class={`status-pill ${hasUnsavedChanges ? 'dirty' : 'clean'}`}>
+						{hasUnsavedChanges ? 'Unsaved changes' : 'Up to date'}
+					</span>
+					<span class="last-saved">{formatTimestamp(lastSavedAt)}</span>
+				</div>
+				<div class="action-bar-right">
+					<button class="btn-ghost" onclick={revertTheme} disabled={loading} type="button">
+						Revert
+					</button>
+					<button
+						class="btn-primary"
+						onclick={saveTheme}
+						disabled={saving || loading || !hasUnsavedChanges}
+						type="button"
+					>
+						{saving ? 'Saving…' : 'Save Theme'}
+					</button>
+				</div>
 			</div>
 		{/snippet}
 	</AdminAuth>
 </div>
 
 <style>
+	.color-resolver {
+		display: none;
+		position: absolute;
+		pointer-events: none;
+	}
+
 	.admin-page {
 		display: flex;
 		flex-direction: column;
-		gap: 2rem;
+		gap: 1.5rem;
+		padding-bottom: 5rem;
 	}
 
 	.page-header {
 		text-align: center;
-		padding: 1.5rem;
-		margin-bottom: 0.5rem;
-		position: relative;
-		background-image: linear-gradient(to bottom, rgba(255, 255, 255, 0.4), transparent);
-	}
-
-	.header-decoration {
-		position: absolute;
-		top: 50%;
-		transform: translateY(-50%);
-		width: 40px;
-		height: 40px;
-		opacity: 0.2;
-		border: 1px solid var(--color-border);
-		border-radius: 8px;
-		background: var(--color-paper-edge);
-		box-shadow: var(--shadow-page);
-	}
-
-	.header-decoration.left {
-		left: 2rem;
-	}
-
-	.header-decoration.right {
-		right: 2rem;
-		transform: translateY(-50%) scaleX(-1);
-	}
-
-	.header-divider {
-		width: 60px;
-		height: 1px;
-		background: var(--color-border);
-		margin: 0.75rem auto;
-		position: relative;
-	}
-
-	.header-divider::after {
-		content: '◈';
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		background: var(--color-paper);
-		padding: 0 0.5rem;
-		font-size: 0.6rem;
-		color: var(--color-border);
+		padding: 1.25rem;
 	}
 
 	.page-header h1 {
 		margin: 0;
-		font-size: 2rem;
+		font-size: 1.75rem;
 		font-weight: 700;
-		letter-spacing: -0.01em;
 		color: var(--color-ink);
 	}
 
 	.header-subtitle {
-		margin: 0;
-		font-size: 0.8rem;
+		margin: 0.5rem 0 0;
+		font-size: 0.75rem;
 		text-transform: uppercase;
-		letter-spacing: 0.15em;
+		letter-spacing: 0.12em;
 		color: var(--color-ink-muted);
 		font-weight: 500;
 	}
 
 	.content-grid {
 		display: grid;
-		grid-template-columns: 240px minmax(0, 1fr) 240px;
+		grid-template-columns: 260px minmax(0, 1fr);
 		gap: 1.5rem;
 		align-items: start;
 	}
 
-	@media (max-width: 1200px) {
+	@media (max-width: 900px) {
 		.content-grid {
 			grid-template-columns: 1fr;
 		}
@@ -661,22 +729,26 @@
 	}
 
 	.panel-meta {
-		font-size: 0.7rem;
+		font-size: 0.65rem;
 		color: var(--color-ink-muted);
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 	}
 
 	.preset-panel,
-	.editor-panel,
-	.status-panel {
+	.editor-panel {
 		padding: 1.25rem;
+	}
+
+	.preset-panel {
+		position: sticky;
+		top: 4rem;
 	}
 
 	.preset-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		gap: 0.5rem;
 	}
 
 	.preset-card {
@@ -686,69 +758,44 @@
 		border-radius: var(--radius-soft);
 		background: var(--color-paper);
 		cursor: pointer;
-		transition: transform 0.2s ease, box-shadow 0.2s ease;
+		transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 	}
 
 	.preset-card:hover:not(:disabled) {
 		transform: translateY(-1px);
 		box-shadow: var(--shadow-page-hover);
+		border-color: var(--color-accent-coral);
 	}
 
 	.preset-name {
 		display: block;
 		font-weight: 600;
+		font-size: 0.85rem;
 		color: var(--color-ink);
-		margin-bottom: 0.25rem;
+		margin-bottom: 0.2rem;
 	}
 
 	.preset-desc {
-		font-size: 0.7rem;
+		display: block;
+		font-size: 0.65rem;
 		color: var(--color-ink-muted);
+		line-height: 1.3;
 	}
 
-	.action-stack {
-		margin-top: 1.5rem;
+	.preset-dots {
 		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
+		gap: 0.35rem;
+		margin-top: 0.5rem;
 	}
 
-	.btn-primary,
-	.btn-ghost {
-		padding: 0.6rem 0.8rem;
-		font-size: 0.75rem;
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-weight: 600;
-		border-radius: 4px;
-		cursor: pointer;
-		transition: background 0.2s ease, border-color 0.2s ease;
+	.preset-dot {
+		width: 16px;
+		height: 16px;
+		border-radius: 50%;
+		border: 1px solid var(--color-border);
+		flex-shrink: 0;
 	}
 
-	.btn-primary {
-		background: var(--color-accent-coral);
-		border: 1px solid var(--color-accent-coral);
-		color: var(--color-text-on-dark);
-	}
-
-	.btn-primary:hover:not(:disabled) {
-		background: var(--color-accent-lavender);
-		border-color: var(--color-accent-lavender);
-	}
-
-	.btn-ghost {
-		background: transparent;
-		border: 1px dashed var(--color-border);
-		color: var(--color-ink);
-	}
-
-	.btn-ghost:hover:not(:disabled) {
-		border-color: var(--color-accent-coral);
-		color: var(--color-accent-coral);
-	}
-
-	.btn-primary:disabled,
-	.btn-ghost:disabled,
 	.preset-card:disabled {
 		opacity: 0.5;
 		cursor: not-allowed;
@@ -757,7 +804,7 @@
 	.editor-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: 0.5rem;
 	}
 
 	.panel-header {
@@ -767,60 +814,171 @@
 		gap: 1rem;
 		padding-bottom: 0.75rem;
 		border-bottom: 1px dashed var(--color-border);
+		margin-bottom: 0.5rem;
 	}
 
 	.token-group {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
+		border: 1px solid var(--color-border-soft);
+		border-radius: var(--radius-soft);
+		overflow: hidden;
 	}
 
 	.group-header {
 		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+		padding: 0.75rem 1rem;
+		background: var(--color-paper-edge);
+		border: none;
+		border-left: 3px solid var(--color-accent-coral);
+		cursor: pointer;
+		transition: background 0.15s ease;
+		text-align: left;
+		font: inherit;
+		color: inherit;
+	}
+
+	.group-header:hover {
+		background: var(--color-paper-warm);
+	}
+
+	.group-header-left {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.group-chevron {
+		font-size: 0.85rem;
+		color: var(--color-ink-muted);
+		transition: transform 0.2s ease;
+		flex-shrink: 0;
+		width: 1rem;
+		text-align: center;
+	}
+
+	.group-chevron.collapsed {
+		transform: rotate(-90deg);
 	}
 
 	.group-title {
 		margin: 0;
-		font-size: 0.95rem;
+		font-size: 0.9rem;
 		font-weight: 600;
 		color: var(--color-ink);
 	}
 
 	.group-desc {
-		margin: 0;
-		font-size: 0.75rem;
+		margin: 0.1rem 0 0;
+		font-size: 0.65rem;
 		color: var(--color-ink-muted);
+	}
+
+	.group-dots {
+		display: flex;
+		gap: 0.25rem;
+		flex-shrink: 0;
+	}
+
+	.group-dot {
+		width: 14px;
+		height: 14px;
+		border-radius: 50%;
+		border: 1px solid color-mix(in oklab, var(--color-border) 60%, transparent);
 	}
 
 	.token-list {
 		display: flex;
 		flex-direction: column;
-		gap: 0.75rem;
+		padding: 0.5rem;
+		gap: 0.5rem;
 	}
 
 	.token-row {
-		display: grid;
-		grid-template-columns: 1.3fr 1fr;
-		gap: 1rem;
-		align-items: center;
+		display: flex;
+		gap: 0.75rem;
+		align-items: flex-start;
 		padding: 0.75rem;
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--color-border-soft);
 		border-radius: var(--radius-soft);
 		background: var(--color-paper);
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
 	}
 
-	@media (max-width: 900px) {
-		.token-row {
-			grid-template-columns: 1fr;
-		}
+	.token-row:hover {
+		border-color: var(--color-border);
+	}
+
+	.token-row.token-invalid {
+		border-color: var(--color-error);
+	}
+
+	.token-row.token-overridden {
+		border-left: 3px solid var(--color-accent-lavender);
+	}
+
+	.token-swatch-col {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.35rem;
+		flex-shrink: 0;
+	}
+
+	.swatch-wrap {
+		width: 40px;
+		height: 40px;
+		border-radius: 8px;
+		border: 1px solid var(--color-border);
+		overflow: hidden;
+		background-image:
+			linear-gradient(45deg, #e0e0e0 25%, transparent 25%),
+			linear-gradient(-45deg, #e0e0e0 25%, transparent 25%),
+			linear-gradient(45deg, transparent 75%, #e0e0e0 75%),
+			linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
+		background-size: 10px 10px;
+		background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+	}
+
+	.swatch {
+		width: 100%;
+		height: 100%;
+		border-radius: 7px;
+	}
+
+	.color-input {
+		width: 40px;
+		height: 24px;
+		padding: 1px;
+		border: 1px solid var(--color-border);
+		border-radius: 4px;
+		background: var(--color-paper);
+		cursor: pointer;
+	}
+
+	.color-input::-webkit-color-swatch-wrapper {
+		padding: 1px;
+	}
+
+	.color-input::-webkit-color-swatch {
+		border: none;
+		border-radius: 2px;
+	}
+
+	.token-info {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
 	}
 
 	.token-label {
 		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
+		align-items: baseline;
+		gap: 0.5rem;
+		flex-wrap: wrap;
 	}
 
 	.token-name {
@@ -830,97 +988,97 @@
 	}
 
 	.token-key {
-		font-size: 0.65rem;
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-			monospace;
+		font-size: 0.6rem;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+			'Courier New', monospace;
 		color: var(--color-ink-muted);
+		background: var(--color-paper-edge);
+		padding: 0.1rem 0.35rem;
+		border-radius: 3px;
 	}
 
-	.token-inputs {
-		display: grid;
-		grid-template-columns: 36px 1fr 24px;
-		gap: 0.5rem;
+	.token-input-row {
+		display: flex;
+		gap: 0.35rem;
 		align-items: center;
 	}
 
-	.color-input {
-		width: 36px;
-		height: 32px;
-		padding: 2px;
-		border: 1px solid var(--color-border);
-		border-radius: 4px;
-		background: var(--color-paper);
-		cursor: pointer;
-	}
-
-	.color-input::-webkit-color-swatch-wrapper {
-		padding: 2px;
-	}
-
-	.color-input::-webkit-color-swatch {
-		border: none;
-		border-radius: 2px;
-	}
-
 	.text-input {
-		padding: 0.5rem 0.6rem;
+		flex: 1;
+		min-width: 0;
+		padding: 0.45rem 0.6rem;
 		font-size: 0.75rem;
 		border: 1px solid var(--color-border);
 		border-radius: 4px;
 		background: var(--color-paper);
 		color: var(--color-ink);
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-			monospace;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+			'Courier New', monospace;
 		user-select: text;
+		transition: border-color 0.15s ease;
 	}
 
 	.text-input:focus {
 		outline: none;
 		border-color: var(--color-accent-coral);
-		box-shadow: 0 0 0 1px var(--color-accent-coral);
+		box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-accent-coral) 20%, transparent);
 	}
 
-	.swatch {
-		width: 22px;
-		height: 22px;
-		border-radius: 50%;
+	.btn-reset {
+		width: 28px;
+		height: 28px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		border: 1px solid var(--color-border);
-		background: var(--color-paper-edge);
+		border-radius: 4px;
+		background: var(--color-paper);
+		color: var(--color-ink-muted);
+		cursor: pointer;
+		font-size: 0.85rem;
+		flex-shrink: 0;
+		transition: all 0.15s ease;
+	}
+
+	.btn-reset:hover {
+		border-color: var(--color-error);
+		color: var(--color-error);
+		background: color-mix(in oklab, var(--color-error) 8%, var(--color-paper));
 	}
 
 	.token-warning {
-		grid-column: 1 / -1;
-		font-size: 0.65rem;
+		font-size: 0.6rem;
 		color: var(--color-error);
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 		font-weight: 600;
 	}
 
-	.token-invalid {
-		border-color: var(--color-error);
-	}
-
-	.status-block {
+	.action-bar {
+		position: sticky;
+		bottom: 0;
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		padding: 0.6rem 0;
-		border-bottom: 1px dashed var(--color-border);
-		font-size: 0.75rem;
-		color: var(--color-ink);
+		padding: 0.75rem 1.25rem;
+		border-top: 1px solid var(--color-border);
+		z-index: 10;
 	}
 
-	.status-label {
-		text-transform: uppercase;
-		letter-spacing: 0.08em;
-		font-weight: 600;
-		font-size: 0.6rem;
-		color: var(--color-ink-muted);
+	.action-bar-left {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.action-bar-right {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
 	}
 
 	.status-pill {
-		padding: 0.2rem 0.5rem;
+		padding: 0.25rem 0.6rem;
 		border-radius: 999px;
 		border: 1px solid var(--color-border);
 		font-size: 0.6rem;
@@ -940,16 +1098,49 @@
 		border-color: var(--color-accent-coral);
 	}
 
-	.status-value {
+	.last-saved {
+		font-size: 0.65rem;
+		color: var(--color-ink-muted);
+	}
+
+	.btn-primary,
+	.btn-ghost {
+		padding: 0.5rem 1rem;
 		font-size: 0.7rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		font-weight: 600;
+		border-radius: 4px;
+		cursor: pointer;
+		transition: all 0.15s ease;
+	}
+
+	.btn-primary {
+		background: var(--color-accent-coral);
+		border: 1px solid var(--color-accent-coral);
+		color: var(--color-text-on-dark);
+	}
+
+	.btn-primary:hover:not(:disabled) {
+		background: color-mix(in oklab, var(--color-accent-coral) 85%, black);
+		border-color: color-mix(in oklab, var(--color-accent-coral) 85%, black);
+	}
+
+	.btn-ghost {
+		background: transparent;
+		border: 1px dashed var(--color-border);
 		color: var(--color-ink);
 	}
 
-	.status-hint {
-		margin-top: 1rem;
-		font-size: 0.7rem;
-		color: var(--color-ink-muted);
-		line-height: 1.4;
+	.btn-ghost:hover:not(:disabled) {
+		border-color: var(--color-accent-coral);
+		color: var(--color-accent-coral);
+	}
+
+	.btn-primary:disabled,
+	.btn-ghost:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
 	}
 
 	.error-banner {
@@ -959,5 +1150,21 @@
 		color: var(--color-ink);
 		border-radius: 4px;
 		font-size: 0.8rem;
+	}
+
+	@media (max-width: 640px) {
+		.action-bar {
+			flex-direction: column;
+			gap: 0.75rem;
+			padding: 0.75rem;
+		}
+
+		.token-row {
+			flex-direction: column;
+		}
+
+		.token-swatch-col {
+			flex-direction: row;
+		}
 	}
 </style>

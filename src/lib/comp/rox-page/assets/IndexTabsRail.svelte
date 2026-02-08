@@ -16,7 +16,7 @@
   let isVisible = $state(false);
   let isExpanded = $state(false);
   let isMobile = $state(false);
-  let railElement: HTMLElement;
+  let railElement = $state<HTMLElement>();
   
   // Reactive current path
   let currentPath = $derived($page.url.pathname);

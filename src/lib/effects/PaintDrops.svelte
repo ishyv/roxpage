@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { EFFECTS_CONFIG, mixColors, prefersReducedMotion } from "./constants";
+  import { EFFECTS_CONFIG } from "./constants";
+  import { prefersReducedMotion } from "$lib/utils/defer";
 
   interface Drop {
     id: number;
@@ -12,6 +13,23 @@
     vy: number;
     merging: boolean;
     scale: number;
+  }
+
+  function mixColors(colorA: string, colorB: string, ratio = 0.5): string {
+    const parseHex = (hex: string) => {
+      const h = hex.replace('#', '');
+      return {
+        r: parseInt(h.slice(0, 2), 16),
+        g: parseInt(h.slice(2, 4), 16),
+        b: parseInt(h.slice(4, 6), 16)
+      };
+    };
+    const a = parseHex(colorA);
+    const b = parseHex(colorB);
+    const r = Math.round(a.r * (1 - ratio) + b.r * ratio);
+    const g = Math.round(a.g * (1 - ratio) + b.g * ratio);
+    const bl = Math.round(a.b * (1 - ratio) + b.b * ratio);
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${bl.toString(16).padStart(2, '0')}`;
   }
 
   const config = EFFECTS_CONFIG.paintDrops;

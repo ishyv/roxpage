@@ -1,0 +1,97 @@
+$ svelte-kit sync && svelte-check --tsconfig ./jsconfig.json
+Loading svelte-check in workspace: c:\Users\Hyvnt\T\Svelte\RoxPage
+Getting Svelte diagnostics...
+
+The following Vite config options will be overridden by SvelteKit:
+  - publicDir
+c:\Users\Hyvnt\T\Svelte\RoxPage\[32msrc\lib\comp\admin\GlossLabel.svelte[39m:54:1
+[33mWarn[39m: noninteractive element cannot have nonnegative tabIndex value
+https://svelte.dev/e/a11y_no_noninteractive_tabindex (svelte)
+[36m
+[35m<span
+  class={`gloss-label ${className}`.trim()}
+  data-active={active}
+  data-reduce={prefersReduced}
+  style={`--max-chars:${maxLen};`}
+  role={mode === 'toggle' ? 'button' : 'img'}
+  tabindex={mode === 'toggle' ? 0 : -1}
+  aria-label={ariaLabel}
+  on:mouseenter={handleEnter}
+  on:mouseleave={handleLeave}
+  on:focus={handleEnter}
+  on:blur={handleLeave}
+  on:click={mode === 'toggle' ? handleToggle : undefined}
+  on:keydown={mode === 'toggle' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggle(); } } : undefined}
+>
+  <span class="sr-only">{ariaLabel}</span>
+  <span class="rows" aria-hidden="true">
+    <span class="char-row primary">
+      {#each indices as i}
+        <span class="char" style={`transition-delay: ${prefersReduced ? 0 : i * 18}ms`}>
+          {charAt(primary, i)}
+        </span>
+      {/each}
+    </span>
+    <span class={`char-row gloss ${glossClass}`.trim()}>
+      {#each indices as i}
+        <span class="char" style={`transition-delay: ${prefersReduced ? 0 : i * 18}ms`}>
+          {charAt(gloss, i)}
+        </span>
+      {/each}
+    </span>
+  </span>
+  <span class="inline-gloss" aria-hidden="true">{gloss}</span>
+</span>[36m[39m
+
+c:\Users\Hyvnt\T\Svelte\RoxPage\[32msrc\routes\admin\schedule\+page.svelte[39m:1229:5
+[33mWarn[39m: Non-interactive element `<div>` should not be assigned mouse or keyboard event listeners
+https://svelte.dev/e/a11y_no_noninteractive_element_interactions (svelte)
+[36m    <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
+    [35m<div class="modal-card paper-surface depth-2" role="document" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+      <div class="modal-header">
+        <span class="modal-stamp">ΓÜá CAUTION</span>
+        <h3 class="font-serif">Edit Published Schedule</h3>
+      </div>
+      <div class="modal-body font-sans">
+        <p><strong>Warning:</strong> You are about to edit a live schedule.</p>
+        <p>Changes will affect the public site <em>immediately</em> upon saving.</p>
+        <p class="modal-hint">Consider using "Clone to Draft" instead for safer editing.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick={cancelLiveEdit}>Cancel</button>
+        <button class="btn-danger" onclick={confirmLiveEdit}>Enable Live Edit</button>
+      </div>
+    </div>[36m
+  </div>[39m
+
+c:\Users\Hyvnt\T\Svelte\RoxPage\[32msrc\routes\admin\schedule\+page.svelte[39m:1252:5
+[33mWarn[39m: Non-interactive element `<div>` should not be assigned mouse or keyboard event listeners
+https://svelte.dev/e/a11y_no_noninteractive_element_interactions (svelte)
+[36m    <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
+    [35m<div class="modal-card paper-surface depth-2" role="document" onclick={(e) => e.stopPropagation()}>
+      <div class="modal-header">
+        <h3 class="font-serif">Clone to New Week</h3>
+      </div>
+      <div class="modal-body font-sans">
+        <div class="form-row">
+          <label for="clone-week-start">New week start (Monday)</label>
+          <input id="clone-week-start" type="date" bind:value={cloneWeekStart} />
+        </div>
+        <div class="form-row">
+          <label for="clone-timezone">Timezone</label>
+          <input id="clone-timezone" type="text" bind:value={cloneTimezone} placeholder="e.g. GMT+8 or UTC" />
+        </div>
+        {#if cloneError}
+          <div class="alert alert-error">{cloneError}</div>
+        {/if}
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick={cancelClone}>Cancel</button>
+        <button class="btn-primary" onclick={confirmClone}>Clone</button>
+      </div>
+    </div>[36m
+  </div>[39m
+
+====================================
+[33msvelte-check found 0 errors and 3 warnings in 2 files
+[39m

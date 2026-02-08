@@ -8,7 +8,7 @@
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { focusTrap } from '$lib/utils/focus-trap';
-	import { prefersReducedMotion } from '$lib/effects/constants';
+	import { prefersReducedMotion } from '$lib/utils/defer';
 
 	interface Shortcut {
 		key: string;

@@ -14,7 +14,7 @@
 	 */
 
 	import { onMount } from 'svelte';
-	import { prefersReducedMotion } from '$lib/effects/constants';
+	import { prefersReducedMotion } from '$lib/utils/defer';
 	import { createVisibilityPause } from '$lib/utils/visibility-pause';
 
 	// =============================================================================
@@ -345,6 +345,7 @@
 		<!-- TOOLS -->
 		{#each tools as tool (tool.id)}
 			{@const isHovered = hoveredToolId === tool.id}
+			<!-- svelte-ignore a11y_no_noninteractive_element_interactions a11y_click_events_have_key_events -->
 			<g
 				class="tool-item {tool.anim.idleClass}"
 				class:hovered={isHovered}
@@ -354,7 +355,8 @@
 				onmouseenter={() => handleToolHover(tool.id)}
 				onmouseleave={() => handleToolHover(null)}
 				onclick={(e) => handleToolClick(tool, e)}
-				role="img" aria-label={tool.label}
+				onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') e.preventDefault(); }}
+				role="button" tabindex="0" aria-label={tool.label}
 			>
 				<!-- PENCIL -->
 				{#if tool.kind === 'pencil'}

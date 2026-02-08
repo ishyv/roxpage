@@ -153,20 +153,3 @@ export function setupScrollManager(): void {
         }
     });
 }
-
-/**
- * Manually save scroll position for current page
- * Useful when you need to save position outside of navigation
- */
-export function saveCurrentScrollPosition(): void {
-    if (!browser) return;
-    saveScrollPosition(window.location.pathname);
-}
-
-/**
- * Clear all saved scroll positions
- */
-export function clearScrollPositions(): void {
-    if (!browser) return;
-    sessionStorage.removeItem('scroll_positions');
-}

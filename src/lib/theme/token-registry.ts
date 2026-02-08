@@ -52,11 +52,15 @@ export const TOKEN_GROUPS = [
 export const ALLOWED_TOKENS = new Set<string>(TOKEN_GROUPS.flatMap((group) => group.keys));
 
 const HEX_COLOR = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
-const FUNC_COLOR = /^(rgb|rgba|hsl|hsla)\(\s*[-\d.\s%,/]+\)$/i;
+const FUNC_COLOR = /^(rgb|rgba|hsl|hsla|oklch|oklab|lch|lab|color|hwb)\(/i;
 
 export function isValidCssColor(value: string): boolean {
 	const trimmed = value.trim();
 	if (!trimmed) return false;
+	if (typeof CSS !== 'undefined' && CSS.supports) {
+		return CSS.supports('color', trimmed);
+	}
+	// SSR fallback: permissive check
 	if (HEX_COLOR.test(trimmed)) return true;
 	return FUNC_COLOR.test(trimmed);
 }
@@ -77,16 +81,4 @@ export function sanitizeThemeTokens(input: unknown): ThemeTokens {
 	}
 
 	return tokens;
-}
-
-// Merge overrides while preserving allowlist guardrails.
-export function mergeThemeTokens(base: ThemeTokens, next: ThemeTokens): ThemeTokens {
-	const merged: ThemeTokens = { ...base };
-	for (const [key, value] of Object.entries(next)) {
-		if (!ALLOWED_TOKENS.has(key)) continue;
-		const trimmed = value.trim();
-		if (!trimmed) continue;
-		merged[key] = trimmed;
-	}
-	return merged;
 }

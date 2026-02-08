@@ -1,6 +1,6 @@
 <script lang="ts">
   import { reveal } from "$lib/motion/reveal";
-  import { vtName } from "$lib/transitions/viewTransitions";
+  import { vtName } from "$lib/ux/view-transitions";
   import ResponsiveImage from "$lib/ui/ResponsiveImage.svelte";
   import type { GalleryPreviewProps } from "./gallery.model";
 

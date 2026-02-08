@@ -11,7 +11,7 @@ export const GET: RequestHandler = async (event) => {
 	try {
 		const record = await getActiveThemeRecord();
 		return json(
-			{ tokens: record.tokens, updatedAt: record.updatedAt },
+			{ tokens: record.tokens, displayTokens: record.displayTokens, updatedAt: record.updatedAt },
 			{
 				headers: {
 					'Cache-Control': 'no-store'
@@ -28,7 +28,7 @@ export const PUT: RequestHandler = async (event) => {
 	const authError = requireAdminAuth(event);
 	if (authError) return authError;
 
-	let body: { tokens?: unknown };
+	let body: { tokens?: unknown; displayTokens?: unknown };
 	try {
 		body = await event.request.json();
 	} catch {
@@ -48,8 +48,12 @@ export const PUT: RequestHandler = async (event) => {
 
 	try {
 		const tokens = sanitizeThemeTokens(body.tokens ?? {});
-		await setActiveThemeTokens(tokens);
-		return json({ success: true, tokens });
+		const displayTokens =
+			body.displayTokens && typeof body.displayTokens === 'object'
+				? (body.displayTokens as Record<string, string>)
+				: undefined;
+		await setActiveThemeTokens(tokens, displayTokens);
+		return json({ success: true, tokens, displayTokens: displayTokens ?? tokens });
 	} catch (error) {
 		console.error('Admin theme PUT error:', error);
 		return json({ error: 'Internal server error' }, { status: 500 });

@@ -9,19 +9,27 @@ export async function getActiveThemeTokens(): Promise<ThemeTokens> {
 	return record.tokens;
 }
 
-export async function getActiveThemeRecord(): Promise<{ tokens: ThemeTokens; updatedAt: string | null }> {
+export async function getActiveThemeRecord(): Promise<{
+	tokens: ThemeTokens;
+	displayTokens: ThemeTokens;
+	updatedAt: string | null;
+}> {
 	const col = await collections.siteTheme();
 	const doc = await col.findOne({ _id: ACTIVE_THEME_ID } as Pick<ThemeDoc, '_id'>);
 	if (!doc) {
-		return { tokens: {}, updatedAt: null };
+		return { tokens: {}, displayTokens: {}, updatedAt: null };
 	}
 	return {
 		tokens: sanitizeThemeTokens(doc.tokens),
+		displayTokens: doc.displayTokens ?? {},
 		updatedAt: doc.updatedAt ?? null
 	};
 }
 
-export async function setActiveThemeTokens(tokens: ThemeTokens): Promise<void> {
+export async function setActiveThemeTokens(
+	tokens: ThemeTokens,
+	displayTokens?: ThemeTokens
+): Promise<void> {
 	const sanitized = sanitizeThemeTokens(tokens);
 	const col = await collections.siteTheme();
 	await col.updateOne(
@@ -29,6 +37,7 @@ export async function setActiveThemeTokens(tokens: ThemeTokens): Promise<void> {
 		{
 			$set: {
 				tokens: sanitized,
+				displayTokens: displayTokens ?? sanitized,
 				updatedAt: new Date().toISOString()
 			}
 		},

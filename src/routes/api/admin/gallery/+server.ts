@@ -9,7 +9,6 @@ import {
 	getUnregisteredLocalFiles,
 	toErrorResponse
 } from '$lib/server/gallery';
-import type { GalleryItem } from '$lib/features/gallery/gallery.model';
 import { galleryItems as generatedGalleryItems } from '$lib/generated/gallery.generated.js';
 import type { CreateGalleryItemDTO, UpdateGalleryItemDTO, PublicGalleryItem } from '$lib/server/gallery-types';
 
@@ -43,7 +42,8 @@ export const GET: RequestHandler = async (event) => {
 			
 			// Convert to PublicGalleryItem format
 			unregistered = unregisteredFiles.map((filename, index) => {
-				const genItem: GalleryItem | undefined = generatedGalleryItems.find((g: GalleryItem) => {
+				const genItems = generatedGalleryItems as ReadonlyArray<{ alt: string; caption: string; size: string; fallbackSrc: string; sources: { avif: string; webp: string } }>;
+				const genItem = genItems.find((g) => {
 					const genName = g.fallbackSrc?.split('/').pop()?.replace(/-\d+\.(webp|avif|jpg|png)$/i, '.$1');
 					return genName === filename;
 				});

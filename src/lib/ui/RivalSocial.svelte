@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { prefersReducedMotion } from "$lib/effects/constants";
+  import { prefersReducedMotion } from "$lib/utils/defer";
 
   interface Props {
     twitterUrl: string;

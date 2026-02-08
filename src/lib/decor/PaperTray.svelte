@@ -419,6 +419,7 @@
           tabindex="0"
           aria-label="{isDesktop ? 'Drag' : 'Tap'} to create {template.label} scrap"
           onclick={() => {!isDesktop && handleMobileScrapCreate(template)}}
+          onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); !isDesktop && handleMobileScrapCreate(template); } }}
         >
           <div 
             class="item-preview"

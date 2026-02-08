@@ -62,20 +62,15 @@
 		}
 	});
 
-	onMount(async () => {
+	onMount(() => {
 		registerServiceWorker();
 		setupScrollManager();
 		
 		// Load atmosphere configuration from server and apply
-		try {
-			const res = await fetch('/api/atmosphere');
-			if (res.ok) {
-				const config = await res.json();
-				atmosphereRuntime.replaceConfig(config);
-			}
-		} catch (error) {
-			console.warn('Failed to load atmosphere config, using defaults:', error);
-		}
+		fetch('/api/atmosphere')
+			.then((res) => res.ok ? res.json() : null)
+			.then((config) => { if (config) atmosphereRuntime.replaceConfig(config); })
+			.catch((error) => console.warn('Failed to load atmosphere config, using defaults:', error));
 		
 		// Pause expensive animations when tab is hidden
 		const breathingLightPause = createVisibilityPause({

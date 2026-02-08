@@ -7,7 +7,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
-	import { prefersReducedMotion } from '$lib/effects/constants';
+	import { prefersReducedMotion } from '$lib/utils/defer';
 	import { toast } from './Toast.svelte';
 
 	let isOnline = $state(true);

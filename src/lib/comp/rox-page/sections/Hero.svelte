@@ -22,7 +22,7 @@
   const PORTRAITS_SRC = [`${ASSETS_DIR}portrait_1${IMAGE_EXT}`, `${ASSETS_DIR}portrait_2${IMAGE_EXT}`, `${ASSETS_DIR}portrait_3${IMAGE_EXT}`];
   let currentPortraits = $state([...PORTRAITS_SRC]);
 
-  async function handlePortraitClick() {
+  function handlePortraitClick() {
     if (twitchStatusStore.status?.isLive) return;
     // Tactile "shuffle" feedback
     gsap.to(".portrait-stack", {
@@ -30,18 +30,18 @@
       rotationX: -5,
       duration: 0.15,
       ease: "power2.out",
-      onComplete: async () => {
+      onComplete: () => {
         // Swap mid-animation
         const [first, ...rest] = currentPortraits;
         currentPortraits = [...rest, first];
         
-        await tick();
-        
-        gsap.to(".portrait-stack", {
-          scale: 1,
-          rotationX: 0,
-          duration: 0.4,
-          ease: "elastic.out(1, 0.75)"
+        tick().then(() => {
+          gsap.to(".portrait-stack", {
+            scale: 1,
+            rotationX: 0,
+            duration: 0.4,
+            ease: "elastic.out(1, 0.75)"
+          });
         });
       }
     });
