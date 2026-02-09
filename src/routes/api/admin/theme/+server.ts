@@ -52,8 +52,8 @@ export const PUT: RequestHandler = async (event) => {
 			body.displayTokens && typeof body.displayTokens === 'object'
 				? (body.displayTokens as Record<string, string>)
 				: undefined;
-		await setActiveThemeTokens(tokens, displayTokens);
-		return json({ success: true, tokens, displayTokens: displayTokens ?? tokens });
+		const updatedAt = await setActiveThemeTokens(tokens, displayTokens);
+		return json({ success: true, tokens, displayTokens: displayTokens ?? tokens, updatedAt });
 	} catch (error) {
 		console.error('Admin theme PUT error:', error);
 		return json({ error: 'Internal server error' }, { status: 500 });

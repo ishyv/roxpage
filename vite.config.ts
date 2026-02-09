@@ -5,5 +5,10 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
 	plugins: [tailwindcss(), sveltekit(), devtoolsJson()],
-	publicDir: 'static'
+	publicDir: 'static',
+	server: {
+		watch: {
+			ignored: ['**/.vercel/**', '**/.output/**', '**/.netlify/**', '**/.wrangler/**']
+		}
+	}
 });

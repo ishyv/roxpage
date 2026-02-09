@@ -10,7 +10,8 @@
 		type AtmosphereConfig,
 	} from '$lib/atmosphere/registry';
 
-	let authRef: any;
+	let adminAuth: AdminAuth;
+	let authenticated = $state(false);
 
 	type SaveStatus = 'idle' | 'unsaved' | 'saving' | 'saved' | 'error';
 	let saveStatus = $state<SaveStatus>('idle');
@@ -40,14 +41,23 @@
 	// Debounced preview update
 	let previewDebounceTimeout: number | null = null;
 
+	// With cookie-based auth, we just need Content-Type header.
+	// The httpOnly session cookie is sent automatically by the browser.
+	function authHeaders() {
+		return { 'Content-Type': 'application/json' };
+	}
+
+	async function handleAuthFailure(res: Response): Promise<boolean> {
+		if (res.status !== 401 && res.status !== 403) return false;
+		adminAuth?.handleAuthFailure();
+		return true;
+	}
+
 	// Load config from server when authenticated
 	async function loadFromServer() {
 		try {
-			const res = await fetch('/api/admin/atmosphere');
-			if (res.status === 401) {
-				authRef?.handleAuthFailure();
-				return;
-			}
+			const res = await fetch('/api/admin/atmosphere', { headers: authHeaders() });
+			if (await handleAuthFailure(res)) return;
 			if (!res.ok) {
 				throw new Error('Failed to load config');
 			}
@@ -70,14 +80,11 @@
 		try {
 			const res = await fetch('/api/admin/atmosphere', {
 				method: 'PUT',
-				headers: { 'Content-Type': 'application/json' },
+				headers: authHeaders(),
 				body: JSON.stringify(localConfig),
 			});
 
-			if (res.status === 401) {
-				authRef?.handleAuthFailure();
-				return;
-			}
+			if (await handleAuthFailure(res)) return;
 			if (!res.ok) {
 				throw new Error('Failed to save');
 			}
@@ -181,10 +188,23 @@
 		return groups;
 	});
 
+	function handleConnect() {
+		authenticated = true;
+		loadFromServer();
+	}
+
+	function handleDisconnect() {
+		authenticated = false;
+		localConfig = { ...ATMOSPHERE_DEFAULTS };
+		serverConfig = { ...ATMOSPHERE_DEFAULTS };
+		saveStatus = 'idle';
+		saveError = null;
+		errors = {};
+	}
+
 	onMount(() => {
 		// Mark as admin mode to avoid toast spam
 		atmosphereRuntime.setAdminMode(true);
-		loadFromServer();
 
 		return () => {
 			atmosphereRuntime.setAdminMode(false);
@@ -200,7 +220,7 @@
 		<p class="header-subtitle font-sans">Live Preview • BroadcastChannel Sync</p>
 	</header>
 
-	<AdminAuth bind:this={authRef}>
+	<AdminAuth bind:this={adminAuth} onConnect={handleConnect} onDisconnect={handleDisconnect}>
 		{#snippet children()}
 			{#if saveError}
 				<div class="error-banner">{saveError}</div>

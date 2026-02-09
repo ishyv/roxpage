@@ -29,8 +29,8 @@ Client-side reactive store implemented as a Svelte 5 rune-based class:
 
 Server-side persistence layer:
 
-- **Storage**: JSON file at `.data/atmosphere.json` (configurable via `ATMOSPHERE_CONFIG_PATH` env var)
-- **`loadAtmosphereConfig()`**: Load config from disk (returns defaults if file doesn't exist)
+- **Storage**: MongoDB singleton document in `site_atmosphere` collection (`_id: "active"`)
+- **`loadAtmosphereConfig()`**: Load config from MongoDB (returns defaults if document doesn't exist)
 - **`saveAtmosphereConfig(patch)`**: Merge patch with existing config and save
 - **`resetAtmosphereConfig()`**: Reset to defaults and save
 
@@ -189,7 +189,7 @@ Components consuming these values will automatically react to changes.
 
 ### Server-Side
 
-- Missing or corrupted files fall back to defaults
+- Missing or invalid database documents fall back to defaults
 - Invalid keys/values are sanitized out
 - Errors are logged but don't crash the server
 
@@ -284,4 +284,4 @@ Manual testing steps:
 - **Admin API**: `src/routes/api/admin/atmosphere/+server.ts`
 - **Admin UI**: `src/routes/admin/atmosphere/+page.svelte`
 - **Layout Integration**: `src/routes/+layout.svelte`
-- **Storage** (default): `.data/atmosphere.json`
+- **Storage**: MongoDB collection `site_atmosphere`, document `_id: "active"`

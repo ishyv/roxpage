@@ -1,13 +1,17 @@
 import { json } from '@sveltejs/kit';
 import { getDb } from '$lib/server/db';
 import type { RequestHandler } from './$types';
+import { requireAdminAuth } from '$lib/server/auth';
 
 /**
  * GET /api/admin/gallery/health
  * Health check endpoint for gallery system
  * Returns status of database connection, indexes, and item counts
  */
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async (event) => {
+	const authError = requireAdminAuth(event);
+	if (authError) return authError;
+
 	const startTime = Date.now();
 	const checks: Record<string, { status: 'ok' | 'error' | 'warning'; message?: string; details?: unknown }> = {};
 	
@@ -105,11 +109,14 @@ export const GET: RequestHandler = async () => {
  * POST /api/admin/gallery/health
  * Validates gallery configuration and tests URL fetching
  */
-export const POST: RequestHandler = async ({ request }) => {
+export const POST: RequestHandler = async (event) => {
+	const authError = requireAdminAuth(event);
+	if (authError) return authError;
+
 	const startTime = Date.now();
 	
 	try {
-		const { testUrl } = await request.json().catch(() => ({}));
+		const { testUrl } = await event.request.json().catch(() => ({}));
 		
 		// If test URL provided, validate it
 		if (testUrl) {

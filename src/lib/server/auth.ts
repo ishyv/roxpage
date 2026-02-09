@@ -1,12 +1,15 @@
+/**
+ * Admin authentication middleware.
+ *
+ * Validates requests via session cookie (browser admin UI) or
+ * Authorization: Bearer header (API clients / scripts).
+ */
+
 import type { RequestEvent } from '@sveltejs/kit';
 import { json } from '@sveltejs/kit';
-import crypto from 'crypto';
-import dotenv from 'dotenv';
-dotenv.config();
+import { SESSION_COOKIE_NAME, verifySession } from './auth-constants';
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
-const SESSION_COOKIE_NAME = 'rox_admin_session';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'fallback-dev-secret-change-in-prod';
 
 function authErrorResponse(
 	code: string,
@@ -27,30 +30,12 @@ function authErrorResponse(
 	);
 }
 
-// Verify signed session token
-function verifySession(signedSession: string): boolean {
-	const parts = signedSession.split('.');
-	if (parts.length !== 2) return false;
-
-	const [sessionToken, signature] = parts;
-	const hmac = crypto.createHmac('sha256', SESSION_SECRET);
-	hmac.update(sessionToken);
-	const expectedSignature = hmac.digest('hex');
-
-	try {
-		return crypto.timingSafeEqual(
-			Buffer.from(signature, 'hex'),
-			Buffer.from(expectedSignature, 'hex')
-		);
-	} catch {
-		return false;
-	}
-}
-
 /**
- * Validates admin authentication via session cookie (preferred) or Authorization header.
- * Cookie-based auth is used by the browser admin UI.
- * Header-based auth is for API clients/scripts.
+ * Validates admin authentication via session cookie (preferred) or
+ * Authorization: Bearer header (fallback for API clients/scripts).
+ *
+ * @returns `null` when auth passes, or a JSON error `Response` to return
+ *          directly from the handler.
  */
 export function requireAdminAuth(event: RequestEvent): Response | null {
 	if (!ADMIN_TOKEN) {

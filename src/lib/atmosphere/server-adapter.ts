@@ -1,69 +1,88 @@
 /**
  * Atmosphere Server Adapter
- * 
+ *
  * Server-side persistence layer for atmosphere configuration.
- * Uses environment variable for storage path.
+ * Uses MongoDB singleton storage (serverless-safe).
  */
 
-import { readFile, writeFile, mkdir } from 'fs/promises';
-import { join, dirname } from 'path';
+import { collections } from '$lib/server/db';
+import type { AtmosphereDoc } from '$lib/server/atmosphere-types';
 import { ATMOSPHERE_DEFAULTS, sanitizeConfig, type AtmosphereConfig } from './registry';
 
-const STORAGE_PATH = process.env.ATMOSPHERE_CONFIG_PATH || '.data/atmosphere.json';
+const ACTIVE_ATMOSPHERE_ID: AtmosphereDoc['_id'] = 'active';
 
-/**
- * Load atmosphere config from disk.
- * Returns defaults if file doesn't exist or is corrupted.
- */
-export async function loadAtmosphereConfig(): Promise<AtmosphereConfig> {
-    try {
-        const raw = await readFile(STORAGE_PATH, 'utf-8');
-        const parsed = JSON.parse(raw);
-        const sanitized = sanitizeConfig(parsed);
-        return { ...ATMOSPHERE_DEFAULTS, ...sanitized };
-    } catch (error) {
-        // File doesn't exist or is corrupted, return defaults
-        console.log('Using default atmosphere config (file not found or invalid)');
-        return { ...ATMOSPHERE_DEFAULTS };
-    }
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return !!value && typeof value === 'object' && !Array.isArray(value);
 }
 
 /**
- * Save atmosphere config to disk.
- * 
+ * Load atmosphere config from MongoDB.
+ * Returns defaults if document doesn't exist or is invalid.
+ */
+export async function loadAtmosphereConfig(): Promise<AtmosphereConfig> {
+	try {
+		const col = await collections.siteAtmosphere();
+		const doc = await col.findOne({ _id: ACTIVE_ATMOSPHERE_ID } as Pick<AtmosphereDoc, '_id'>);
+		if (!doc) {
+			return { ...ATMOSPHERE_DEFAULTS };
+		}
+		if (!isRecord(doc.config)) {
+			console.warn('Using default atmosphere config (invalid stored document)');
+			return { ...ATMOSPHERE_DEFAULTS };
+		}
+
+		const sanitized = sanitizeConfig(doc.config);
+		return { ...ATMOSPHERE_DEFAULTS, ...sanitized };
+	} catch (error) {
+		console.error('Failed to load atmosphere config from database, using defaults:', error);
+		return { ...ATMOSPHERE_DEFAULTS };
+	}
+}
+
+/**
+ * Save atmosphere config to MongoDB.
+ *
  * @param patch - Partial config to merge with existing config
  * @returns The new full config after merge
  */
-export async function saveAtmosphereConfig(
-    patch: Partial<AtmosphereConfig>
-): Promise<AtmosphereConfig> {
-    // Load current config
-    const current = await loadAtmosphereConfig();
+export async function saveAtmosphereConfig(patch: Partial<AtmosphereConfig>): Promise<AtmosphereConfig> {
+	const current = await loadAtmosphereConfig();
+	const safePatch = isRecord(patch) ? patch : {};
+	const sanitized = sanitizeConfig(safePatch);
+	const newConfig = { ...current, ...sanitized };
 
-    // Merge & sanitize
-    const sanitized = sanitizeConfig(patch);
-    const newConfig = { ...current, ...sanitized };
+	const col = await collections.siteAtmosphere();
+	await col.updateOne(
+		{ _id: ACTIVE_ATMOSPHERE_ID } as Pick<AtmosphereDoc, '_id'>,
+		{
+			$set: {
+				config: newConfig,
+				updatedAt: new Date().toISOString()
+			}
+		},
+		{ upsert: true }
+	);
 
-    // Ensure directory exists
-    await mkdir(dirname(STORAGE_PATH), { recursive: true });
-
-    // Write to disk
-    await writeFile(STORAGE_PATH, JSON.stringify(newConfig, null, 2), 'utf-8');
-
-    return newConfig;
+	return newConfig;
 }
 
 /**
- * Reset config to defaults on disk.
+ * Reset config to defaults and persist to MongoDB.
  */
 export async function resetAtmosphereConfig(): Promise<AtmosphereConfig> {
-    const defaults = { ...ATMOSPHERE_DEFAULTS };
+	const defaults = { ...ATMOSPHERE_DEFAULTS };
+	const col = await collections.siteAtmosphere();
 
-    // Ensure directory exists
-    await mkdir(dirname(STORAGE_PATH), { recursive: true });
+	await col.updateOne(
+		{ _id: ACTIVE_ATMOSPHERE_ID } as Pick<AtmosphereDoc, '_id'>,
+		{
+			$set: {
+				config: defaults,
+				updatedAt: new Date().toISOString()
+			}
+		},
+		{ upsert: true }
+	);
 
-    // Write defaults to disk
-    await writeFile(STORAGE_PATH, JSON.stringify(defaults, null, 2), 'utf-8');
-
-    return defaults;
+	return defaults;
 }

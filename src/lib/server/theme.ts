@@ -26,11 +26,16 @@ export async function getActiveThemeRecord(): Promise<{
 	};
 }
 
+/**
+ * Persist theme tokens to the database.
+ * @returns The ISO-8601 `updatedAt` timestamp written to the record.
+ */
 export async function setActiveThemeTokens(
 	tokens: ThemeTokens,
 	displayTokens?: ThemeTokens
-): Promise<void> {
+): Promise<string> {
 	const sanitized = sanitizeThemeTokens(tokens);
+	const updatedAt = new Date().toISOString();
 	const col = await collections.siteTheme();
 	await col.updateOne(
 		{ _id: ACTIVE_THEME_ID } as Pick<ThemeDoc, '_id'>,
@@ -38,9 +43,10 @@ export async function setActiveThemeTokens(
 			$set: {
 				tokens: sanitized,
 				displayTokens: displayTokens ?? sanitized,
-				updatedAt: new Date().toISOString()
+				updatedAt
 			}
 		},
 		{ upsert: true }
 	);
+	return updatedAt;
 }

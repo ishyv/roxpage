@@ -1,25 +1,31 @@
 /**
- * Server load function for /schedule page
- * Fetches schedule and category data
+ * Server load function for /schedule page.
+ *
+ * Uses direct server imports (not fetch) so the data layer is accessed
+ * without needing an authenticated HTTP round-trip.  This matches the
+ * pattern used by the home page (+page.server.ts).
  */
 import type { PageServerLoad } from './$types';
+import { getLatestPublished } from '$lib/server/schedules';
+import { listCategories } from '$lib/server/categories';
+import type { WeeklySchedule } from '$lib/server/schedules-types';
+import type { ScheduleCategory } from '$lib/server/categories-types';
 
-export const load: PageServerLoad = async ({ fetch }) => {
+export const load: PageServerLoad = async () => {
+    let schedule: WeeklySchedule | null = null;
+    let categories: ScheduleCategory[] = [];
+
     try {
-        const [scheduleRes, categoriesRes] = await Promise.all([
-            fetch('/api/schedule/latest'),
-            fetch('/api/schedule/categories')
-        ]);
-
-        const schedule = scheduleRes.ok ? await scheduleRes.json() : null;
-        const categoriesData = categoriesRes.ok ? await categoriesRes.json() : { categories: [] };
-
-        return {
-            schedule,
-            categories: categoriesData.categories ?? []
-        };
+        schedule = await getLatestPublished();
     } catch (e) {
-        console.error('Failed to load schedule data:', e);
-        return { schedule: null, categories: [] };
+        console.error('Failed to load schedule:', e);
     }
+
+    try {
+        categories = await listCategories();
+    } catch (e) {
+        console.error('Failed to load categories:', e);
+    }
+
+    return { schedule, categories };
 };

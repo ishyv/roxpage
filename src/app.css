@@ -49,13 +49,12 @@
 
 @import 'tailwindcss';
 
-/* Disabling selectio highlight globally to avoid clashes with custom ink effects */
-* {
-	user-select: none;
-	-webkit-user-select: none;
-	-moz-user-select: none;
-	-ms-user-select: none;
-}
+/* 
+ * User Selection Strategy:
+ * - Content (lore, quotes, handles, etc.) is selectable by default
+ * - Decorative artifacts and UI controls have user-select: none applied via scoped classes
+ * - See .no-select utility class for decorative elements
+ */
 
 /* Tailwind v4 Theme Extension */
 @theme {
@@ -759,6 +758,24 @@
 	}
 }
 
+/* ========== TEXT SELECTION CONTROL ========== */
+
+/* Utility class to disable text selection on decorative artifacts and UI controls */
+.no-select {
+	user-select: none;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+}
+
+/* Force text selection on content areas (overrides .no-select if needed) */
+.force-select {
+	user-select: text !important;
+	-webkit-user-select: text !important;
+	-moz-user-select: text !important;
+	-ms-user-select: text !important;
+}
+
 /* Invisible or nearly invisible scrollbar */
 .scrollbar-stealth {
 	scrollbar-width: none;
@@ -1064,6 +1081,7 @@ h2:hover .section-anchor,
 		transform: none;
 	}
 }
+
 /* =========================================================================
    ENHANCED FOCUS STYLES - Theme-matched accessibility
    ========================================================================= */
@@ -1186,7 +1204,7 @@ select:focus-visible {
 	:focus-visible {
 		outline-width: 3px !important;
 	}
-	
+
 	button:focus-visible,
 	a:focus-visible {
 		outline-style: dashed;

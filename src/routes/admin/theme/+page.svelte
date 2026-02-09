@@ -425,7 +425,7 @@
 			draftTokens = { ...savedTokens };
 			savedDisplayTokens = data.displayTokens ?? displayTokens;
 			draftDisplayTokens = { ...savedDisplayTokens };
-			lastSavedAt = new Date().toISOString();
+			lastSavedAt = data.updatedAt ?? new Date().toISOString();
 			toast.success('Theme saved');
 		} catch (e: any) {
 			toast.error('Save failed');

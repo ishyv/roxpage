@@ -4,6 +4,7 @@ import type { ScheduleCategoryDoc } from './categories-types';
 import type { LoreCardDoc, LoreBlockDoc, RateLimitDoc } from './lore-types';
 import type { GalleryItemDoc } from './gallery-types';
 import type { ThemeDoc } from './theme-types';
+import type { AtmosphereDoc } from './atmosphere-types';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -71,6 +72,10 @@ export const collections = {
 	async siteTheme(): Promise<Collection<ThemeDoc>> {
 		const db = await getDb();
 		return db.collection<ThemeDoc>('site_theme');
+	},
+	async siteAtmosphere(): Promise<Collection<AtmosphereDoc>> {
+		const db = await getDb();
+		return db.collection<AtmosphereDoc>('site_atmosphere');
 	}
 };
 

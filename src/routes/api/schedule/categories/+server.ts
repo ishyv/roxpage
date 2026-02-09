@@ -7,13 +7,18 @@ import {
 	ensureDefaultCategories
 } from '$lib/server/categories';
 
+/** Guard so we only seed defaults once per server lifetime. */
+let defaultsEnsured = false;
+
 export const GET: RequestHandler = async (event) => {
 	const authError = requireAdminAuth(event);
 	if (authError) return authError;
 
 	try {
-		// Ensure defaults exist on first request
-		await ensureDefaultCategories();
+		if (!defaultsEnsured) {
+			await ensureDefaultCategories();
+			defaultsEnsured = true;
+		}
 
 		const categories = await listCategories();
 		return json(categories);

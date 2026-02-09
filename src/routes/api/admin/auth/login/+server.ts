@@ -1,24 +1,14 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import crypto from 'crypto';
-import dotenv from 'dotenv';
-dotenv.config();
+import {
+	SESSION_COOKIE_NAME,
+	SESSION_COOKIE_OPTIONS,
+	SESSION_MAX_AGE,
+	generateSessionToken,
+	signSession
+} from '$lib/server/auth-constants';
 
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
-const SESSION_COOKIE_NAME = 'rox_admin_session';
-const SESSION_SECRET = process.env.SESSION_SECRET || 'fallback-dev-secret-change-in-prod';
-
-// Generate a secure session token
-function generateSessionToken(): string {
-	return crypto.randomBytes(32).toString('hex');
-}
-
-// Sign session token with HMAC to prevent tampering
-function signSession(sessionToken: string): string {
-	const hmac = crypto.createHmac('sha256', SESSION_SECRET);
-	hmac.update(sessionToken);
-	return `${sessionToken}.${hmac.digest('hex')}`;
-}
 
 export const POST: RequestHandler = async ({ request, cookies }) => {
 	if (!ADMIN_TOKEN) {
@@ -44,11 +34,8 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 
 		// Set httpOnly cookie (valid for 24 hours)
 		cookies.set(SESSION_COOKIE_NAME, signedSession, {
-			path: '/',
-			httpOnly: true,
-			secure: process.env.NODE_ENV === 'production',
-			sameSite: 'strict',
-			maxAge: 60 * 60 * 24 // 24 hours
+			...SESSION_COOKIE_OPTIONS,
+			maxAge: SESSION_MAX_AGE
 		});
 
 		return json({ success: true });

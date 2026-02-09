@@ -35,23 +35,27 @@ export async function GET(event: RequestEvent) {
  * PUT: Update atmosphere config (partial patch)
  */
 export async function PUT(event: RequestEvent) {
-    const authError = requireAdminAuth(event);
-    if (authError) return authError;
+	const authError = requireAdminAuth(event);
+	if (authError) return authError;
 
-    try {
-        const patch = await event.request.json();
+	let patch: unknown;
+	try {
+		patch = await event.request.json();
+	} catch {
+		return json({ error: 'Invalid JSON request body' }, { status: 400 });
+	}
 
-        // Save the patch
-        const newConfig = await saveAtmosphereConfig(patch);
+	if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+		return json({ error: 'Request body must be an object' }, { status: 400 });
+	}
 
-        return json(newConfig);
-    } catch (error) {
-        console.error('Failed to save atmosphere config:', error);
-        return json(
-            { error: 'Failed to save atmosphere configuration' },
-            { status: 500 }
-        );
-    }
+	try {
+		const newConfig = await saveAtmosphereConfig(patch);
+		return json(newConfig);
+	} catch (error) {
+		console.error('Failed to save atmosphere config:', error);
+		return json({ error: 'Failed to save atmosphere configuration' }, { status: 500 });
+	}
 }
 
 /**
