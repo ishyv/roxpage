@@ -16,8 +16,14 @@
   import type { PublicGalleryItem, CreateGalleryItemDTO, UpdateGalleryItemDTO, ValidationError } from '$lib/server/gallery-types';
   import { fade, slide } from 'svelte/transition';
 
+  type UnregisteredGalleryItem = PublicGalleryItem & {
+    _unregistered?: boolean;
+    _localFilename?: string;
+  };
+
   // State
   let items = $state<PublicGalleryItem[]>([]);
+  let unregisteredItems = $state<UnregisteredGalleryItem[]>([]);
   let loading = $state(true);
   let error = $state<string | null>(null);
   let showAddModal = $state(false);
@@ -27,6 +33,9 @@
   let brokenItems = $state<Record<string, boolean>>({});
   let conflictItem = $state<PublicGalleryItem | null>(null);
   const brokenCount = $derived(Object.keys(brokenItems).length);
+  const visibleUnregisteredItems = $derived(
+    filterKind === 'remote' || filterPublished === 'unpublished' ? [] : unregisteredItems
+  );
 
   // Form state for add/edit
   let formMode = $state<'local' | 'remote'>('remote');
@@ -57,8 +66,8 @@
       
       const result = await fetchAdminGalleryItems(filter);
       items = result.items;
+      unregisteredItems = (result.unregistered || []).filter((item) => (item as UnregisteredGalleryItem)._unregistered);
       brokenItems = {};
-      // TODO: Handle unregistered items (show "Add to DB" suggestions)
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load gallery';
       error = message;
@@ -132,6 +141,25 @@
     resetForm();
     editingItem = null;
     showAddModal = true;
+  }
+
+  function getUnregisteredFilename(item: UnregisteredGalleryItem): string {
+    if (item._localFilename) return item._localFilename;
+    const fallback = item.fallbackSrc?.split('/').pop() || '';
+    if (!fallback) return '';
+    return fallback.replace(/-\d+\.(webp|avif|jpg|png)$/i, '.$1');
+  }
+
+  function openAddModalFromSuggestion(item: UnregisteredGalleryItem) {
+    resetForm();
+    editingItem = null;
+    showAddModal = true;
+    formMode = 'local';
+    formFilename = getUnregisteredFilename(item);
+    formCaption = item.caption || captionFromFilename(formFilename);
+    formAlt = item.alt || formCaption;
+    formSize = item.size || sizeFromFilename(formFilename);
+    formPublished = true;
   }
 
   // Open edit modal
@@ -418,6 +446,38 @@
         <span class="warning-icon">⚠️</span>
         <span>{brokenCount} {brokenCount === 1 ? 'item' : 'items'} failed to load. You can edit or hide them.</span>
       </div>
+    {/if}
+
+    {#if !loading && visibleUnregisteredItems.length > 0}
+      <section class="unregistered-section" transition:slide>
+        <div class="unregistered-head">
+          <h2>Unregistered Local Files</h2>
+          <p>{visibleUnregisteredItems.length} {visibleUnregisteredItems.length === 1 ? 'file is' : 'files are'} available to add.</p>
+        </div>
+        <div class="unregistered-list">
+          {#each visibleUnregisteredItems as item (item.id)}
+            <article class="unregistered-card">
+              <div class="unregistered-preview">
+                {#if item.fallbackSrc}
+                  <img src={item.fallbackSrc} alt={item.alt || item.caption} loading="lazy" />
+                {:else}
+                  <div class="no-image">
+                    <span>🎨</span>
+                    <span>No preview</span>
+                  </div>
+                {/if}
+              </div>
+              <div class="unregistered-body">
+                <p class="unregistered-title">{item.caption || getUnregisteredFilename(item)}</p>
+                <p class="unregistered-filename">{getUnregisteredFilename(item)}</p>
+              </div>
+              <button class="add-db-btn" onclick={() => openAddModalFromSuggestion(item)}>
+                + Add to DB
+              </button>
+            </article>
+          {/each}
+        </div>
+      </section>
     {/if}
 
     <!-- Gallery grid -->
@@ -1035,6 +1095,97 @@
 
   .warning-icon {
     font-size: 1.1rem;
+  }
+
+  .unregistered-section {
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border, #dfe6e9);
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(248, 249, 250, 0.9) 100%);
+  }
+
+  .unregistered-head h2 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-ink, #2d3436);
+  }
+
+  .unregistered-head p {
+    margin: 0.25rem 0 0;
+    font-size: 0.875rem;
+    color: var(--color-ink-muted, #636e72);
+  }
+
+  .unregistered-list {
+    margin-top: 0.875rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .unregistered-card {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    border: 1px dashed var(--color-border, #dfe6e9);
+    border-radius: 8px;
+    background: var(--color-paper, #fff);
+    overflow: hidden;
+  }
+
+  .unregistered-preview {
+    aspect-ratio: 4/3;
+    background: var(--color-paper-dark, #f8f9fa);
+    overflow: hidden;
+  }
+
+  .unregistered-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .unregistered-body {
+    padding: 0.625rem 0.75rem 0.5rem;
+  }
+
+  .unregistered-title {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-ink, #2d3436);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .unregistered-filename {
+    margin: 0.25rem 0 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    color: var(--color-ink-muted, #636e72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .add-db-btn {
+    margin: 0.5rem 0.75rem 0.75rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--color-accent-coral, #e07a5f);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-accent-coral, #e07a5f);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .add-db-btn:hover {
+    background: var(--color-accent-coral, #e07a5f);
+    color: white;
   }
 
   /* Gallery Grid - Polaroid Style */

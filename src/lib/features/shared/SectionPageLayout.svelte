@@ -8,14 +8,6 @@
   import { goto } from '$app/navigation';
   import type { Snippet } from 'svelte';
   
-  // Assets - reuse from main page
-  import PaperGrainOverlay from '$lib/comp/rox-page/assets/PaperGrainOverlay.svelte';
-  import BackgroundAtmosphere from '$lib/comp/rox-page/assets/BackgroundAtmosphere.svelte';
-  
-  // Decor
-  import BrushCursor from '$lib/decor/BrushCursor.svelte';
-  import LightSweep from '$lib/decor/LightSweep.svelte';
-  
   interface Props {
     /** Page title for <title> and heading */
     title: string;
@@ -54,10 +46,8 @@
 </svelte:head>
 
 <div class="section-page {className}">
-  <BackgroundAtmosphere />
-  <LightSweep intensity="medium" warmth="warm" durationMs={14000} />
-  <PaperGrainOverlay opacity={0.25} />
-  
+  <!-- Atmosphere overlays provided by root layout -->
+
   <!-- Back navigation -->
   <nav class="page-nav" aria-label="Page navigation">
     <button 

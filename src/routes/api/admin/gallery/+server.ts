@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAdminAuth } from '$lib/server/auth';
+import { SESSION_COOKIE_NAME } from '$lib/server/auth-constants';
 import {
 	getGalleryItems,
 	createGalleryItem,
@@ -114,8 +115,9 @@ export const POST: RequestHandler = async (event) => {
 			);
 		}
 
-		// Get admin username from session cookie
-		const adminUser = 'admin'; // TODO: Extract from session
+		const sessionCookie = event.cookies.get(SESSION_COOKIE_NAME);
+		const sessionToken = sessionCookie?.split('.', 1)[0];
+		const adminUser = sessionToken ? `session:${sessionToken.slice(0, 12)}` : 'admin';
 
 		const item = await createGalleryItem(body, adminUser);
 		return json({ item, success: true }, { status: 201 });

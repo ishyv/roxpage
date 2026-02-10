@@ -24,7 +24,6 @@
 	import PageTurnOverlay from "$lib/comp/rox-page/assets/PageTurnOverlay.svelte";
 	import { PaintDrops, CursorTool } from "$lib/effects";
 	import ToolRack from "$lib/decor/ToolRack.svelte";
-	import PaperTray from "$lib/decor/PaperTray.svelte";
 	import LightSweep from "$lib/decor/LightSweep.svelte";
 	import { uiState } from "$lib/comp/rox-page/ui-state.svelte";
 	import Toast from "$lib/comp/ui/Toast.svelte";
@@ -148,7 +147,6 @@
 		{#if showToolRack}
 			<ToolRack />
 		{/if}
-		<PaperTray bind:isExpanded={uiState.isPaperTrayExpanded} />
 		<PaperGrainOverlay opacity={0.25} />
 		{#if showPageTurnOverlay}
 			<PageTurnOverlay />

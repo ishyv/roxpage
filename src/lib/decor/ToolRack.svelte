@@ -317,7 +317,7 @@
 			</filter>
 
 			<!-- Paper noise -->
-			<filter id="paper-noise">
+			<filter id="toolrack-noise">
 				<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" result="noise" />
 				<feColorMatrix type="saturate" values="0" />
 				<feBlend in="SourceGraphic" in2="noise" mode="multiply" opacity="0.15" />
@@ -587,7 +587,7 @@
 		{/each}
 
 		<!-- Ambient artist desk details -->
-		<ellipse cx="30" cy="880" rx="22" ry="12" fill="#9CA3AF" opacity="0.06" filter="url(#paper-noise)"/>
+		<ellipse cx="30" cy="880" rx="22" ry="12" fill="#9CA3AF" opacity="0.06" filter="url(#toolrack-noise)"/>
 		<circle cx="120" cy="400" r="2" fill="#D4A574" opacity="0.15"/>
 	</svg>
 </aside>

@@ -6,7 +6,6 @@
   import BookSpread from "./BookSpread.svelte";
 
   // Sections (Nav removed - using IndexTabsRail in layout)
-  import UtilityBar from "./UtilityBar.svelte";
   import Hero from "./sections/Hero.svelte";
   import About from "./sections/About.svelte";
   import Lore from "./sections/Lore.svelte";
@@ -15,7 +14,6 @@
   import type { GalleryItem } from "$lib/features/gallery/gallery.model";
   import Links from "./sections/Links.svelte";
   import Footer from "./sections/Footer.svelte";
-  import { uiState } from "./ui-state.svelte";
 
   interface ScheduleData {
     weekStartISO?: string;
@@ -94,11 +92,6 @@
 </svelte:head>
 
 <div class="rox-page {className}">
-  <UtilityBar 
-    isPaperTrayExpanded={uiState.isPaperTrayExpanded} 
-    onTogglePaperTray={() => uiState.isPaperTrayExpanded = !uiState.isPaperTrayExpanded} 
-  />
-
   <main bind:this={sectionsContainer}>
     <BookSpread>
       <Hero />

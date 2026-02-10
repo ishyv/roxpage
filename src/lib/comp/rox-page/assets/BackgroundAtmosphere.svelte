@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import gsap from "gsap";
+  import { atmosphereRuntime } from "$lib/atmosphere/runtime.svelte";
   import {
     ATMOSPHERE_CONFIG,
     PARALLAX_QUOTES_LEFT,
@@ -13,6 +14,7 @@
   let leftColumn = $state<HTMLElement>();
   let rightColumn = $state<HTMLElement>();
   let dustMotes = $state<any[]>([]);
+  const runtimeConfig = $derived(atmosphereRuntime.config);
 
   // Initialize dust motes with random properties
   function initDust() {
@@ -117,10 +119,10 @@
     <InkWashLayer />
   {/if}
 
-  {#if ATMOSPHERE_CONFIG.ENABLE_GRAIN_DRIFT}
+  {#if runtimeConfig.ENABLE_GRAIN_DRIFT}
     <div
       class="grain-layer"
-      style="--grain-opacity: {ATMOSPHERE_CONFIG.GRAIN_OPACITY}; --drift-speed: {ATMOSPHERE_CONFIG.GRAIN_DRIFT_SPEED}; --drift-dist: {ATMOSPHERE_CONFIG.GRAIN_DRIFT_DISTANCE}"
+      style="--grain-opacity: {runtimeConfig.GRAIN_OPACITY}; --drift-speed: {runtimeConfig.GRAIN_DRIFT_SPEED}; --drift-dist: {runtimeConfig.GRAIN_DRIFT_DISTANCE}"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
         <filter id="paper-drift-noise">

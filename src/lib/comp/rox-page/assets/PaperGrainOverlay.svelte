@@ -10,7 +10,7 @@
 <div class="paper-grain-overlay {className}" style="--grain-opacity: {opacity}">
   <svg class="grain-svg" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <filter id="paper-noise" x="0%" y="0%" width="100%" height="100%">
+      <filter id="grain-overlay-noise" x="0%" y="0%" width="100%" height="100%">
         <feTurbulence
           type="fractalNoise"
           baseFrequency="0.8"
@@ -25,7 +25,7 @@
     <rect
       width="100%"
       height="100%"
-      filter="url(#paper-noise)"
+      filter="url(#grain-overlay-noise)"
       fill="transparent"
     />
   </svg>

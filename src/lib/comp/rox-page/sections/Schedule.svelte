@@ -248,6 +248,16 @@
         />
       {/each}
     </div>
+
+    <!-- Link to full schedule page -->
+    <div class="schedule-cta" use:reveal={{ delay: 800, y: 6 }}>
+      <a href="/schedule" class="open-planner-link font-sans" data-sveltekit-preload-code="hover">
+        <span>Open full planner</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
   </div>
 </section>
 
@@ -543,6 +553,46 @@
     gap: 0.625rem;
     margin-top: 1.5rem;
     padding-top: 1rem;
+  }
+
+  /* CTA link to full schedule page */
+  .schedule-cta {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.25rem;
+  }
+
+  .open-planner-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+    text-decoration: none;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-soft);
+    background: var(--color-paper);
+    transition: all var(--transition-smooth);
+    letter-spacing: 0.02em;
+  }
+
+  .open-planner-link svg {
+    width: 14px;
+    height: 14px;
+    transition: transform var(--transition-smooth);
+  }
+
+  .open-planner-link:hover {
+    color: var(--color-ink);
+    background: var(--color-paper-edge);
+    border-color: var(--color-ink-muted);
+    box-shadow: var(--shadow-page);
+  }
+
+  .open-planner-link:hover svg {
+    transform: translateX(3px);
   }
 
   /* Responsive */

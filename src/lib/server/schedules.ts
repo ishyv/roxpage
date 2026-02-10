@@ -456,6 +456,60 @@ export async function publishWeek(id: string): Promise<{ success: boolean; error
 	return { success: true };
 }
 
+export async function listPublishedWeeks(): Promise<
+	Array<{
+		id: string;
+		weekStartISO: string;
+		updatedAtISO: string;
+	}>
+> {
+	const col = await collections.weeklySchedules();
+	const docs = await col
+		.find(
+			{ status: 'published' },
+			{
+				projection: { weekStartISO: 1, updatedAt: 1 },
+				sort: { weekStartISO: -1 }
+			}
+		)
+		.toArray();
+
+	return docs.map((doc) => ({
+		id: doc._id.toHexString(),
+		weekStartISO: doc.weekStartISO,
+		updatedAtISO: doc.updatedAt.toISOString()
+	}));
+}
+
+export async function getAdjacentPublishedWeeks(
+	currentWeekStartISO: string
+): Promise<{
+	prev: { id: string; weekStartISO: string } | null;
+	next: { id: string; weekStartISO: string } | null;
+}> {
+	const col = await collections.weeklySchedules();
+
+	const [prevDoc, nextDoc] = await Promise.all([
+		col.findOne(
+			{ status: 'published', weekStartISO: { $lt: currentWeekStartISO } },
+			{ sort: { weekStartISO: -1 }, projection: { weekStartISO: 1 } }
+		),
+		col.findOne(
+			{ status: 'published', weekStartISO: { $gt: currentWeekStartISO } },
+			{ sort: { weekStartISO: 1 }, projection: { weekStartISO: 1 } }
+		)
+	]);
+
+	return {
+		prev: prevDoc
+			? { id: prevDoc._id.toHexString(), weekStartISO: prevDoc.weekStartISO }
+			: null,
+		next: nextDoc
+			? { id: nextDoc._id.toHexString(), weekStartISO: nextDoc.weekStartISO }
+			: null
+	};
+}
+
 export async function deleteWeek(id: string): Promise<{ success: boolean; error?: string }> {
 	if (!ObjectId.isValid(id)) {
 		return { success: false, error: 'Invalid ID' };
