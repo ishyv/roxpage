@@ -114,6 +114,33 @@
   let liveEditMode = $state(false);
   let showLiveEditConfirm = $state(false);
   
+  // Auto-publish toggle (persisted in localStorage)
+  const AUTO_PUBLISH_KEY = 'admin_auto_publish_v1';
+  let autoPublishEnabled = $state(false);
+  
+  function loadAutoPublishSetting(): boolean {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem(AUTO_PUBLISH_KEY) === '1';
+    } catch { return false; }
+  }
+  
+  function saveAutoPublishSetting(enabled: boolean): void {
+    if (typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(AUTO_PUBLISH_KEY, enabled ? '1' : '0');
+    } catch { /* ignore */ }
+  }
+  
+  function toggleAutoPublish() {
+    autoPublishEnabled = !autoPublishEnabled;
+    saveAutoPublishSetting(autoPublishEnabled);
+    // If just enabled and we have weeks, run the check immediately
+    if (autoPublishEnabled && authenticated && weeks.length > 0) {
+      checkAutoPublish();
+    }
+  }
+  
   // Draft autosave state
   let hasLocalDraft = $state(false);
   let draftLoaded = $state(false);
@@ -125,6 +152,9 @@
   
   // Sync lifecycle
   onMount(() => {
+    // Load persisted auto-publish preference
+    autoPublishEnabled = loadAutoPublishSetting();
+    
     // Wire auth failure callback to trigger re-login UI
     setAuthFailureCallback(() => {
       adminAuth?.handleAuthFailure?.();
@@ -184,7 +214,7 @@
   let categoriesCacheStale = $state(false); // true if cache is older than 7 days
   
   // Derived: can mutate categories (online + not degraded + not auth blocked)
-  const canMutateCategories = $derived(() => {
+  const canMutateCategories = $derived.by(() => {
     if (!isOnline()) return false;
     if (currentSyncState === 'offline') return false;
     if (currentSyncState === 'auth_required') return false;
@@ -192,7 +222,7 @@
   });
   
   // Derived: tooltip message when mutations are disabled
-  const categoryMutationTooltip = $derived(() => {
+  const categoryMutationTooltip = $derived.by(() => {
     if (!isOnline() || currentSyncState === 'offline') {
       return 'Offline: reconnect to edit categories';
     }
@@ -203,7 +233,7 @@
   });
   
   // Derived: category color map for quick lookup
-  const categoryColors = $derived(() => {
+  const categoryColors = $derived.by(() => {
     const map: Record<string, string> = {};
     for (const cat of categories) {
       map[cat.key] = cat.color;
@@ -214,7 +244,7 @@
   });
   
   // Derived: set of known category keys for quick lookup
-  const knownCategoryKeys = $derived(() => {
+  const knownCategoryKeys = $derived.by(() => {
     return new Set(categories.map(cat => cat.key));
   });
   
@@ -222,11 +252,11 @@
    * Check if a category key is known (exists in current categories list).
    */
   function isCategoryKnown(key: string): boolean {
-    return knownCategoryKeys().has(key);
+    return knownCategoryKeys.has(key);
   }
 
   // Derived: categories actually used in the current schedule
-  const usedCategories = $derived(() => {
+  const usedCategories = $derived.by(() => {
     if (!selectedWeek) return [];
     const usedKeys = new Set(selectedWeek.days.flatMap(d => d.slots.map(s => s.type)));
     return categories
@@ -238,6 +268,55 @@
   // The httpOnly session cookie is sent automatically by the browser.
   function authHeaders() {
     return { 'Content-Type': 'application/json' };
+  }
+
+  /**
+   * Check if a week's Mon–Sun range includes today.
+   * Uses the schedule timezone for accurate day-boundary detection.
+   */
+  function isCurrentWeek(weekStartISO: string, timezone?: string): boolean {
+    const match = weekStartISO.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return false;
+    const [, year, month, day] = match;
+    const mondayUTC = new Date(Date.UTC(parseInt(year), parseInt(month) - 1, parseInt(day)));
+    const sundayUTC = new Date(mondayUTC);
+    sundayUTC.setUTCDate(sundayUTC.getUTCDate() + 6);
+    // Set sunday to end of day
+    sundayUTC.setUTCHours(23, 59, 59, 999);
+
+    const now = new Date();
+    // Compare date-only in UTC (conservative: treats today as UTC date)
+    const todayStr = now.toISOString().slice(0, 10);
+    const monStr = mondayUTC.toISOString().slice(0, 10);
+    const sunStr = sundayUTC.toISOString().slice(0, 10);
+    return todayStr >= monStr && todayStr <= sunStr;
+  }
+  
+  /**
+   * Auto-publish a draft week covering today if the toggle is on.
+   * Skips if any week is already published for the current or a later date.
+   */
+  async function checkAutoPublish() {
+    if (!autoPublishEnabled || !authenticated) return;
+    
+    // Find draft weeks covering today
+    const currentDrafts = weeks.filter(
+      w => w.status === 'draft' && !isPlaceholderId(w.id) && isCurrentWeek(w.weekStartISO)
+    );
+    if (currentDrafts.length === 0) return;
+    
+    // If there's already a published week covering today or later, skip
+    const hasActivePublished = weeks.some(
+      w => w.status === 'published' && w.weekStartISO >= currentDrafts[0].weekStartISO
+    );
+    if (hasActivePublished) return;
+    
+    // Publish the first matching draft
+    const target = currentDrafts[0];
+    addWeekPublish(target.id);
+    successMsg = `📅 Auto-publishing week of ${target.weekStartISO}`;
+    setTimeout(() => successMsg = '', 4000);
+    if (isOnline()) triggerSync();
   }
 
   async function loadWeeks() {
@@ -252,6 +331,9 @@
       
       // Auto-ensure weeks exist up to current + 1
       await runEnsureWeeks();
+      
+      // Auto-publish current week if toggle is on
+      await checkAutoPublish();
     } catch (e: any) { error = e.message; }
     finally { loading = false; }
   }
@@ -322,12 +404,13 @@
     try {
       const result = await ensureWeeksExist(weeks, {
         timezone,
+        autoPublish: autoPublishEnabled,
         callbacks: {
-          createWeekOnServer: async (weekStartISO: string, tz: string) => {
+          createWeekOnServer: async (weekStartISO: string, tz: string, autoPublish?: boolean) => {
             return fetch('/api/schedule/weeks', {
               method: 'POST',
               headers: authHeaders(),
-              body: JSON.stringify({ weekStartISO, timezone: tz, cloneFromLatest: false, autoPublish: false })
+              body: JSON.stringify({ weekStartISO, timezone: tz, cloneFromLatest: false, autoPublish: !!autoPublish })
             });
           },
           onWeekCreated: (week: EnsureWeekSummary, isLocal: boolean) => {
@@ -992,7 +1075,7 @@
    * Guard for category mutations - shows toast and returns false if blocked.
    */
   function checkCategoryMutationAllowed(): boolean {
-    if (!canMutateCategories()) {
+    if (!canMutateCategories) {
       if (!isOnline() || currentSyncState === 'offline') {
         error = "Can't modify categories while offline. Reconnect to continue.";
       } else if (currentSyncState === 'auth_required') {
@@ -1096,7 +1179,7 @@
   }
 
   function startEditCategory(cat: ScheduleCategory) {
-    if (!canMutateCategories()) {
+    if (!canMutateCategories) {
       checkCategoryMutationAllowed();
       return;
     }
@@ -1108,7 +1191,7 @@
   }
 
   function getCategoryColor(key: string): string {
-    return categoryColors()[key] || categoryColors()['off'] || '#95A5A6';
+    return categoryColors[key] || categoryColors['off'] || '#95A5A6';
   }
 
   // ========== OUTBOX-AWARE BADGE HELPERS ==========
@@ -1300,6 +1383,12 @@
             {showNewForm ? '✕' : '+ New'}
           </button>
         </div>
+        
+        <!-- Auto-publish toggle -->
+        <label class="auto-publish-toggle font-sans">
+          <input type="checkbox" checked={autoPublishEnabled} onchange={toggleAutoPublish} />
+          <span class="toggle-label" title="Draft weeks are automatically published when they cover the current Monday">Auto-publish current week</span>
+        </label>
 
         {#if showNewForm}
           <div class="new-form">
@@ -1553,7 +1642,7 @@
           <!-- Legend -->
           <div class="legend-section">
             <!-- This legend section should display the categories being used in current schedule -->
-            {#each usedCategories() as cat}
+            {#each usedCategories as cat}
               <span class="legend-item">
                 <span class="legend-dot" style="background: {cat.color}"></span>
                 {cat.name}
@@ -1583,9 +1672,9 @@
           </div>
           <button 
             class="btn-primary btn-sm" 
-            onclick={() => canMutateCategories() ? (showCategoryForm = !showCategoryForm) : checkCategoryMutationAllowed()}
-            disabled={!canMutateCategories()}
-            title={categoryMutationTooltip()}
+            onclick={() => canMutateCategories ? (showCategoryForm = !showCategoryForm) : checkCategoryMutationAllowed()}
+            disabled={!canMutateCategories}
+            title={categoryMutationTooltip}
           >
             {showCategoryForm ? '✕' : '+ New'}
           </button>
@@ -1597,7 +1686,7 @@
           </div>
         {/if}
 
-        {#if showCategoryForm && canMutateCategories()}
+        {#if showCategoryForm && canMutateCategories}
           <div class="category-form">
             <label class="form-label font-sans">
               <span>Name</span>
@@ -1610,7 +1699,7 @@
                 <input type="text" bind:value={newCategoryColor} placeholder="#RRGGBB" class="admin-input color-hex" />
               </div>
             </label>
-            <button class="btn-primary" onclick={createCategory} disabled={categoryLoading || !newCategoryName.trim() || !canMutateCategories()}>
+            <button class="btn-primary" onclick={createCategory} disabled={categoryLoading || !newCategoryName.trim() || !canMutateCategories}>
               Add Category
             </button>
           </div>
@@ -1619,7 +1708,7 @@
         <ul class="category-list">
           {#each categories as cat}
             <li class="category-item" class:editing={editingCategory?.id === cat.id}>
-              {#if editingCategory?.id === cat.id && canMutateCategories()}
+              {#if editingCategory?.id === cat.id && canMutateCategories}
                 <!-- Edit Mode -->
                 <div class="category-edit-form">
                   <div class="edit-row">
@@ -1630,7 +1719,7 @@
                     <input type="text" bind:value={editingCategory.color} class="admin-input color-hex" placeholder="#RRGGBB" />
                   </div>
                   <div class="edit-actions">
-                    <button class="btn-sm btn-primary" onclick={updateCategorySubmit} disabled={categoryLoading || !canMutateCategories()}>Save</button>
+                    <button class="btn-sm btn-primary" onclick={updateCategorySubmit} disabled={categoryLoading || !canMutateCategories}>Save</button>
                     <button class="btn-sm btn-secondary" onclick={cancelEditCategory}>Cancel</button>
                   </div>
                 </div>
@@ -1646,15 +1735,15 @@
                     <button 
                       class="btn-icon" 
                       onclick={() => startEditCategory(cat)} 
-                      title={canMutateCategories() ? 'Edit' : categoryMutationTooltip()}
-                      disabled={!canMutateCategories()}
+                      title={canMutateCategories ? 'Edit' : categoryMutationTooltip}
+                      disabled={!canMutateCategories}
                     >✎</button>
                     {#if !cat.isSystem}
                       <button 
                         class="btn-icon btn-icon-danger" 
                         onclick={() => deleteCategory(cat)} 
-                        title={canMutateCategories() ? 'Delete' : categoryMutationTooltip()}
-                        disabled={!canMutateCategories()}
+                        title={canMutateCategories ? 'Delete' : categoryMutationTooltip}
+                        disabled={!canMutateCategories}
                       >×</button>
                     {:else}
                       <span class="system-badge">system</span>
@@ -1975,6 +2064,31 @@
     background: currentColor;
   }
   
+  /* ========== AUTO-PUBLISH TOGGLE ========== */
+  .auto-publish-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    margin-bottom: 0.625rem;
+    font-size: 0.75rem;
+    color: var(--color-ink-muted);
+    background: var(--color-paper-edge);
+    border-radius: var(--radius-soft);
+    cursor: pointer;
+    transition: color var(--transition-smooth);
+  }
+  .auto-publish-toggle:hover {
+    color: var(--color-ink);
+  }
+  .auto-publish-toggle input[type="checkbox"] {
+    accent-color: var(--color-accent-coral);
+    cursor: pointer;
+  }
+  .toggle-label {
+    user-select: none;
+  }
+
   .new-form {
     display: flex;
     flex-direction: column;

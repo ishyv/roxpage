@@ -77,7 +77,7 @@
   const warmthConfig = $derived(WARMTH_ADJUSTMENTS[warmth]);
   
   // Build the backdrop-filter string
-  const backdropFilterValue = $derived(() => {
+  const backdropFilterValue = $derived.by(() => {
     const { saturate, brightness, sepia } = intensityConfig;
     const hue = intensityConfig.hueRotate + warmthConfig.hueShift;
     const finalSepia = sepia + warmthConfig.sepiaBoost;
@@ -133,7 +133,7 @@
     style="
       --sweep-angle: {angle}deg;
       --sweep-duration: {effectiveDuration}ms;
-      --backdrop-effect: {backdropFilterValue()};
+      --backdrop-effect: {backdropFilterValue};
     "
   >
     <div class="light-ray"></div>

@@ -235,7 +235,7 @@ export interface EnsureWeeksResult {
 export interface EnsureWeeksCallbacks {
 	onWeekCreated?: (week: WeekSummary, isLocal: boolean) => void;
 	onAllCreated?: (weeks: WeekSummary[], localCount: number) => void;
-	createWeekOnServer?: (weekStartISO: string, timezone: string) => Promise<Response>;
+	createWeekOnServer?: (weekStartISO: string, timezone: string, autoPublish?: boolean) => Promise<Response>;
 }
 
 export interface EnsureWeeksOptions {
@@ -243,6 +243,8 @@ export interface EnsureWeeksOptions {
 	timezone: string;
 	/** Callbacks for UI integration */
 	callbacks?: EnsureWeeksCallbacks;
+	/** When true, auto-publish weeks whose date range includes today */
+	autoPublish?: boolean;
 }
 
 /**
@@ -257,7 +259,7 @@ export async function ensureWeeksExist(
 	existingWeeks: WeekSummary[],
 	options: EnsureWeeksOptions
 ): Promise<EnsureWeeksResult> {
-	const { timezone, callbacks } = options;
+	const { timezone, callbacks, autoPublish } = options;
 
 	// Timezone is now required - no silent default
 	if (!timezone || typeof timezone !== 'string') {
@@ -327,8 +329,10 @@ export async function ensureWeeksExist(
 			let week: WeekSummary;
 
 			if (online && callbacks?.createWeekOnServer) {
+				// Auto-publish if enabled and week covers the current Monday
+				const shouldAutoPublish = autoPublish && weekStartISO === currentMonday;
 				// Try server creation
-				const res = await callbacks.createWeekOnServer(weekStartISO, timezone);
+				const res = await callbacks.createWeekOnServer(weekStartISO, timezone, shouldAutoPublish || undefined);
 
 				if (res.status === 409) {
 					// Week already exists - fetch and continue
@@ -340,7 +344,7 @@ export async function ensureWeeksExist(
 					week = {
 						id: data.id || data._id,
 						weekStartISO,
-						status: 'draft',
+						status: shouldAutoPublish ? 'published' : 'draft',
 						updatedAtISO: new Date().toISOString()
 					};
 				} else {

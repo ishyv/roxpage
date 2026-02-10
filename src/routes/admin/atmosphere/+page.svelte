@@ -170,7 +170,7 @@
 	}
 
 	// Group controls by category
-	const groupedControls = $derived(() => {
+	const groupedControls = $derived.by(() => {
 		const groups: Record<string, Array<{ key: AtmosphereKey; meta: typeof CONTROL_METADATA[AtmosphereKey] }>> = {};
 
 		for (const [key, meta] of Object.entries(CONTROL_METADATA) as Array<[AtmosphereKey, typeof CONTROL_METADATA[AtmosphereKey]]>) {
@@ -230,12 +230,12 @@
 				<div class="panel-header">
 					<h2 class="panel-title font-serif">Controls</h2>
 					<span class="panel-meta">
-						{Object.keys(groupedControls()).length} groups •
-						{Object.values(groupedControls()).flat().length} parameters
+						{Object.keys(groupedControls).length} groups •
+						{Object.values(groupedControls).flat().length} parameters
 					</span>
 				</div>
 
-				{#each Object.entries(groupedControls()) as [groupName, controls]}
+				{#each Object.entries(groupedControls) as [groupName, controls]}
 					<section class="mixer-group">
 						<button
 							class="group-header"
