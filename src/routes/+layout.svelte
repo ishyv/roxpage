@@ -26,10 +26,14 @@
 	import ToolRack from "$lib/decor/ToolRack.svelte";
 	import LightSweep from "$lib/decor/LightSweep.svelte";
 	import { uiState } from "$lib/comp/rox-page/ui-state.svelte";
+	import { hydrateBrushCursorPref } from "$lib/comp/rox-page/ui-state.svelte";
 	import Toast from "$lib/comp/ui/Toast.svelte";
 	import SkipLink from "$lib/comp/ui/SkipLink.svelte";
 	import KeyboardHelp from "$lib/comp/ui/KeyboardHelp.svelte";
 	import OfflineIndicator from "$lib/comp/ui/OfflineIndicator.svelte";
+	import ContextMenu from "$lib/comp/ui/ContextMenu.svelte";
+	import { openContextMenu, closeContextMenu, shouldUseNativeContextMenu } from '$lib/utils/context-menu';
+	import { getDefaultMenuItems } from '$lib/comp/ui/context-menu-items';
 	import { DEFAULT_PAGE_META, toAbsoluteUrl, type PageMeta } from '$lib/seo/meta';
 
 	let { children } = $props();
@@ -79,6 +83,16 @@
 	onMount(() => {
 		registerServiceWorker();
 		setupScrollManager();
+		hydrateBrushCursorPref();
+
+		// Context menu: right-click opens custom menu on non-admin, non-form targets
+		function handleContextMenu(e: MouseEvent) {
+			if (isAdminRoute()) return;
+			if (shouldUseNativeContextMenu(e.target)) return;
+			e.preventDefault();
+			openContextMenu({ x: e.clientX, y: e.clientY, items: getDefaultMenuItems() });
+		}
+		window.addEventListener('contextmenu', handleContextMenu);
 		
 		// Load atmosphere configuration from server and apply
 		fetch('/api/atmosphere')
@@ -127,11 +141,13 @@
 		
 		return () => {
 			breathingLightPause.destroy();
+			window.removeEventListener('contextmenu', handleContextMenu);
 		};
 	});
 
-	// Global view transitions navigation wrapper
+	// Close context menu on route change
 	onNavigate((navigation) => {
+		closeContextMenu();
 		if (!browser) return;
 		if (!document.startViewTransition) return;
 
@@ -202,12 +218,15 @@
 			<CursorTool />
 		{/if}
 
-		<BrushCursor />
+		<BrushCursor enabled={uiState.brushCursorEnabled} />
 	{/if}
 
 	<div id="main-content" class="main-content">
 		{@render children?.()}
 	</div>
+	
+	<!-- Context menu (shared, always mounted) -->
+	<ContextMenu />
 	
 	<!-- Toast notifications -->
 	<Toast />

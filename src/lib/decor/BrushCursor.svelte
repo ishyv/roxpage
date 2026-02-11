@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { normalizedLerpFactor, isDocumentVisible } from '$lib/utils/performance';
+
+	let { enabled = false }: { enabled?: boolean } = $props();
 
 	// State
 	let isActive = $state(false);
@@ -102,10 +103,14 @@
 		isOverInput = target.matches(inputSelectors) || target.closest(inputSelectors) !== null;
 	}
 
-	onMount(() => {
-		// Check support
-		if (!checkSupport()) {
-			return; // No cleanup needed, nothing was set up
+	$effect(() => {
+		// Read enabled so it's always tracked as a dependency
+		const isEnabled = enabled;
+
+		if (!browser || !isEnabled || !checkSupport()) {
+			isActive = false;
+			isVisible = false;
+			return;
 		}
 
 		isActive = true;
@@ -265,7 +270,7 @@
 		// Start animation loop
 		animationId = requestAnimationFrame(animate);
 
-		// Cleanup
+		// Cleanup: runs when `enabled` changes or component unmounts
 		return () => {
 			cancelAnimationFrame(animationId);
 			window.removeEventListener('pointermove', handlePointerMove);
@@ -277,6 +282,8 @@
 			motionQuery.removeEventListener('change', handleMotionChange);
 			hoverQuery.removeEventListener('change', handleHoverChange);
 			styleEl.remove();
+			isActive = false;
+			isVisible = false;
 		};
 	});
 </script>
