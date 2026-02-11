@@ -1,14 +1,15 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import { reveal } from "$lib/motion/reveal";
   import { MarginNote } from "$lib/effects";
   import LinkArtifact from "$lib/ui/LinkArtifact.svelte";
+  import YouTubePolaroid from "$lib/ui/YouTubePolaroid.svelte";
   import RivalSocial from "$lib/ui/RivalSocial.svelte";
   import OrnamentStamp from "../assets/OrnamentStamp.svelte";
   import SectionDecor from "$lib/comp/decor/SectionDecor.svelte";
   import {
     faDiscord,
     faTwitch,
-    faYoutube,
   } from "@fortawesome/free-brands-svg-icons";
   import { faCoffee } from "@fortawesome/free-solid-svg-icons";
 
@@ -26,22 +27,39 @@
     class: className = "",
   }: Props = $props();
 
-  // Link data with assigned variants for intentional design
-  const artifacts = [
-    {
-      label: "Twitch",
-      url: "https://www.twitch.tv/roxxannexp",
-      icon: faTwitch,
-      variant: "polaroid" as const,
-      size: "large" as const,
-    },
-    {
-      label: "YouTube",
-      url: "https://www.youtube.com/@RoxxanneXP",
-      icon: faYoutube,
-      variant: "tornStrip" as const,
-      size: "large" as const,
-    },
+  // YouTube latest video state (fetched client-side, non-blocking)
+  let ytData = $state<{
+    videoId: string | null;
+    title: string | null;
+    publishedAt: string | null;
+    thumbnail: string | null;
+    error?: boolean;
+  }>({ videoId: null, title: null, publishedAt: null, thumbnail: null });
+
+  onMount(async () => {
+    try {
+      const res = await fetch('/api/youtube/latest');
+      if (res.ok) {
+        ytData = await res.json();
+      } else {
+        ytData = { videoId: null, title: null, publishedAt: null, thumbnail: null, error: true };
+      }
+    } catch {
+      ytData = { videoId: null, title: null, publishedAt: null, thumbnail: null, error: true };
+    }
+  });
+
+  // Twitch artifact (rendered explicitly in primary row)
+  const twitchArtifact = {
+    label: "Twitch",
+    url: "https://www.twitch.tv/roxxannexp",
+    icon: faTwitch,
+    variant: "polaroid" as const,
+    size: "large" as const,
+  };
+
+  // Secondary row artifacts
+  const secondaryArtifacts = [
     {
       label: "Discord",
       url: "https://discord.com/invite/YJgjHhy3b2",
@@ -80,27 +98,37 @@
       
       <!-- Pinboard grid layout -->
       <div class="artifact-cluster">
-        <!-- Large artifacts: Twitch + YouTube -->
+        <!-- Large artifacts: Twitch + YouTube Polaroid -->
         <div class="cluster-row primary-row">
-          {#each artifacts.slice(0, 2) as artifact, i}
-            <div 
-              class="artifact-slot slot-large"
-              use:reveal={{ delay: 200 + (i * 100), scale: 0.9 }}
-            >
-              <LinkArtifact 
-                label={artifact.label}
-                href={artifact.url}
-                icon={artifact.icon}
-                variant={artifact.variant}
-                size={artifact.size}
-              />
-            </div>
-          {/each}
+          <div 
+            class="artifact-slot slot-large"
+            use:reveal={{ delay: 200, scale: 0.9 }}
+          >
+            <LinkArtifact 
+              label={twitchArtifact.label}
+              href={twitchArtifact.url}
+              icon={twitchArtifact.icon}
+              variant={twitchArtifact.variant}
+              size={twitchArtifact.size}
+            />
+          </div>
+          <div 
+            class="artifact-slot slot-youtube"
+            use:reveal={{ delay: 300, scale: 0.9 }}
+          >
+            <YouTubePolaroid
+              videoId={ytData.videoId}
+              title={ytData.title}
+              publishedAt={ytData.publishedAt}
+              thumbnail={ytData.thumbnail}
+              error={ytData.error}
+            />
+          </div>
         </div>
 
         <!-- Secondary row: Discord + Ko-fi + Rivalry -->
         <div class="cluster-row secondary-row">
-          {#each artifacts.slice(2) as artifact, i}
+          {#each secondaryArtifacts as artifact, i}
             <div 
               class="artifact-slot slot-small"
               use:reveal={{ delay: 400 + (i * 100), scale: 0.9 }}
@@ -254,6 +282,10 @@
 
   .slot-large {
     z-index: 3;
+  }
+
+  .slot-youtube {
+    z-index: 4;
   }
 
   .slot-small {

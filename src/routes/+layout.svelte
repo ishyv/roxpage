@@ -3,6 +3,7 @@
 	import { onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { browser } from '$app/environment';
+	import { get } from 'svelte/store';
 	import '../tufte.css';
 	import '../app.css';
 	import favicon from '$lib/assets/favicon.jpeg';
@@ -32,7 +33,12 @@
 	import KeyboardHelp from "$lib/comp/ui/KeyboardHelp.svelte";
 	import OfflineIndicator from "$lib/comp/ui/OfflineIndicator.svelte";
 	import ContextMenu from "$lib/comp/ui/ContextMenu.svelte";
-	import { openContextMenu, closeContextMenu, shouldUseNativeContextMenu } from '$lib/utils/context-menu';
+	import {
+		contextMenuState,
+		openContextMenu,
+		closeContextMenu,
+		shouldUseNativeContextMenu
+	} from '$lib/utils/context-menu';
 	import { getDefaultMenuItems } from '$lib/comp/ui/context-menu-items';
 	import { DEFAULT_PAGE_META, toAbsoluteUrl, type PageMeta } from '$lib/seo/meta';
 
@@ -110,7 +116,38 @@
 			e.preventDefault();
 			openContextMenu({ x: e.clientX, y: e.clientY, items: getDefaultMenuItems() });
 		}
+		function getKeyboardMenuPosition(target: EventTarget | null): { x: number; y: number } {
+			if (target instanceof Element) {
+				const rect = target.getBoundingClientRect();
+				if (rect.width > 0 && rect.height > 0) {
+					return {
+						x: Math.round(rect.left + Math.min(rect.width / 2, 28)),
+						y: Math.round(rect.top + Math.min(rect.height / 2, 20))
+					};
+				}
+			}
+
+			return {
+				x: Math.round(window.innerWidth / 2),
+				y: Math.round(window.innerHeight / 2)
+			};
+		}
+		function handleContextMenuToggleKeydown(e: KeyboardEvent) {
+			if (e.key !== 'F10' || e.ctrlKey || e.metaKey || e.altKey) return;
+			if (isAdminRoute()) return;
+			if (shouldUseNativeContextMenu(e.target)) return;
+
+			e.preventDefault();
+			if (get(contextMenuState).open) {
+				closeContextMenu();
+				return;
+			}
+
+			const { x, y } = getKeyboardMenuPosition(e.target);
+			openContextMenu({ x, y, items: getDefaultMenuItems() });
+		}
 		window.addEventListener('contextmenu', handleContextMenu);
+		window.addEventListener('keydown', handleContextMenuToggleKeydown);
 		
 		// Load atmosphere configuration from server and apply
 		fetch('/api/atmosphere')
@@ -133,6 +170,8 @@
 			return () => {
 				breathingLightPause.destroy();
 				stopAnnouncementPolling?.();
+				window.removeEventListener('contextmenu', handleContextMenu);
+				window.removeEventListener('keydown', handleContextMenuToggleKeydown);
 			};
 		}
 
@@ -162,6 +201,7 @@
 			breathingLightPause.destroy();
 			stopAnnouncementPolling?.();
 			window.removeEventListener('contextmenu', handleContextMenu);
+			window.removeEventListener('keydown', handleContextMenuToggleKeydown);
 		};
 	});
 

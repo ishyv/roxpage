@@ -19,6 +19,7 @@
 	const SHORTCUTS: Shortcut[] = [
 		{ key: '?', description: 'Show this help', context: 'Global' },
 		{ key: 'Esc', description: 'Close modal / Dismiss toast', context: 'Global' },
+		{ key: 'F10', description: 'Toggle custom context menu', context: 'Global' },
 		{ key: 'Tab', description: 'Navigate between elements', context: 'Global' },
 		{ key: 'Shift + Tab', description: 'Navigate backwards', context: 'Global' },
 		{ key: 'Enter', description: 'Activate button or link', context: 'Global' },
