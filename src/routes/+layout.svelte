@@ -36,11 +36,26 @@
 	import { getDefaultMenuItems } from '$lib/comp/ui/context-menu-items';
 	import { DEFAULT_PAGE_META, toAbsoluteUrl, type PageMeta } from '$lib/seo/meta';
 
+	// Royal Decree announcements
+	import RoyalDecree from '$lib/comp/rox-page/RoyalDecree.svelte';
+	import RoyalDecreeBanner from '$lib/comp/rox-page/RoyalDecreeBanner.svelte';
+	import { announcementStore, hydrateAnnouncement, setupAnnouncementPolling } from '$lib/announcements/active.svelte';
+	import type { Announcement } from '$lib/server/announcements-types';
+
 	let { children } = $props();
 
 	if (browser) {
 		hydrateThemeFromCache();
 	}
+
+	// Hydrate announcement store from SSR data
+	$effect(() => {
+		const ssrAnnouncement =
+			(page.data as { activeAnnouncement?: Announcement | null })?.activeAnnouncement ?? null;
+		if (ssrAnnouncement) {
+			hydrateAnnouncement(ssrAnnouncement);
+		}
+	});
 
 	// Route guard: admin pages should be clean (no decorative overlays)
 	const isAdminRoute = $derived(() => page.url.pathname.startsWith('/admin'));
@@ -85,6 +100,9 @@
 		setupScrollManager();
 		hydrateBrushCursorPref();
 
+		// Start announcement polling (all routes except admin)
+		const stopAnnouncementPolling = isAdminRoute() ? null : setupAnnouncementPolling();
+
 		// Context menu: right-click opens custom menu on non-admin, non-form targets
 		function handleContextMenu(e: MouseEvent) {
 			if (isAdminRoute()) return;
@@ -114,6 +132,7 @@
 		if (isAdminRoute()) {
 			return () => {
 				breathingLightPause.destroy();
+				stopAnnouncementPolling?.();
 			};
 		}
 
@@ -141,6 +160,7 @@
 		
 		return () => {
 			breathingLightPause.destroy();
+			stopAnnouncementPolling?.();
 			window.removeEventListener('contextmenu', handleContextMenu);
 		};
 	});
@@ -221,8 +241,19 @@
 		<BrushCursor enabled={uiState.brushCursorEnabled} />
 	{/if}
 
-	<div id="main-content" class="main-content">
-		{@render children?.()}
+	{#if !isAdminRoute() && announcementStore.announcement}
+		<RoyalDecreeBanner announcement={announcementStore.announcement} />
+	{/if}
+
+	<div id="main-content" class="main-content" class:has-decree={!isAdminRoute() && announcementStore.announcement}>
+		<div class="main-content-inner">
+			{@render children?.()}
+		</div>
+		{#if !isAdminRoute() && announcementStore.announcement}
+			<div class="decree-sidebar-slot">
+				<RoyalDecree announcement={announcementStore.announcement} />
+			</div>
+		{/if}
 	</div>
 	
 	<!-- Context menu (shared, always mounted) -->
@@ -255,6 +286,37 @@
 	@media (max-width: 768px) {
 		.app-shell {
 			background: transparent;
+		}
+	}
+
+	/* ── Embedded Decree Sidebar Layout ── */
+	.main-content.has-decree {
+		display: flex;
+		align-items: flex-start;
+		max-width: calc(1400px + 280px + 1.5rem);
+		margin: 0 auto;
+		gap: 1.5rem;
+	}
+
+	.main-content-inner {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.decree-sidebar-slot {
+		flex-shrink: 0;
+		width: 280px;
+	}
+
+	/* Hide sidebar on mobile/tablet — banner shows instead */
+	@media (max-width: 1023px) {
+		.main-content.has-decree {
+			display: block;
+			max-width: none;
+		}
+
+		.decree-sidebar-slot {
+			display: none;
 		}
 	}
 </style>

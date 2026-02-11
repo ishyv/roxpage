@@ -5,6 +5,8 @@ import type { LoreCardDoc, LoreBlockDoc, RateLimitDoc } from './lore-types';
 import type { GalleryItemDoc } from './gallery-types';
 import type { ThemeDoc } from './theme-types';
 import type { AtmosphereDoc } from './atmosphere-types';
+import type { AnnouncementDoc } from './announcements-types';
+import type { SiteSettingsDoc } from './site-settings-types';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -76,6 +78,14 @@ export const collections = {
 	async siteAtmosphere(): Promise<Collection<AtmosphereDoc>> {
 		const db = await getDb();
 		return db.collection<AtmosphereDoc>('site_atmosphere');
+	},
+	async announcements(): Promise<Collection<AnnouncementDoc>> {
+		const db = await getDb();
+		return db.collection<AnnouncementDoc>('announcements');
+	},
+	async siteSettings(): Promise<Collection<SiteSettingsDoc>> {
+		const db = await getDb();
+		return db.collection<SiteSettingsDoc>('site_settings');
 	}
 };
 

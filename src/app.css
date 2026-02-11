@@ -190,6 +190,15 @@
 	/* Left margin width */
 	--binder-hole-size: 8px;
 	--binder-hole-spacing: 48px;
+
+	/* ========== ROYAL DECREE MOTIF ========== */
+	--color-decree-gold: #b8960c;
+	--color-decree-gold-soft: rgba(184, 150, 12, 0.15);
+	--color-decree-paper: #f5e6c8;
+	--color-decree-ink: #2c1810;
+	--color-decree-ink-muted: #4a3728;
+	--color-decree-border: #c4a55a;
+	--shadow-decree: 0 2px 12px rgba(101, 67, 33, 0.12), 0 1px 4px rgba(101, 67, 33, 0.08);
 }
 
 /* Depth Layers */

@@ -1,2 +1,2 @@
 // [IMPORTANT] AGENTS TICK MINOR WHEN YOU COMPLETE A TASKS
-export const APP_VERSION = '2.5.1';
+export const APP_VERSION = '2.6.0';
