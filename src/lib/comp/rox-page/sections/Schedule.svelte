@@ -251,7 +251,12 @@
 
     <!-- Link to full schedule page -->
     <div class="schedule-cta" use:reveal={{ delay: 800, y: 6 }}>
-      <a href="/schedule" class="open-planner-link font-sans" data-sveltekit-preload-code="hover">
+      <a
+        href="/schedule"
+        class="open-planner-link font-sans"
+        data-sveltekit-preload-code="hover"
+        data-sveltekit-preload-data="hover"
+      >
         <span>Open full planner</span>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M5 12h14M12 5l7 7-7 7"/>

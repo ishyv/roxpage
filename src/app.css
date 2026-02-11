@@ -989,7 +989,7 @@ section {
 
 /* =========================================================================
    VIEW TRANSITIONS
-   Seamless page transitions for / ↔ /gallery navigation
+   Seamless page transitions for shared section routes
    ========================================================================= */
 
 /* Disable default root crossfade - we want the persistent shell to remain stable */
@@ -1006,6 +1006,15 @@ section {
 
 ::view-transition-new(section-gallery) {
 	animation: gallery-settle-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Custom animations for the schedule section shared element */
+::view-transition-old(section-schedule) {
+	animation: schedule-lift-out 0.34s cubic-bezier(0.22, 0.9, 0.2, 1);
+}
+
+::view-transition-new(section-schedule) {
+	animation: schedule-settle-in 0.42s cubic-bezier(0.2, 0.82, 0.2, 1);
 }
 
 /* Gallery lift out effect - scales up, fades out, and blurs */
@@ -1033,6 +1042,36 @@ section {
 	to {
 		opacity: 1;
 		transform: scale(1);
+	}
+}
+
+/* Schedule lift-out effect - gentle pull with slight upward motion */
+@keyframes schedule-lift-out {
+	from {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+		filter: blur(0px);
+	}
+
+	to {
+		opacity: 0;
+		transform: translateY(-8px) scale(0.99);
+		filter: blur(4px);
+	}
+}
+
+/* Schedule settle-in effect - enters smoothly without hard snap */
+@keyframes schedule-settle-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px) scale(0.99);
+		filter: blur(2px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+		filter: blur(0px);
 	}
 }
 

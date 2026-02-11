@@ -29,9 +29,10 @@ export function reveal(node: HTMLElement, options: RevealOptions = {}) {
 
 	// Reduced motion check
 	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	if (prefersReducedMotion) {
+	const skipReveal = document.documentElement.dataset.skipReveal === '1';
+	if (prefersReducedMotion || skipReveal) {
 		node.style.opacity = '1';
-		node.style.transform = 'none';
+		node.style.visibility = 'visible';
 		return;
 	}
 

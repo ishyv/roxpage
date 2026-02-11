@@ -30,6 +30,7 @@
 	import SkipLink from "$lib/comp/ui/SkipLink.svelte";
 	import KeyboardHelp from "$lib/comp/ui/KeyboardHelp.svelte";
 	import OfflineIndicator from "$lib/comp/ui/OfflineIndicator.svelte";
+	import { DEFAULT_PAGE_META, toAbsoluteUrl, type PageMeta } from '$lib/seo/meta';
 
 	let { children } = $props();
 
@@ -39,6 +40,20 @@
 
 	// Route guard: admin pages should be clean (no decorative overlays)
 	const isAdminRoute = $derived(() => page.url.pathname.startsWith('/admin'));
+	const pageMeta = $derived.by(() => {
+		const routeMeta = (page.data as { meta?: Partial<PageMeta> } | undefined)?.meta ?? {};
+		const merged: PageMeta = { ...DEFAULT_PAGE_META, ...routeMeta };
+		const origin = page.url.origin || DEFAULT_PAGE_META.ogUrl || 'https://rox.hyvnt.dev';
+		const ogUrlInput = merged.ogUrl ?? `${page.url.pathname}${page.url.search}`;
+
+		return {
+			...merged,
+			ogType: merged.ogType ?? 'website',
+			twitterCard: merged.twitterCard ?? 'summary_large_image',
+			ogImage: toAbsoluteUrl(merged.ogImage, origin),
+			ogUrl: toAbsoluteUrl(ogUrlInput, origin)
+		};
+	});
 
 	// Deferred decorative components state
 	let showBackgroundAtmosphere = $state(false);
@@ -119,11 +134,27 @@
 	onNavigate((navigation) => {
 		if (!browser) return;
 		if (!document.startViewTransition) return;
+
+		const fromPath = navigation.from?.url.pathname;
+		const toPath = navigation.to?.url.pathname;
+		const isScheduleCrossfade =
+			(fromPath === '/' && toPath === '/schedule') ||
+			(fromPath === '/schedule' && toPath === '/');
+
+		if (isScheduleCrossfade) {
+			document.documentElement.dataset.skipReveal = '1';
+		}
 		
 		return new Promise((resolve) => {
-			document.startViewTransition(async () => {
+			const transition = document.startViewTransition(async () => {
 				resolve();
 				await navigation.complete;
+			});
+
+			transition.finished.finally(() => {
+				if (isScheduleCrossfade) {
+					delete document.documentElement.dataset.skipReveal;
+				}
 			});
 		});
 	});
@@ -131,6 +162,15 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
+	<meta property="og:type" content={pageMeta.ogType} />
+	<meta property="og:title" content={pageMeta.title} />
+	<meta property="og:description" content={pageMeta.description} />
+	<meta property="og:image" content={pageMeta.ogImage} />
+	<meta property="og:url" content={pageMeta.ogUrl} />
+	<meta name="twitter:card" content={pageMeta.twitterCard} />
+	<meta name="twitter:title" content={pageMeta.title} />
+	<meta name="twitter:description" content={pageMeta.description} />
+	<meta name="twitter:image" content={pageMeta.ogImage} />
 </svelte:head>
 
 <SkipLink targetId="main-content" />

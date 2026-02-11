@@ -4,40 +4,21 @@
   Standalone planner page with OG image support for Discord link previews.
 -->
 <script lang="ts">
-  import { goto } from '$app/navigation';
+  import { goto, preloadCode, preloadData } from '$app/navigation';
   import SchedulePlanner from '$lib/comp/schedule/SchedulePlanner.svelte';
 
   let { data } = $props();
+  let isHomePrefetched = $state(false);
 
   const schedule = $derived(data?.schedule);
   const categories = $derived(data?.categories ?? []);
+  const pageDescription = $derived(data?.meta?.description ?? "Rox's weekly streaming schedule");
 
-  // OG image URL with cache busting
-  const ogImageUrl = $derived.by(() => {
-    const base = 'https://rox.hyvnt.dev/api/og/schedule.png';
-    if (schedule?.updatedAtISO) {
-      const ts = new Date(schedule.updatedAtISO).getTime();
-      return `${base}?v=${ts}`;
-    }
-    return base;
-  });
-
-  // Dynamic description for OG tags
-  const ogDescription = $derived.by(() => {
-    if (!schedule) return "Rox's weekly streaming schedule";
-    const parts: string[] = [];
-    if (schedule.weekStartISO) {
-      const [y, m, d] = schedule.weekStartISO.split('-').map(Number);
-      const start = new Date(Date.UTC(y, m - 1, d));
-      const end = new Date(Date.UTC(y, m - 1, d + 6));
-      const fmt = (dt: Date) => dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-      parts.push(`${fmt(start)} — ${fmt(end)}`);
-    }
-    if (schedule.approxSpawnText) {
-      parts.push(schedule.approxSpawnText);
-    }
-    return parts.join(' · ') || "Rox's weekly streaming schedule";
-  });
+  async function preloadHomeRoute() {
+    if (isHomePrefetched) return;
+    isHomePrefetched = true;
+    await Promise.allSettled([preloadCode('/'), preloadData('/')]);
+  }
 
   function handleBackToHome() {
     goto('/', { state: { restoreScroll: true } });
@@ -46,20 +27,7 @@
 
 <svelte:head>
   <title>Schedule | Rox</title>
-  <meta name="description" content={ogDescription} />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Rox's Weekly Schedule" />
-  <meta property="og:description" content={ogDescription} />
-  <meta property="og:image" content={ogImageUrl} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:url" content="https://rox.hyvnt.dev/schedule" />
-
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Rox's Weekly Schedule" />
-  <meta name="twitter:description" content={ogDescription} />
-  <meta name="twitter:image" content={ogImageUrl} />
+  <meta name="description" content={pageDescription} />
 </svelte:head>
 
 <div class="schedule-page">
@@ -71,6 +39,8 @@
       type="button"
       class="back-link font-sans"
       onclick={handleBackToHome}
+      onpointerenter={preloadHomeRoute}
+      onfocus={preloadHomeRoute}
     >
       <svg class="back-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path d="M19 12H5M12 19l-7-7 7-7"/>
