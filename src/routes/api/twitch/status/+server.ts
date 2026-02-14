@@ -1,9 +1,5 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import dotenv from 'dotenv';
-
-dotenv.config();
-
 interface TwitchStatus {
 	isLive: boolean;
 	channel: string;

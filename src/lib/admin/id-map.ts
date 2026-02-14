@@ -19,12 +19,7 @@ const IDMAP_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
  * Generate a local placeholder ID.
  */
 export function generatePlaceholderId(): string {
-	const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-		const r = (Math.random() * 16) | 0;
-		const v = c === 'x' ? r : (r & 0x3) | 0x8;
-		return v.toString(16);
-	});
-	return `local:${uuid}`;
+	return `local:${crypto.randomUUID()}`;
 }
 
 /**

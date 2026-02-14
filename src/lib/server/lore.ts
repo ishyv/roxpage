@@ -21,7 +21,7 @@ import {
 // ========== Hashing utilities ==========
 export function hashIp(ip: string): string {
 	return createHash('sha256')
-		.update(ip + '_lore_salt')
+		.update(ip + (process.env.LORE_HASH_SALT || '_lore_salt'))
 		.digest('hex')
 		.slice(0, 16);
 }

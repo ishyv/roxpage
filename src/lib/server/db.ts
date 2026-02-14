@@ -7,8 +7,10 @@ import type { ThemeDoc } from './theme-types';
 import type { AtmosphereDoc } from './atmosphere-types';
 import type { AnnouncementDoc } from './announcements-types';
 import type { SiteSettingsDoc } from './site-settings-types';
-import dotenv from 'dotenv';
-dotenv.config();
+import { config } from 'dotenv';
+
+
+config();
 
 const DB_URI = process.env.DB_URI;
 const DB_NAME = 'RoxPageMonoDB';
@@ -94,4 +96,14 @@ export async function ensureIndexes(): Promise<void> {
 	const col = await collections.weeklySchedules();
 	await col.createIndex({ status: 1, publishedAt: -1 });
 	await col.createIndex({ weekStartISO: 1 }, { unique: true });
+
+	const gallery = await collections.galleryItems();
+	await gallery.createIndex({ published: 1, order: 1 });
+	await gallery.createIndex({ kind: 1 });
+
+	const { ensureLoreIndexes } = await import('./lore');
+	await ensureLoreIndexes();
+
+	const { ensureAnnouncementIndexes } = await import('./announcements');
+	await ensureAnnouncementIndexes();
 }

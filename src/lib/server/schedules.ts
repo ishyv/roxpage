@@ -303,18 +303,18 @@ export async function createWeek(input: {
 		...(input.autoPublish && { publishedAt: now })
 	};
 
-	// If auto-publishing, unpublish all currently published schedules first
+	const result = await col.insertOne(doc as WeeklyScheduleDoc);
+
+	// If auto-publishing, demote other published schedules after inserting the new one
 	if (input.autoPublish) {
 		await col.updateMany(
-			{ status: 'published' },
+			{ status: 'published', _id: { $ne: result.insertedId } },
 			{
 				$set: { status: 'draft', updatedAt: now },
 				$unset: { publishedAt: '' }
 			}
 		);
 	}
-
-	const result = await col.insertOne(doc as WeeklyScheduleDoc);
 
 	return toWeeklySchedule({
 		_id: result.insertedId,
@@ -391,8 +391,14 @@ export async function cloneWeekToDraft(
 	}
 
 	const now = new Date();
+
+	// Advance to the next Monday to avoid unique index collision on weekStartISO
+	const sourceDate = new Date(source.weekStartISO + 'T00:00:00Z');
+	sourceDate.setUTCDate(sourceDate.getUTCDate() + 7);
+	const nextMondayISO = sourceDate.toISOString().slice(0, 10);
+
 	const clonedDoc: Omit<WeeklyScheduleDoc, '_id'> = {
-		weekStartISO: source.weekStartISO,
+		weekStartISO: nextMondayISO,
 		timezone: source.timezone,
 		accuracyRate: source.accuracyRate,
 		approxSpawnText: source.approxSpawnText,
@@ -402,15 +408,22 @@ export async function cloneWeekToDraft(
 		updatedAt: now
 	};
 
-	const result = await col.insertOne(clonedDoc as WeeklyScheduleDoc);
+	try {
+		const result = await col.insertOne(clonedDoc as WeeklyScheduleDoc);
 
-	return {
-		success: true,
-		schedule: toWeeklySchedule({
-			_id: result.insertedId,
-			...clonedDoc
-		} as WeeklyScheduleDoc)
-	};
+		return {
+			success: true,
+			schedule: toWeeklySchedule({
+				_id: result.insertedId,
+				...clonedDoc
+			} as WeeklyScheduleDoc)
+		};
+	} catch (error: unknown) {
+		if (error instanceof Error && 'code' in error && (error as { code: unknown }).code === 11000) {
+			return { success: false, error: 'A schedule for the target week already exists' };
+		}
+		throw error;
+	}
 }
 
 export async function publishWeek(id: string): Promise<{ success: boolean; error?: string }> {
@@ -432,16 +445,7 @@ export async function publishWeek(id: string): Promise<{ success: boolean; error
 
 	const now = new Date();
 
-	// Unpublish all currently published schedules
-	await col.updateMany(
-		{ status: 'published' },
-		{
-			$set: { status: 'draft', updatedAt: now },
-			$unset: { publishedAt: '' }
-		}
-	);
-
-	// Publish the target schedule
+	// Publish the target schedule first (brief double-publish is safer than zero-publish)
 	await col.updateOne(
 		{ _id: new ObjectId(id) },
 		{
@@ -450,6 +454,15 @@ export async function publishWeek(id: string): Promise<{ success: boolean; error
 				publishedAt: now,
 				updatedAt: now
 			}
+		}
+	);
+
+	// Then demote all other published schedules
+	await col.updateMany(
+		{ status: 'published', _id: { $ne: new ObjectId(id) } },
+		{
+			$set: { status: 'draft', updatedAt: now },
+			$unset: { publishedAt: '' }
 		}
 	);
 

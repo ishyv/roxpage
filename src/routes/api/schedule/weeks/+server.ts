@@ -60,8 +60,8 @@ export const POST: RequestHandler = async (event) => {
 		});
 
 		return json(schedule, { status: 201 });
-	} catch (error: any) {
-		if (error?.code === 11000) {
+	} catch (error: unknown) {
+		if (error instanceof Error && 'code' in error && (error as { code: unknown }).code === 11000) {
 			return json({ error: 'A schedule for this week already exists' }, { status: 409 });
 		}
 		console.error('Error creating week:', error);

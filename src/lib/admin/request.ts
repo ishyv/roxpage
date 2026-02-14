@@ -13,6 +13,7 @@ export interface RequestResult {
 export type RequestErrorType = 'timeout' | 'network' | 'auth' | 'validation' | 'server' | 'unknown';
 
 export interface RequestError {
+	_brand: 'RequestError';
 	type: RequestErrorType;
 	status?: number;
 	message: string;
@@ -113,7 +114,7 @@ function createRequestError(
 	message: string,
 	details?: unknown
 ): RequestError {
-	return { type, status, message, details };
+	return { _brand: 'RequestError', type, status, message, details };
 }
 
 /**
@@ -123,9 +124,8 @@ export function isRequestError(err: unknown): err is RequestError {
 	return (
 		typeof err === 'object' &&
 		err !== null &&
-		'type' in err &&
-		'message' in err &&
-		typeof (err as RequestError).type === 'string'
+		'_brand' in err &&
+		(err as RequestError)._brand === 'RequestError'
 	);
 }
 

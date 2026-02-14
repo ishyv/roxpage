@@ -350,10 +350,9 @@ export function isUpdatedAtMatch(expectedIso: string, actual: Date): boolean {
 
 const COLLECTION_NAME = 'gallery_items';
 
-// Simple ID generator
+// Cryptographically secure ID generator
 function generateId(): string {
-	return Math.random().toString(36).substring(2, 15) + 
-	       Math.random().toString(36).substring(2, 15);
+	return crypto.randomUUID();
 }
 
 async function getCollection(): Promise<Collection<GalleryItemDoc>> {

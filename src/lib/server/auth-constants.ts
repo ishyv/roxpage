@@ -26,7 +26,11 @@ export const SESSION_MAX_AGE = 60 * 60 * 24;
 
 const FALLBACK_SECRET = 'fallback-dev-secret-change-in-prod';
 
-export const SESSION_SECRET: string = process.env.SESSION_SECRET || FALLBACK_SECRET;
+if (!process.env.SESSION_SECRET && process.env.NODE_ENV === 'production') {
+	throw new Error(
+		'[AUTH] SESSION_SECRET is not set. This is required in production to prevent session forgery.'
+	);
+}
 
 if (!process.env.SESSION_SECRET) {
 	console.warn(
@@ -35,39 +39,55 @@ if (!process.env.SESSION_SECRET) {
 	);
 }
 
+export const SESSION_SECRET: string = process.env.SESSION_SECRET || FALLBACK_SECRET;
+
 // ─── Session signing / verification ──────────────────────────────────
 
 /**
  * Sign a raw session token with HMAC-SHA256.
- * Format: `<token>.<hex-signature>`
+ * Format: `<timestamp>:<token>.<hex-signature>`
  */
 export function signSession(sessionToken: string): string {
+	const payload = `${Math.floor(Date.now() / 1000)}:${sessionToken}`;
 	const hmac = crypto.createHmac('sha256', SESSION_SECRET);
-	hmac.update(sessionToken);
-	return `${sessionToken}.${hmac.digest('hex')}`;
+	hmac.update(payload);
+	return `${payload}.${hmac.digest('hex')}`;
 }
 
 /**
  * Verify a signed session string produced by {@link signSession}.
  * Uses timing-safe comparison to prevent timing attacks.
+ * Rejects tokens older than SESSION_MAX_AGE.
  */
 export function verifySession(signedSession: string): boolean {
-	const parts = signedSession.split('.');
-	if (parts.length !== 2) return false;
+	const dotIndex = signedSession.lastIndexOf('.');
+	if (dotIndex === -1) return false;
 
-	const [sessionToken, signature] = parts;
+	const payload = signedSession.slice(0, dotIndex);
+	const signature = signedSession.slice(dotIndex + 1);
+
 	const hmac = crypto.createHmac('sha256', SESSION_SECRET);
-	hmac.update(sessionToken);
+	hmac.update(payload);
 	const expectedSignature = hmac.digest('hex');
 
 	try {
-		return crypto.timingSafeEqual(
+		const valid = crypto.timingSafeEqual(
 			Buffer.from(signature, 'hex'),
 			Buffer.from(expectedSignature, 'hex')
 		);
+		if (!valid) return false;
 	} catch {
 		return false;
 	}
+
+	const colonIndex = payload.indexOf(':');
+	if (colonIndex === -1) return false;
+
+	const timestamp = Number(payload.slice(0, colonIndex));
+	if (Number.isNaN(timestamp)) return false;
+
+	const nowSeconds = Math.floor(Date.now() / 1000);
+	return nowSeconds - timestamp <= SESSION_MAX_AGE;
 }
 
 /**

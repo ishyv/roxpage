@@ -1,7 +1,6 @@
 /**
  * Literature-themed SVG motifs for the background ephemera layer.
  * All paths are normalized to a 24x24 viewBox.
- * TODO: add more art/drawing/paints motifs to this collection we going for cute/funny aesthetics
  */
 
 export const EPHEMERA_MOTIFS = {
