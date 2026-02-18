@@ -11,6 +11,7 @@ import {
     saveAtmosphereConfig,
     resetAtmosphereConfig,
 } from '$lib/atmosphere/server-adapter';
+import { apiBadRequest, apiInternalError, apiInvalidJson } from '$lib/server/api-response';
 
 /**
  * GET: Fetch current atmosphere config
@@ -24,10 +25,7 @@ export async function GET(event: RequestEvent) {
         return json(config);
     } catch (error) {
         console.error('Failed to load atmosphere config:', error);
-        return json(
-            { error: 'Failed to load atmosphere configuration' },
-            { status: 500 }
-        );
+        return apiInternalError('Failed to load atmosphere configuration');
     }
 }
 
@@ -35,27 +33,27 @@ export async function GET(event: RequestEvent) {
  * PUT: Update atmosphere config (partial patch)
  */
 export async function PUT(event: RequestEvent) {
-	const authError = requireAdminAuth(event);
-	if (authError) return authError;
+    const authError = requireAdminAuth(event);
+    if (authError) return authError;
 
-	let patch: unknown;
-	try {
-		patch = await event.request.json();
-	} catch {
-		return json({ error: 'Invalid JSON request body' }, { status: 400 });
-	}
+    let patch: unknown;
+    try {
+        patch = await event.request.json();
+    } catch {
+        return apiInvalidJson();
+    }
 
-	if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
-		return json({ error: 'Request body must be an object' }, { status: 400 });
-	}
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+        return apiBadRequest('Request body must be an object');
+    }
 
-	try {
-		const newConfig = await saveAtmosphereConfig(patch);
-		return json(newConfig);
-	} catch (error) {
-		console.error('Failed to save atmosphere config:', error);
-		return json({ error: 'Failed to save atmosphere configuration' }, { status: 500 });
-	}
+    try {
+        const newConfig = await saveAtmosphereConfig(patch);
+        return json(newConfig);
+    } catch (error) {
+        console.error('Failed to save atmosphere config:', error);
+        return apiInternalError('Failed to save atmosphere configuration');
+    }
 }
 
 /**
@@ -70,9 +68,6 @@ export async function DELETE(event: RequestEvent) {
         return json(defaults);
     } catch (error) {
         console.error('Failed to reset atmosphere config:', error);
-        return json(
-            { error: 'Failed to reset atmosphere configuration' },
-            { status: 500 }
-        );
+        return apiInternalError('Failed to reset atmosphere configuration');
     }
 }

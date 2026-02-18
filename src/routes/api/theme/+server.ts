@@ -1,6 +1,7 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { getActiveThemeTokens } from '$lib/server/theme';
+import { apiInternalError } from '$lib/server/api-response';
 
 export const GET: RequestHandler = async () => {
 	try {
@@ -15,6 +16,6 @@ export const GET: RequestHandler = async () => {
 		);
 	} catch (error) {
 		console.error('Theme GET error:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };

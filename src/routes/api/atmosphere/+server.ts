@@ -7,6 +7,7 @@
 
 import { json, type RequestEvent } from '@sveltejs/kit';
 import { loadAtmosphereConfig } from '$lib/atmosphere/server-adapter';
+import { apiInternalError } from '$lib/server/api-response';
 
 export async function GET(event: RequestEvent) {
     try {
@@ -14,9 +15,6 @@ export async function GET(event: RequestEvent) {
         return json(config);
     } catch (error) {
         console.error('Failed to load atmosphere config:', error);
-        return json(
-            { error: 'Failed to load atmosphere configuration' },
-            { status: 500 }
-        );
+        return apiInternalError('Failed to load atmosphere configuration');
     }
 }

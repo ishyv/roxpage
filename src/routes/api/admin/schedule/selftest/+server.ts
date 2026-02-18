@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAdminAuth } from '$lib/server/auth';
 import { getDb } from '$lib/server/db';
+import { apiInternalError } from '$lib/server/api-response';
 
 const WEEK_START_INDEX = { weekStartISO: 1 };
 const STATUS_PUBLISHED_INDEX = { status: 1, publishedAt: -1 };
@@ -56,6 +57,6 @@ export const GET: RequestHandler = async (event) => {
 		});
 	} catch (error) {
 		console.error('Schedule selftest failed:', error);
-		return json({ ok: false, error: 'Internal server error' }, { status: 500 });
+		return apiInternalError('Selftest failed');
 	}
 };

@@ -191,6 +191,11 @@ async function processItem(item: OutboxItem): Promise<boolean> {
 				updateOutboxItemStatus(item.id, 'failed_validation', reqErr.message);
 				return false;
 
+			case 'conflict':
+				// Don't retry conflicts (e.g. duplicate week) - user must resolve
+				updateOutboxItemStatus(item.id, 'failed_validation', reqErr.message);
+				return false;
+
 			case 'timeout':
 			case 'network':
 			case 'server':
@@ -207,17 +212,38 @@ async function processItem(item: OutboxItem): Promise<boolean> {
 
 /**
  * Process a week:update operation.
+ * Detects stale URLs: if the first attempt gets a 409 (published conflict),
+ * automatically retries with ?allowPublished=1 appended.
  */
 async function processWeekUpdate(item: WeekUpdateItem): Promise<RequestResult> {
-	return await requestWithTimeout(
-		item.url,
-		{
-			method: item.method,
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(item.payload)
-		},
-		15000
-	);
+	try {
+		return await requestWithTimeout(
+			item.url,
+			{
+				method: item.method,
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(item.payload)
+			},
+			15000
+		);
+	} catch (err) {
+		if (isRequestError(err) && (err as RequestError).status === 409) {
+			// Week was published since this update was queued — retry with allowPublished
+			const retryUrl = item.url.includes('allowPublished')
+				? item.url
+				: item.url + (item.url.includes('?') ? '&' : '?') + 'allowPublished=1';
+			return await requestWithTimeout(
+				retryUrl,
+				{
+					method: item.method,
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(item.payload)
+				},
+				15000
+			);
+		}
+		throw err;
+	}
 }
 
 /**
@@ -300,8 +326,14 @@ async function resolveExistingWeekIdFromList(weekStartISO: string): Promise<stri
 
 /**
  * Process a week:publish operation.
+ * Guards against placeholder IDs that haven't been resolved yet.
  */
 async function processWeekPublish(item: WeekPublishItem): Promise<RequestResult> {
+	if (item.weekId.startsWith('local:')) {
+		// Placeholder ID hasn't been resolved — the create hasn't synced yet.
+		// Mark as server failure so it retries after the create completes.
+		throw createSyncError('Week must be synced before publishing (placeholder ID)');
+	}
 	return await requestWithTimeout(
 		`/api/schedule/week/${encodeURIComponent(item.weekId)}/publish`,
 		{
@@ -310,6 +342,13 @@ async function processWeekPublish(item: WeekPublishItem): Promise<RequestResult>
 		},
 		15000
 	);
+}
+
+/**
+ * Create a simple error that the processItem handler treats as a server failure (retryable).
+ */
+function createSyncError(message: string): Error {
+	return new Error(message);
 }
 
 /**

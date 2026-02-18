@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAdminAuth } from '$lib/server/auth';
 import { listWeeks, createWeek } from '$lib/server/schedules';
+import { apiBadRequest, apiConflict, apiInternalError, apiInvalidJson } from '$lib/server/api-response';
 
 export const GET: RequestHandler = async (event) => {
 	const authError = requireAdminAuth(event);
@@ -12,7 +13,7 @@ export const GET: RequestHandler = async (event) => {
 		return json(weeks);
 	} catch (error) {
 		console.error('Error listing weeks:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };
 
@@ -32,7 +33,12 @@ export const POST: RequestHandler = async (event) => {
 	if (authError) return authError;
 
 	try {
-		const body = await event.request.json();
+		let body: Record<string, unknown>;
+		try {
+			body = await event.request.json();
+		} catch {
+			return apiInvalidJson();
+		}
 
 		const { weekStartISO, timezone, cloneFromLatest, autoPublish } = body;
 
@@ -41,15 +47,15 @@ export const POST: RequestHandler = async (event) => {
 			typeof weekStartISO !== 'string' ||
 			!/^\d{4}-\d{2}-\d{2}$/.test(weekStartISO)
 		) {
-			return json({ error: 'weekStartISO is required (YYYY-MM-DD)' }, { status: 400 });
+			return apiBadRequest('weekStartISO is required (YYYY-MM-DD)');
 		}
 
 		if (!isMondayUTC(weekStartISO)) {
-			return json({ error: `weekStartISO must be a Monday (${weekStartISO})` }, { status: 400 });
+			return apiBadRequest(`weekStartISO must be a Monday (${weekStartISO})`);
 		}
 
 		if (!timezone || typeof timezone !== 'string') {
-			return json({ error: 'timezone is required' }, { status: 400 });
+			return apiBadRequest('timezone is required');
 		}
 
 		const schedule = await createWeek({
@@ -62,9 +68,9 @@ export const POST: RequestHandler = async (event) => {
 		return json(schedule, { status: 201 });
 	} catch (error: unknown) {
 		if (error instanceof Error && 'code' in error && (error as { code: unknown }).code === 11000) {
-			return json({ error: 'A schedule for this week already exists' }, { status: 409 });
+			return apiConflict('A schedule for this week already exists');
 		}
 		console.error('Error creating week:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };

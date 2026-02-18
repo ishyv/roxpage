@@ -10,7 +10,7 @@ export interface RequestResult {
 	error?: string;
 }
 
-export type RequestErrorType = 'timeout' | 'network' | 'auth' | 'validation' | 'server' | 'unknown';
+export type RequestErrorType = 'timeout' | 'network' | 'auth' | 'validation' | 'conflict' | 'server' | 'unknown';
 
 export interface RequestError {
 	_brand: 'RequestError';
@@ -18,6 +18,29 @@ export interface RequestError {
 	status?: number;
 	message: string;
 	details?: unknown;
+}
+
+/**
+ * Extract an error message from an API response body.
+ * Handles both old format { error: 'string' } and new unified { error: { code, message } }.
+ */
+export function extractErrorMessage(data: Record<string, unknown> | null, status?: number): string {
+	if (!data) return `Request failed${status ? ` with status ${status}` : ''}`;
+
+	const err = data.error;
+
+	// New unified format: { error: { code, message, statusCode } }
+	if (err && typeof err === 'object' && 'message' in (err as Record<string, unknown>)) {
+		return (err as Record<string, unknown>).message as string;
+	}
+
+	// Old format: { error: 'string' }
+	if (typeof err === 'string') return err;
+
+	// Fallback: { message: 'string' }
+	if (typeof data.message === 'string') return data.message;
+
+	return `Request failed${status ? ` with status ${status}` : ''}`;
 }
 
 /**
@@ -59,25 +82,30 @@ export async function requestWithTimeout(
 			};
 		}
 
-		// Handle error responses
-		const errorData = data as { error?: string; details?: unknown } | null;
-		const errorMessage = errorData?.error || `Request failed with status ${response.status}`;
+		// Handle error responses — supports both old and new unified format
+		const errorData = data as Record<string, unknown> | null;
+		const errorMessage = extractErrorMessage(errorData, response.status);
+		const errorDetails = errorData?.details ?? (errorData?.error as Record<string, unknown>)?.details;
 
 		// Throw categorized error
 		if (response.status === 401 || response.status === 403) {
-			throw createRequestError('auth', response.status, errorMessage, errorData?.details);
+			throw createRequestError('auth', response.status, errorMessage, errorDetails);
 		}
 
 		if (response.status === 400 || response.status === 422) {
-			throw createRequestError('validation', response.status, errorMessage, errorData?.details);
+			throw createRequestError('validation', response.status, errorMessage, errorDetails);
+		}
+
+		if (response.status === 409) {
+			throw createRequestError('conflict', response.status, errorMessage, errorDetails);
 		}
 
 		if (response.status >= 500) {
-			throw createRequestError('server', response.status, errorMessage, errorData?.details);
+			throw createRequestError('server', response.status, errorMessage, errorDetails);
 		}
 
 		// Other 4xx errors
-		throw createRequestError('unknown', response.status, errorMessage, errorData?.details);
+		throw createRequestError('unknown', response.status, errorMessage, errorDetails);
 	} catch (err) {
 		clearTimeout(timeoutId);
 

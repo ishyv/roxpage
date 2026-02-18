@@ -8,6 +8,14 @@ import {
 	validateWeeklyScheduleInput,
 	cloneWeekToDraft
 } from '$lib/server/schedules';
+import {
+	apiBadRequest,
+	apiNotFound,
+	apiConflict,
+	apiInternalError,
+	apiInvalidJson,
+	apiValidationFailed
+} from '$lib/server/api-response';
 
 export const GET: RequestHandler = async (event) => {
 	const authError = requireAdminAuth(event);
@@ -18,13 +26,13 @@ export const GET: RequestHandler = async (event) => {
 		const schedule = await getWeekById(id);
 
 		if (!schedule) {
-			return json({ error: 'Schedule not found' }, { status: 404 });
+			return apiNotFound('Schedule not found');
 		}
 
 		return json(schedule);
 	} catch (error) {
 		console.error('Error fetching week:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };
 
@@ -34,7 +42,13 @@ export const PUT: RequestHandler = async (event) => {
 
 	try {
 		const { id } = event.params;
-		const body = await event.request.json();
+
+		let body: unknown;
+		try {
+			body = await event.request.json();
+		} catch {
+			return apiInvalidJson();
+		}
 
 		// Check for allowPublished flag via query param
 		const allowPublished = event.url.searchParams.get('allowPublished') === '1';
@@ -43,31 +57,22 @@ export const PUT: RequestHandler = async (event) => {
 
 		if (!validation.valid) {
 			console.error('Validation failed for week update:', validation.errors);
-			return json(
-				{
-					error: 'Validation failed',
-					details: validation.errors,
-					message:
-						validation.errors.length > 0
-							? `${validation.errors[0].field}: ${validation.errors[0].message}`
-							: 'Invalid input'
-				},
-				{ status: 400 }
-			);
+			return apiValidationFailed(validation.errors);
 		}
 
 		const result = await updateWeek(id, validation.normalized!, { allowPublished });
 
 		if (!result.success) {
-			// Return 409 Conflict for published schedule edit attempt without flag
-			const status = result.error?.includes('published') ? 409 : 400;
-			return json({ error: result.error }, { status });
+			if (result.error?.includes('published')) {
+				return apiConflict(result.error);
+			}
+			return apiBadRequest(result.error || 'Update failed');
 		}
 
 		return json(result.schedule);
 	} catch (error) {
 		console.error('Error updating week:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };
 
@@ -83,16 +88,16 @@ export const POST: RequestHandler = async (event) => {
 			const result = await cloneWeekToDraft(id);
 
 			if (!result.success) {
-				return json({ error: result.error }, { status: 400 });
+				return apiBadRequest(result.error || 'Clone failed');
 			}
 
 			return json(result.schedule, { status: 201 });
 		}
 
-		return json({ error: 'Invalid action. Use ?action=clone' }, { status: 400 });
+		return apiBadRequest('Invalid action. Use ?action=clone');
 	} catch (error) {
 		console.error('Error cloning week:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };
 
@@ -105,12 +110,12 @@ export const DELETE: RequestHandler = async (event) => {
 		const result = await deleteWeek(id);
 
 		if (!result.success) {
-			return json({ error: result.error }, { status: 400 });
+			return apiBadRequest(result.error || 'Delete failed');
 		}
 
 		return json({ success: true });
 	} catch (error) {
 		console.error('Error deleting week:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };

@@ -1,6 +1,7 @@
 <script lang="ts">
   // Auth handled by AdminAuth component
   import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
+  import { authHeaders, handleAuthFailure as _handleAuthFailure } from '$lib/admin/auth-helpers';
   import GlossLabel from '$lib/comp/admin/GlossLabel.svelte';
   import { loadDraft, saveDraft, clearDraft, debounce, extractEditableDTO, type ScheduleDraft } from '$lib/draft-storage';
   
@@ -264,11 +265,6 @@
       .sort((a, b) => (a.order || 0) - (b.order || 0));
   });
 
-  // With cookie-based auth, we just need Content-Type header.
-  // The httpOnly session cookie is sent automatically by the browser.
-  function authHeaders() {
-    return { 'Content-Type': 'application/json' };
-  }
 
   /**
    * Check if a week's Mon–Sun range includes today.
@@ -567,6 +563,7 @@
   
   /**
    * Build the sanitized payload for saving.
+   * Ensures all slots have valid titles and known category types.
    */
   function buildSavePayload() {
     if (!selectedWeek) return null;
@@ -577,14 +574,25 @@
       approxSpawnText: selectedWeek.approxSpawnText,
       days: selectedWeek.days.map(day => ({
         dow: day.dow,
-        dayLabel: day.dayLabel,
+        dayLabel: day.dayLabel || 'Day',
         slots: day.slots.map(slot => ({
-          title: slot.title,
+          title: slot.title?.trim() || 'TBA',
           time: slot.time || undefined,
-          type: slot.type
+          type: isCategoryKnown(slot.type) ? slot.type : 'off'
         }))
       }))
     };
+  }
+  
+  /**
+   * Lightweight client-side validation before queuing to outbox.
+   * Returns true if the payload is safe to send.
+   */
+  function isPayloadValid(): boolean {
+    if (!selectedWeek) return false;
+    if (!selectedWeek.weekStartISO || !selectedWeek.timezone) return false;
+    if (!Array.isArray(selectedWeek.days) || selectedWeek.days.length !== 7) return false;
+    return true;
   }
   
   /**
@@ -592,6 +600,8 @@
    */
   const debouncedQueueOutbox = debounce(() => {
     if (!selectedWeek || !canEdit()) return;
+    // Pre-validate before queuing to outbox to avoid 400s
+    if (!isPayloadValid()) return;
     const url = buildSaveUrl();
     const payload = buildSavePayload();
     if (!url || !payload) return;
@@ -831,11 +841,15 @@
       if (!res.ok) {
         const data = await res.json();
         // Show detailed validation errors if available
-        if (data.details && Array.isArray(data.details)) {
-          const firstError = data.details[0];
-          throw new Error(`${data.error}: ${firstError.field} - ${firstError.message}`);
+        const details = data.details ?? data.error?.details;
+        if (details && Array.isArray(details) && details.length > 0) {
+          const firstErr = details[0];
+          const prefix = data.error?.message ?? data.error ?? 'Validation failed';
+          throw new Error(`${prefix}: ${firstErr.field} - ${firstErr.message}`);
         }
-        throw new Error(data.error || 'Save failed');
+        // Extract message from unified or legacy format
+        const msg = data.error?.message ?? (typeof data.error === 'string' ? data.error : null) ?? 'Save failed';
+        throw new Error(msg);
       }
       // Success - remove from outbox and clear draft
       removeOutboxItem(key);
@@ -955,6 +969,12 @@
 
   async function publishWeek() {
     if (!authenticated || !selectedWeek) return;
+    // Block publishing placeholder weeks — they must be synced to get a real server ID first
+    if (isPlaceholderId(selectedWeek.id)) {
+      error = 'This week must be synced to the server before publishing. Wait for sync or go online.';
+      setTimeout(() => error = '', 5000);
+      return;
+    }
     if (!confirm('Publish this schedule? It will become live.')) return;
     error = '';
     // Queue publish via outbox and trigger sync; do not flip UI to published
@@ -1291,9 +1311,7 @@
   }
 
   async function handleAuthFailure(res: Response): Promise<boolean> {
-    if (res.status !== 401 && res.status !== 403) return false;
-    adminAuth?.handleAuthFailure();
-    return true;
+    return _handleAuthFailure(res, adminAuth);
   }
   
   // Reset live edit mode when selecting a different week
@@ -1774,6 +1792,9 @@
     background: var(--color-paper-warm);
     padding: 1.5rem;
     position: relative;
+    max-width: 1600px;
+    margin: 0 auto;
+    overflow-x: hidden;
   }
 
   /* ========== HEADER ========== */
@@ -2388,6 +2409,54 @@
     .days-grid {
       grid-template-columns: 1fr;
     }
+
+    .schedule-admin {
+      padding: 0.75rem;
+    }
+
+    .editor-panel {
+      padding: 0.875rem;
+    }
+
+    .day-card {
+      padding: 0.75rem;
+      min-height: auto;
+    }
+
+    .slot-entry {
+      padding: 0.5rem;
+    }
+
+    .slot-meta {
+      flex-direction: column;
+      gap: 0.375rem;
+    }
+
+    .field-time,
+    .field-category {
+      width: 100%;
+    }
+
+    .time-input {
+      width: 100%;
+    }
+
+    .type-select {
+      width: 100%;
+    }
+
+    .editor-header {
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .editor-actions {
+      width: 100%;
+    }
+
+    .meta-fields {
+      grid-template-columns: 1fr;
+    }
   }
   .day-card {
     padding: 1rem;
@@ -2457,6 +2526,7 @@
   }
   .slot-fields {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 0.625rem;
@@ -2514,12 +2584,15 @@
     font-size: 0.9rem;
     padding: 0.5rem;
     font-weight: 500;
+    width: 100%;
+    box-sizing: border-box;
   }
   .slot-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     align-items: flex-start;
+    min-width: 0;
   }
   .field-time,
   .field-category {
@@ -2527,16 +2600,20 @@
   }
   .time-input {
     width: 75px;
+    max-width: 100%;
     font-size: 0.75rem;
     padding: 0.375rem 0.5rem;
     text-align: center;
+    box-sizing: border-box;
   }
   .type-select {
     flex: 1;
-    min-width: 100px;
+    min-width: 80px;
+    max-width: 100%;
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    box-sizing: border-box;
   }
   
   /* Unknown category styling */

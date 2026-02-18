@@ -10,6 +10,7 @@ import {
 	checkAllLimits,
 	editCard
 } from '$lib/server/lore';
+import { apiBadRequest, apiInternalError, apiInvalidJson, apiValidationFailed } from '$lib/server/api-response';
 
 const EDITOR_COOKIE = 'lore_editor_id';
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365; // 1 year
@@ -37,7 +38,7 @@ export const POST: RequestHandler = async (event) => {
 
 	// Validate key
 	if (!key || !isValidLoreKey(key)) {
-		return json({ error: 'Invalid lore card key' }, { status: 400 });
+		return apiBadRequest('Invalid lore card key');
 	}
 
 	// Get or create editor ID from cookie
@@ -83,12 +84,12 @@ export const POST: RequestHandler = async (event) => {
 	try {
 		body = await event.request.json();
 	} catch {
-		return json({ error: 'Invalid JSON body' }, { status: 400 });
+		return apiInvalidJson();
 	}
 
 	const validation = validateLoreEdit(body);
 	if (!validation.valid) {
-		return json({ error: 'Validation failed', details: validation.errors }, { status: 400 });
+		return apiValidationFailed(validation.errors);
 	}
 
 	const { title, content } = validation.normalized!;
@@ -97,7 +98,7 @@ export const POST: RequestHandler = async (event) => {
 	const result = await editCard(key, title, content, editorId, ipHash, userAgentHash);
 
 	if (!result.success) {
-		return json({ error: result.error }, { status: 400 });
+		return apiBadRequest(result.error || 'Edit failed');
 	}
 
 	// Set editor cookie if new

@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
 	import GlossLabel from '$lib/comp/admin/GlossLabel.svelte';
+	import { authHeaders, handleAuthFailure as _handleAuthFailure, parseApiError } from '$lib/admin/auth-helpers';
 	import { atmosphereRuntime } from '$lib/atmosphere/runtime.svelte';
 	import {
 		ATMOSPHERE_DEFAULTS,
@@ -41,16 +42,8 @@
 	// Debounced preview update
 	let previewDebounceTimeout: number | null = null;
 
-	// With cookie-based auth, we just need Content-Type header.
-	// The httpOnly session cookie is sent automatically by the browser.
-	function authHeaders() {
-		return { 'Content-Type': 'application/json' };
-	}
-
 	async function handleAuthFailure(res: Response): Promise<boolean> {
-		if (res.status !== 401 && res.status !== 403) return false;
-		adminAuth?.handleAuthFailure();
-		return true;
+		return _handleAuthFailure(res, adminAuth);
 	}
 
 	// Load config from server when authenticated
@@ -59,7 +52,7 @@
 			const res = await fetch('/api/admin/atmosphere', { headers: authHeaders() });
 			if (await handleAuthFailure(res)) return;
 			if (!res.ok) {
-				throw new Error('Failed to load config');
+				throw new Error(parseApiError(await res.json(), 'Failed to load config'));
 			}
 			const config = await res.json();
 			localConfig = { ...config };
@@ -86,7 +79,7 @@
 
 			if (await handleAuthFailure(res)) return;
 			if (!res.ok) {
-				throw new Error('Failed to save');
+				throw new Error(parseApiError(await res.json(), 'Failed to save'));
 			}
 
 			const newConfig = await res.json();
@@ -666,7 +659,7 @@
 		display: flex;
 		gap: 0.5rem;
 		align-items: center;
-		min-width: 160px;
+		min-width: min(160px, 100%);
 	}
 
 	.range-slider {
@@ -730,11 +723,15 @@
 
 	.num-input {
 		width: 80px;
+		max-width: 100%;
 		text-align: center;
+		box-sizing: border-box;
 	}
 
 	.text-input {
 		width: 120px;
+		max-width: 100%;
+		box-sizing: border-box;
 	}
 
 	.num-input:focus,
@@ -860,6 +857,13 @@
 			padding: 0.75rem;
 		}
 
+		.action-bar-left,
+		.action-bar-right {
+			width: 100%;
+			justify-content: center;
+			flex-wrap: wrap;
+		}
+
 		.control-row {
 			flex-direction: column;
 			align-items: flex-start;
@@ -868,6 +872,11 @@
 
 		.slider-group {
 			min-width: 100%;
+		}
+
+		.num-input,
+		.text-input {
+			width: 100%;
 		}
 	}
 </style>

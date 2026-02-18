@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAdminAuth } from '$lib/server/auth';
 import { getAllCardsAdmin } from '$lib/server/lore';
+import { apiInternalError } from '$lib/server/api-response';
 
 export const GET: RequestHandler = async (event) => {
 	const authError = requireAdminAuth(event);
@@ -12,6 +13,6 @@ export const GET: RequestHandler = async (event) => {
 		return json({ cards });
 	} catch (error) {
 		console.error('Error fetching lore cards:', error);
-		return json({ error: 'Failed to fetch lore cards' }, { status: 500 });
+		return apiInternalError('Failed to fetch lore cards');
 	}
 };

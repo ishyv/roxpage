@@ -179,10 +179,12 @@
   .auth-form {
     display: flex;
     gap: 0.5rem;
+    flex-wrap: wrap;
   }
 
   .auth-input {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     padding: 0.5rem 0.625rem;
     font-size: 0.8rem;
     border: 1px solid var(--color-border);
@@ -213,5 +215,19 @@
   .auth-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  @media (max-width: 400px) {
+    .auth-card {
+      padding: 1.25rem;
+    }
+
+    .auth-form {
+      flex-direction: column;
+    }
+
+    .auth-btn {
+      min-height: 44px;
+    }
   }
 </style>

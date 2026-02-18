@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
 	import GlossLabel from '$lib/comp/admin/GlossLabel.svelte';
+	import { authHeaders, handleAuthFailure as _handleAuthFailure, parseApiError } from '$lib/admin/auth-helpers';
 	import {
 		SITE_TIMEZONE_FALLBACK,
 		isValidIanaTimezone,
@@ -50,14 +51,8 @@
 	let formEnd = $state('');
 	let formErrors = $state<Record<string, string>>({});
 
-	function authHeaders() {
-		return { 'Content-Type': 'application/json' };
-	}
-
 	async function handleAuthFailure(res: Response): Promise<boolean> {
-		if (res.status !== 401 && res.status !== 403) return false;
-		adminAuth?.handleAuthFailure();
-		return true;
+		return _handleAuthFailure(res, adminAuth);
 	}
 
 	// ─── Timezone helpers ────────────────────────────────────────────
@@ -175,7 +170,7 @@
 		try {
 			const res = await fetch('/api/admin/announcements', { headers: authHeaders() });
 			if (await handleAuthFailure(res)) return;
-			if (!res.ok) throw new Error((await res.json()).error || 'Failed to load');
+			if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to load'));
 			const data = await res.json();
 			announcements = data.announcements;
 		} catch (e: any) {
@@ -284,7 +279,8 @@
 
 			if (!res.ok) {
 				const data = await res.json();
-				if (data.details) {
+				const details = data.details ?? data.error?.details;
+				if (details) {
 					const serverErrors: Record<string, string> = {};
 					for (const err of data.details as ValidationError[]) {
 						serverErrors[err.field] = err.message;
@@ -292,7 +288,7 @@
 					formErrors = serverErrors;
 					return;
 				}
-				throw new Error(data.error || 'Failed to save');
+				throw new Error(parseApiError(data, 'Failed to save'));
 			}
 
 			successMsg = editingId ? 'Announcement updated' : 'Announcement created';
@@ -315,7 +311,7 @@
 				body: JSON.stringify({ enabled: !a.enabled })
 			});
 			if (await handleAuthFailure(res)) return;
-			if (!res.ok) throw new Error('Failed to toggle');
+			if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to toggle'));
 			await loadAnnouncements();
 		} catch (e: any) {
 			error = e.message;
@@ -333,7 +329,7 @@
 				headers: authHeaders()
 			});
 			if (await handleAuthFailure(res)) return;
-			if (!res.ok) throw new Error('Failed to delete');
+			if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to delete'));
 			successMsg = 'Announcement deleted';
 			setTimeout(() => (successMsg = ''), 3000);
 			await loadAnnouncements();

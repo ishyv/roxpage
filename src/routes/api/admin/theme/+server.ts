@@ -3,6 +3,7 @@ import type { RequestHandler } from './$types';
 import { requireAdminAuth } from '$lib/server/auth';
 import { getActiveThemeRecord, setActiveThemeTokens } from '$lib/server/theme';
 import { sanitizeThemeTokens } from '$lib/theme/token-registry';
+import { apiInternalError, apiInvalidJson } from '$lib/server/api-response';
 
 export const GET: RequestHandler = async (event) => {
 	const authError = requireAdminAuth(event);
@@ -20,7 +21,7 @@ export const GET: RequestHandler = async (event) => {
 		);
 	} catch (error) {
 		console.error('Admin theme GET error:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };
 
@@ -32,18 +33,7 @@ export const PUT: RequestHandler = async (event) => {
 	try {
 		body = await event.request.json();
 	} catch {
-		return json(
-			{
-				ok: false,
-				error: {
-					code: 'INVALID_JSON',
-					message: 'Invalid JSON in request body',
-					userMessage: 'The request data is malformed. Please try again.',
-					statusCode: 400
-				}
-			},
-			{ status: 400 }
-		);
+		return apiInvalidJson();
 	}
 
 	try {
@@ -56,6 +46,6 @@ export const PUT: RequestHandler = async (event) => {
 		return json({ success: true, tokens, displayTokens: displayTokens ?? tokens, updatedAt });
 	} catch (error) {
 		console.error('Admin theme PUT error:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };

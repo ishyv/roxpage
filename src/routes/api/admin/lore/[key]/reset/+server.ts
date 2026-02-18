@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAdminAuth } from '$lib/server/auth';
 import { isValidLoreKey, resetCard } from '$lib/server/lore';
+import { apiBadRequest, apiInternalError } from '$lib/server/api-response';
 
 export const POST: RequestHandler = async (event) => {
 	const authError = requireAdminAuth(event);
@@ -10,19 +11,19 @@ export const POST: RequestHandler = async (event) => {
 	const { key } = event.params;
 
 	if (!key || !isValidLoreKey(key)) {
-		return json({ error: 'Invalid lore card key' }, { status: 400 });
+		return apiBadRequest('Invalid lore card key');
 	}
 
 	try {
 		const result = await resetCard(key);
 
 		if (!result.success) {
-			return json({ error: result.error }, { status: 400 });
+			return apiBadRequest(result.error || 'Reset failed');
 		}
 
 		return json({ card: result.card });
 	} catch (error) {
 		console.error('Error resetting lore card:', error);
-		return json({ error: 'Failed to reset lore card' }, { status: 500 });
+		return apiInternalError('Failed to reset lore card');
 	}
 };

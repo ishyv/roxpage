@@ -21,6 +21,9 @@
     _localFilename?: string;
   };
 
+  // Auth ref
+  let adminAuth: AdminAuth;
+
   // State
   let items = $state<PublicGalleryItem[]>([]);
   let unregisteredItems = $state<UnregisteredGalleryItem[]>([]);
@@ -377,7 +380,7 @@
   }
 </script>
 
-<AdminAuth>
+<AdminAuth bind:this={adminAuth}>
   <div class="gallery-admin">
     <!-- Sketchbook-style header -->
     <header class="admin-header">
@@ -824,6 +827,7 @@
     margin: 0 auto;
     padding: 2rem;
     min-height: 100vh;
+    overflow-x: hidden;
     /* Subtle notebook paper texture */
     background-image: 
       linear-gradient(var(--color-rule-blue, #e8f4f8) 1px, transparent 1px);
@@ -1566,7 +1570,7 @@
   .modal {
     width: 100%;
     max-width: 520px;
-    max-height: 90vh;
+    max-height: 90dvh;
     background: var(--color-paper, #fff);
     border-radius: 8px;
     box-shadow: 
@@ -1943,15 +1947,26 @@
       gap: 1rem;
     }
 
+    .add-btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+    }
+
     .filters {
       flex-direction: column;
       align-items: stretch;
-      gap: 1rem;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
     }
 
     .filter-row {
       flex-direction: column;
       align-items: stretch;
+      gap: 0.75rem;
     }
 
     .refresh-btn {
@@ -1977,6 +1992,34 @@
     .overlay-btn {
       padding: 0.375rem 0.75rem;
       font-size: 0.75rem;
+    }
+
+    .modal {
+      max-height: 95dvh;
+    }
+
+    .modal-body {
+      padding: 1rem;
+    }
+
+    .modal-footer {
+      padding: 0.75rem 1rem;
+    }
+
+    .mode-toggle {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .mode-btn {
+      flex-direction: row;
+      padding: 0.75rem 1rem;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .gallery-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

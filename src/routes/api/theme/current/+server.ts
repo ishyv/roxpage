@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import crypto from 'crypto';
 import { getActiveThemeRecord } from '$lib/server/theme';
+import { apiInternalError } from '$lib/server/api-response';
 
 function buildEtag(version: string | null, theme: Record<string, string>) {
 	const source = `${version ?? 'none'}:${JSON.stringify(theme)}`;
@@ -38,6 +39,6 @@ export const GET: RequestHandler = async ({ request }) => {
 		);
 	} catch (error) {
 		console.error('Theme current GET error:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };

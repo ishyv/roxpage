@@ -2,6 +2,7 @@
 	import { onMount, onDestroy } from 'svelte';
 	import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
 	import GlossLabel from '$lib/comp/admin/GlossLabel.svelte';
+	import { authHeaders, handleAuthFailure as _handleAuthFailure, parseApiError } from '$lib/admin/auth-helpers';
 	import { toast } from '$lib/comp/ui/Toast.svelte';
 	import {
 		TOKEN_GROUPS,
@@ -226,14 +227,8 @@
 		}
 	});
 
-	function authHeaders() {
-		return { 'Content-Type': 'application/json' };
-	}
-
 	async function handleAuthFailure(res: Response): Promise<boolean> {
-		if (res.status !== 401 && res.status !== 403) return false;
-		adminAuth?.handleAuthFailure();
-		return true;
+		return _handleAuthFailure(res, adminAuth);
 	}
 
 	function areTokensEqual(a: ThemeTokens, b: ThemeTokens): boolean {
@@ -383,7 +378,7 @@
 		try {
 			const res = await fetch('/api/admin/theme', { headers: authHeaders() });
 			if (await handleAuthFailure(res)) return false;
-			if (!res.ok) throw new Error((await res.json()).error || 'Failed to load theme');
+			if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to load theme'));
 			const data = await res.json();
 			const tokens = sanitizeThemeTokens(data.tokens ?? {});
 			const displayTokens = data.displayTokens ?? {};
@@ -419,7 +414,7 @@
 				body: JSON.stringify({ tokens, displayTokens })
 			});
 			if (await handleAuthFailure(res)) return;
-			if (!res.ok) throw new Error((await res.json()).error || 'Save failed');
+			if (!res.ok) throw new Error(parseApiError(await res.json(), 'Save failed'));
 			const data = await res.json();
 			savedTokens = sanitizeThemeTokens(data.tokens ?? tokens);
 			draftTokens = { ...savedTokens };
@@ -995,6 +990,10 @@
 		background: var(--color-paper-edge);
 		padding: 0.1rem 0.35rem;
 		border-radius: 3px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		max-width: 100%;
 	}
 
 	.token-input-row {
@@ -1101,6 +1100,10 @@
 	.last-saved {
 		font-size: 0.65rem;
 		color: var(--color-ink-muted);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		min-width: 0;
 	}
 
 	.btn-primary,
@@ -1159,12 +1162,28 @@
 			padding: 0.75rem;
 		}
 
+		.action-bar-left,
+		.action-bar-right {
+			width: 100%;
+			justify-content: center;
+			flex-wrap: wrap;
+		}
+
 		.token-row {
 			flex-direction: column;
 		}
 
 		.token-swatch-col {
 			flex-direction: row;
+		}
+
+		.token-label {
+			flex-direction: column;
+			gap: 0.2rem;
+		}
+
+		.token-input-row {
+			flex-wrap: wrap;
 		}
 	}
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
   import GlossLabel from '$lib/comp/admin/GlossLabel.svelte';
+  import { authHeaders, handleAuthFailure as _handleAuthFailure, parseApiError } from '$lib/admin/auth-helpers';
 
   interface LoreHistoryEntry {
     at: string;
@@ -74,16 +75,8 @@
     });
   }
 
-  // With cookie-based auth, we just need Content-Type header.
-  // The httpOnly session cookie is sent automatically by the browser.
-  function authHeaders() {
-    return { 'Content-Type': 'application/json' };
-  }
-
   async function handleAuthFailure(res: Response): Promise<boolean> {
-    if (res.status !== 401 && res.status !== 403) return false;
-    adminAuth?.handleAuthFailure();
-    return true;
+    return _handleAuthFailure(res, adminAuth);
   }
 
   async function loadCards() {
@@ -92,7 +85,7 @@
     try {
       const res = await fetch('/api/admin/lore/cards', { headers: authHeaders() });
       if (await handleAuthFailure(res)) return;
-      if (!res.ok) throw new Error((await res.json()).error || 'Failed to load cards');
+      if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to load cards'));
       const data = await res.json();
       cards = data.cards;
       if (cards.length > 0 && !selectedCard) {
@@ -109,7 +102,7 @@
     try {
       const res = await fetch('/api/admin/lore/blocks', { headers: authHeaders() });
       if (await handleAuthFailure(res)) return;
-      if (!res.ok) throw new Error((await res.json()).error || 'Failed to load blocks');
+      if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to load blocks'));
       const data = await res.json();
       blocks = data.blocks;
     } catch (e: any) {
@@ -126,7 +119,7 @@
         headers: authHeaders()
       });
       if (await handleAuthFailure(res)) return;
-      if (!res.ok) throw new Error((await res.json()).error || 'Failed to reset');
+      if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to reset'));
       await loadCards();
     } catch (e: any) {
       error = e.message;
@@ -145,7 +138,7 @@
         body: JSON.stringify({ historyIndex })
       });
       if (await handleAuthFailure(res)) return;
-      if (!res.ok) throw new Error((await res.json()).error || 'Failed to rollback');
+      if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to rollback'));
       await loadCards();
     } catch (e: any) {
       error = e.message;
@@ -173,7 +166,7 @@
         body: JSON.stringify(body)
       });
       if (await handleAuthFailure(res)) return;
-      if (!res.ok) throw new Error((await res.json()).error || 'Failed to create block');
+      if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to create block'));
       blockEditorId = '';
       blockIpHash = '';
       blockReason = '';
@@ -195,7 +188,7 @@
         headers: authHeaders()
       });
       if (await handleAuthFailure(res)) return;
-      if (!res.ok) throw new Error((await res.json()).error || 'Failed to delete block');
+      if (!res.ok) throw new Error(parseApiError(await res.json(), 'Failed to delete block'));
       await loadBlocks();
     } catch (e: any) {
       error = e.message;
@@ -509,12 +502,22 @@
     grid-template-columns: 260px 1fr 320px;
     gap: 2rem;
     align-items: start;
-    min-height: 700px;
   }
 
   @media (max-width: 1200px) {
     .content-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .cards-panel {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .content-grid {
       grid-template-columns: 1fr;
+      gap: 1rem;
     }
   }
 
@@ -608,6 +611,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
     margin-bottom: 1.25rem;
     padding-bottom: 0.75rem;
     border-bottom: 1.5px solid var(--color-paper-edge);
@@ -653,6 +658,8 @@
     color: var(--color-text);
     position: relative;
     z-index: 1;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   .detail-meta {
@@ -775,18 +782,22 @@
   .history-change {
     margin: 0 0 0.75rem;
     line-height: 1.4;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   .history-meta {
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    flex-wrap: wrap;
     color: var(--color-text-muted);
     font-size: 0.75rem;
     background: var(--color-paper-edge);
     padding: 0.375rem 0.75rem;
     border-radius: 4px;
     width: fit-content;
+    max-width: 100%;
   }
 
   .meta-label {
@@ -1004,5 +1015,43 @@
   button:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  @media (max-width: 640px) {
+    .page-header {
+      padding: 1rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.5rem;
+    }
+
+    .detail-panel {
+      padding: 1rem;
+    }
+
+    .cards-panel,
+    .blocks-panel {
+      padding: 0.75rem;
+    }
+
+    .history-item {
+      padding: 0.875rem;
+    }
+
+    .card-list {
+      gap: 0.5rem;
+    }
+
+    .detail-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .history-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.375rem;
+    }
   }
 </style>

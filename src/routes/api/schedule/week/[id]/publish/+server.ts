@@ -2,6 +2,7 @@ import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { requireAdminAuth } from '$lib/server/auth';
 import { publishWeek } from '$lib/server/schedules';
+import { apiBadRequest, apiInternalError } from '$lib/server/api-response';
 
 export const POST: RequestHandler = async (event) => {
 	const authError = requireAdminAuth(event);
@@ -12,12 +13,12 @@ export const POST: RequestHandler = async (event) => {
 		const result = await publishWeek(id);
 
 		if (!result.success) {
-			return json({ error: result.error }, { status: 400 });
+			return apiBadRequest(result.error || 'Publish failed');
 		}
 
 		return json({ success: true, message: 'Schedule published' });
 	} catch (error) {
 		console.error('Error publishing week:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };

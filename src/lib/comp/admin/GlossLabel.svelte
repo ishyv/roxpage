@@ -2,21 +2,25 @@
   import { onMount, onDestroy } from 'svelte';
   import { browser } from '$app/environment';
 
-  export let primary: string;
-  export let gloss: string;
-  export let className = '';
-  export let glossClass = '';
-  export let mode: 'hover' | 'toggle' = 'hover';
+  interface Props {
+    primary: string;
+    gloss: string;
+    className?: string;
+    glossClass?: string;
+    mode?: 'hover' | 'toggle';
+  }
 
-  const maxLen = Math.max(primary?.length || 0, gloss?.length || 0);
-  const indices = Array.from({ length: maxLen }, (_, i) => i);
+  let { primary, gloss, className = '', glossClass = '', mode = 'hover' }: Props = $props();
 
-  let active = false;
-  let prefersReduced = false;
+  const maxLen = $derived(Math.max(primary?.length || 0, gloss?.length || 0));
+  const indices = $derived(Array.from({ length: maxLen }, (_, i) => i));
+
+  let active = $state(false);
+  let prefersReduced = $state(false);
   let mediaQuery: MediaQueryList | null = null;
   let motionListener: ((event: MediaQueryListEvent) => void) | null = null;
 
-  const ariaLabel = `${primary}, meaning ${gloss}`;
+  const ariaLabel = $derived(`${primary}, meaning ${gloss}`);
 
   function handleEnter() {
     if (mode === 'hover') active = true;
@@ -60,12 +64,12 @@
   role={mode === 'toggle' ? 'button' : 'img'}
   tabindex={mode === 'toggle' ? 0 : -1}
   aria-label={ariaLabel}
-  on:mouseenter={handleEnter}
-  on:mouseleave={handleLeave}
-  on:focus={handleEnter}
-  on:blur={handleLeave}
-  on:click={mode === 'toggle' ? handleToggle : undefined}
-  on:keydown={mode === 'toggle' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggle(); } } : undefined}
+  onmouseenter={handleEnter}
+  onmouseleave={handleLeave}
+  onfocus={handleEnter}
+  onblur={handleLeave}
+  onclick={mode === 'toggle' ? handleToggle : undefined}
+  onkeydown={mode === 'toggle' ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleToggle(); } } : undefined}
 >
   <span class="sr-only">{ariaLabel}</span>
   <span class="rows" aria-hidden="true">

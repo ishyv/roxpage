@@ -6,6 +6,7 @@ import {
 	validateCategoryInput,
 	ensureDefaultCategories
 } from '$lib/server/categories';
+import { apiBadRequest, apiInternalError, apiInvalidJson, apiValidationFailed } from '$lib/server/api-response';
 
 /** Guard so we only seed defaults once per server lifetime. */
 let defaultsEnsured = false;
@@ -24,7 +25,7 @@ export const GET: RequestHandler = async (event) => {
 		return json(categories);
 	} catch (error) {
 		console.error('Error listing categories:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };
 
@@ -33,22 +34,27 @@ export const POST: RequestHandler = async (event) => {
 	if (authError) return authError;
 
 	try {
-		const body = await event.request.json();
+		let body: unknown;
+		try {
+			body = await event.request.json();
+		} catch {
+			return apiInvalidJson();
+		}
 
 		const validation = validateCategoryInput(body, { requireKey: false });
 		if (!validation.valid) {
-			return json({ error: 'Validation failed', details: validation.errors }, { status: 400 });
+			return apiValidationFailed(validation.errors);
 		}
 
 		const result = await createCategory(validation.normalized!);
 
 		if (!result.success) {
-			return json({ error: result.error }, { status: 400 });
+			return apiBadRequest(result.error || 'Failed to create category');
 		}
 
 		return json(result.category, { status: 201 });
 	} catch (error) {
 		console.error('Error creating category:', error);
-		return json({ error: 'Internal server error' }, { status: 500 });
+		return apiInternalError();
 	}
 };
