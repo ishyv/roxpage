@@ -1,38 +1,67 @@
-# sv
+# RoxPage - VTuber Portfolio & Scheduling
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+**RoxPage** is a VTuber personal website for "Rox" (roxannexp). It features an immersive "Notebook / Artist Desk" aesthetic with interactive decorations, physics-based elements, and a cohesive visual theme.
 
-## Creating a project
+- **Live Site:** [https://rox.hyvnt.dev](https://rox.hyvnt.dev) (or equivalent)
+- **Primary Language:** English
+- **Framework:** Svelte 5 + SvelteKit 2
+- **Styling:** Tailwind CSS 4 with custom design tokens
+- **Database:** MongoDB
+- **Package Manager:** Bun
 
-If you're seeing this, you've probably already done this step. Congrats!
+## Features
+- **Dynamic Breathing Lighting:** A subtle ambient lighting system animates CSS variables on a 14-second cycle with warm/neutral/cool phases using `color-mix()`.
+- **Physics Decorations:** Interactive paper scraps and wind simulations powered by InteractJS and GSAP.
+- **Lore & Schedule API:** Built-in MongoDB integrations for managing live stream schedules and expandable lore cards.
+- **Modern Architecture:** Uses Svelte 5 Runes natively (`$state`, `$derived`, `$props`) for top-tier reactive performance.
 
-```sh
-# create a new project in the current directory
-npx sv create
+## Prerequisites
+- [Bun](https://bun.sh/) installed locally.
+- A MongoDB cluster/URI (if you plan to use the schedule/admin backend).
+- (Optional) Twitch API credentials for live status pulling.
 
-# create a new project in my-app
-npx sv create my-app
-```
+## Installation & Setup
 
-## Developing
+1. **Clone the repository:**
+   ```bash
+   git clone <repo-url>
+   cd RoxPage
+   ```
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+2. **Install dependencies:**
+   ```bash
+   bun install
+   ```
 
-```sh
-npm run dev
+3. **Configure Environment Variables:**
+   Copy the example environment file:
+   ```bash
+   cp .env.example .env
+   ```
+   Fill in your actual API keys and database URI inside `.env`.
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+4. **Run the Development Server:**
+   This command also runs the prebuild hook to generate gallery assets automatically:
+   ```bash
+   bun run dev
+   ```
+   Open `http://localhost:5173` in your browser.
 
-## Building
+## Build for Production
 
-To create a production version of your app:
+1. Create a production build:
+   ```bash
+   bun run build
+   ```
 
-```sh
-npm run build
-```
+2. You can preview the optimized build locally:
+   ```bash
+   bun run preview
+   ```
 
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Key Technologies
+- **SvelteKit 2 & Vite 7** - Core framework and bundler
+- **Tailwind CSS 4** - Styling system, combined with custom CSS tokens
+- **GSAP & InteractJS** - For physics, micro-animations, and drag-and-drop elements
+- **Svelte-Fa** - FontAwesome icon framework
+- **MongoDB** - Native driver connection for schedule/lore card backend

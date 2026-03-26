@@ -269,9 +269,12 @@
             </div>
 
             <!-- Main Portrait - Ace of Spades -->
-            <!-- svelte-ignore a11y_click_events_have_key_events -->
-            <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <div class="portrait-photo" onclick={handlePortraitClick}>
+            <button
+              type="button"
+              class="portrait-photo"
+              onclick={handlePortraitClick}
+              aria-label="Shuffle portraits"
+            >
               <PlayingCardFrame rank="A" suit="spade" variant="casino" showCorners={true} gloss={true}>
                 {#key currentPortraits[0]}
                   <img
@@ -291,7 +294,7 @@
               <div class="photo-corner corner-tr"></div>
               <div class="photo-corner corner-bl"></div>
               <div class="photo-corner corner-br"></div>
-            </div>
+            </button>
           </div>
         </div>
 
