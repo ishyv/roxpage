@@ -1,8 +1,8 @@
-# RoxPage - VTuber Portfolio & Scheduling
+# Fanmade | RoxPage - VTuber Landing Page
 
-**RoxPage** is a VTuber personal website for "Rox" (roxannexp). It features an immersive "Notebook / Artist Desk" aesthetic with interactive decorations, physics-based elements, and a cohesive visual theme.
+**RoxPage** is a VTuber personal website for "VRox" (roxannexp). It features an immersive "Notebook / Artist Desk" aesthetic with interactive decorations, physics-based elements, and a cohesive visual theme.
 
-- **Live Site:** [https://rox.hyvnt.dev](https://rox.hyvnt.dev) (or equivalent)
+- **Live Site:** [https://roxxannexp.com](https://roxxannexp.com) (or equivalent)
 - **Primary Language:** English
 - **Framework:** Svelte 5 + SvelteKit 2
 - **Styling:** Tailwind CSS 4 with custom design tokens
