@@ -22,11 +22,12 @@
     .map((parent) => parent.trim())
     .filter(Boolean);
 
-  let isClient = $state(false);
+  let playerWidth = $state(0);
+  let playerHeight = $state(0);
+  const hasPlayerRoom = $derived(playerWidth >= 400 && playerHeight >= 300);
   let runtimeParent = $state<string | null>(null);
   let iframeLoaded = $state(false);
   let showFallback = $state(false);
-  let loadTimeout: number | null = null;
 
   const resolvedParents = $derived.by(() => {
     const allParents = [...envParents, ...parents, runtimeParent].filter(Boolean) as string[];
@@ -55,23 +56,21 @@
     showFallback = false;
   }
 
-  onMount(() => {
-    isClient = true;
-    runtimeParent = window.location.hostname;
+  onMount(() => { runtimeParent = window.location.hostname; });
 
-    loadTimeout = window.setTimeout(() => {
-      if (!iframeLoaded) {
-        showFallback = true;
-      }
+  $effect(() => {
+    if (!hasPlayerRoom || !embedSrc) return;
+    iframeLoaded = false;
+    showFallback = false;
+    const timeout = window.setTimeout(() => {
+      if (!iframeLoaded) showFallback = true;
     }, 4000);
-
-    return () => {
-      if (loadTimeout) window.clearTimeout(loadTimeout);
-    };
+    return () => window.clearTimeout(timeout);
   });
 </script>
 
-<div class="twitch-preview {className}">
+<div class="twitch-preview {className}" bind:clientWidth={playerWidth} bind:clientHeight={playerHeight}>
+  {#if showFallback || !embedSrc || !hasPlayerRoom}
   <div class="live-sticker" aria-live="polite">
     <span class="live-dot" aria-hidden="true"></span>
     <span class="live-text">LIVE</span>
@@ -80,8 +79,9 @@
       <span class="viewer-count">{viewerText}</span>
     {/if} -->
   </div>
+  {/if}
 
-  {#if showFallback || !embedSrc}
+  {#if showFallback || !embedSrc || !hasPlayerRoom}
     <div class="fallback">
       {#if status?.thumbnailUrl}
         <img
@@ -111,7 +111,7 @@
         </a>
       </div>
     </div>
-  {:else if isClient}
+  {:else}
     <iframe
       class="twitch-iframe"
       title={status?.title ?? "Twitch live stream"}
@@ -120,10 +120,6 @@
       loading="eager"
       onload={handleIframeLoad}
     ></iframe>
-  {:else}
-    <div class="fallback">
-      <div class="fallback-image fallback-blank"></div>
-    </div>
   {/if}
 </div>
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { tick } from "svelte";
   import { prefersReducedMotion } from "$lib/utils/defer";
 
   interface Props {
@@ -26,7 +26,9 @@
 
   let playing = $state(false);
   let thumbnailError = $state(false);
-  let cardEl = $state<HTMLElement | null>(null);
+  let photoWidth = $state(0);
+  let cardEl = $state<HTMLDivElement>();
+  let iframeEl = $state<HTMLIFrameElement>();
   let tiltX = $state(0);
   let tiltY = $state(0);
 
@@ -59,11 +61,11 @@
       : ""
   );
 
-  function handlePlay(e: MouseEvent | KeyboardEvent) {
+  async function handlePlay() {
     if (!hasVideo) return;
-    e.preventDefault();
-    e.stopPropagation();
     playing = true;
+    await tick();
+    iframeEl?.focus({ preventScroll: true });
   }
 
   function handlePointerMove(e: PointerEvent) {
@@ -94,15 +96,12 @@
   - "NEW" badge if published within 7 days
 -->
 <div class="yt-polaroid-wrapper {className}">
-  <a
-    href={hasVideo ? `https://www.youtube.com/watch?v=${videoId}` : channelUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    class="yt-polaroid"
+  <div
+    class="yt-polaroid" role="group" aria-label="YouTube upload"
     class:no-motion={reducedMotion}
     class:is-playing={playing}
     style="--tilt-x: {tiltX}deg; --tilt-y: {tiltY}deg;"
-    aria-label={hasVideo ? `Watch: ${title}` : "Visit YouTube channel"}
+
     bind:this={cardEl}
     onpointermove={handlePointerMove}
     onpointerleave={handlePointerLeave}
@@ -111,9 +110,10 @@
     <div class="polaroid-grain" aria-hidden="true"></div>
 
     <!-- Photo area: 16:9 -->
-    <div class="polaroid-photo">
-      {#if playing && hasVideo}
+    <div class="polaroid-photo" class:player-room={photoWidth >= 200 && hasVideo} bind:clientWidth={photoWidth}>
+      {#if playing && hasVideo && photoWidth >= 200}
         <iframe
+          bind:this={iframeEl}
           class="yt-iframe"
           src={embedUrl}
           title={title ?? "YouTube video"}
@@ -130,19 +130,20 @@
           decoding="async"
           onerror={handleThumbnailError}
         />
+        {#if photoWidth >= 200}
         <!-- Play button overlay -->
         <button
+          type="button"
           class="play-btn"
           onclick={handlePlay}
-          onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') handlePlay(e); }}
           aria-label="Play video"
-          tabindex="0"
         >
           <svg class="play-icon" viewBox="0 0 68 48" aria-hidden="true">
             <path class="play-bg" d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" fill="#212121" fill-opacity=".8"/>
             <path d="M45 24L27 14v20" fill="#fff"/>
           </svg>
         </button>
+        {/if}
       {:else}
         <!-- Fallback: no video or thumbnail error -->
         <div class="polaroid-fallback">
@@ -159,11 +160,13 @@
 
     <!-- Caption area -->
     <div class="polaroid-caption">
-      {#if hasVideo && title}
-        <span class="caption-title font-serif">{title}</span>
-      {:else}
-        <span class="caption-title font-serif caption-fallback">YouTube</span>
-      {/if}
+      <a
+        class="caption-title font-serif"
+        href={hasVideo ? `https://www.youtube.com/watch?v=${videoId}` : channelUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={hasVideo ? `Watch: ${title ?? "Latest upload"}` : "Visit YouTube channel"}
+      >{hasVideo && title ? title : "YouTube"} <span aria-hidden="true">↗</span></a>
 
       <div class="caption-meta">
         {#if relativeDate}
@@ -177,7 +180,7 @@
 
     <!-- Tape decoration at top -->
     <div class="polaroid-tape" aria-hidden="true"></div>
-  </a>
+  </div>
 </div>
 
 <style>
@@ -206,7 +209,6 @@
     box-shadow:
       0 2px 8px rgba(0, 0, 0, 0.10),
       0 6px 20px rgba(0, 0, 0, 0.07);
-    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     width: 260px;
     will-change: transform;
@@ -219,7 +221,7 @@
     z-index: 20;
   }
 
-  .yt-polaroid:focus-visible {
+  .yt-polaroid:focus-within {
     outline: 2px solid var(--color-focus, #93c5fd);
     outline-offset: 4px;
     border-radius: 2px;
@@ -348,11 +350,6 @@
     text-overflow: ellipsis;
   }
 
-  .caption-fallback {
-    font-style: italic;
-    color: var(--color-ink-muted, #6b7280);
-  }
-
   .caption-meta {
     display: flex;
     align-items: center;
@@ -447,4 +444,7 @@
     --tilt-x: 0deg !important;
     --tilt-y: 0deg !important;
   }
+  .polaroid-photo.player-room { min-height: 200px; }
+  a.caption-title { overflow-wrap: anywhere; background-image: none; text-shadow: none; text-decoration: underline; text-underline-offset: 0.15em; }
+  a.caption-title:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 </style>
