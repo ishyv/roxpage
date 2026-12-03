@@ -274,13 +274,13 @@
 		{#if showBackgroundAtmosphere && !clearOpening}
 			<BackgroundAtmosphere />
 		{/if}
-		{#if !clearOpening}
+		{#if !clearOpening && page.url.pathname !== '/gallery'}
 			<LightSweep intensity="medium" warmth="warm" durationMs={14000} />
 		{/if}
 		{#if showToolRack && !clearOpening}
 			<ToolRack />
 		{/if}
-		{#if !clearOpening}
+		{#if !clearOpening && page.url.pathname !== '/gallery'}
 			<PaperGrainOverlay opacity={0.25} />
 		{/if}
 		{#if showPageTurnOverlay}
