@@ -3,7 +3,7 @@
  * 
  * Hybrid architecture:
  * - Primary: MongoDB registry (supports local + remote images, metadata editing)
- * - Fallback: File-based gallery (auto-synced from static directory)
+ * - Local development can opt in to static preview fixtures.
  */
 import { getDb } from './db';
 import { isIP } from 'node:net';
@@ -30,7 +30,7 @@ import {
 	withRetry
 } from './gallery-errors';
 
-// Fallback to file-based gallery if DB is empty/unavailable
+// Static preview fixtures are never used for the production registry.
 let fileBasedGallery: PublicGalleryItem[] | null = null;
 
 async function loadFileBasedGallery(): Promise<PublicGalleryItem[]> {
@@ -458,12 +458,20 @@ function validateCreateDTO(data: CreateGalleryItemDTO): void {
 
 /**
  * Get all gallery items with filtering
- * Falls back to file-based gallery if DB is empty or unavailable
+ * The admin registry is the only source of public visibility in production.
  */
 export async function getGalleryItems(
 	filter: GalleryFilter = {},
 	sortBy: 'order' | 'createdAt' | 'caption' = 'order'
 ): Promise<PublicGalleryItem[]> {
+	if (import.meta.env.MODE === 'development' && process.env.ROX_GALLERY_PREVIEW_FIXTURE === '1' && filter.published === true) {
+		const files = await loadFileBasedGallery();
+		return files.filter((item) =>
+			(!filter.kind || item.kind === filter.kind) &&
+			(!filter.tags?.length || filter.tags.some((tag) => item.tags.includes(tag)))
+		);
+	}
+
 	try {
 		const col = await getCollection();
 
@@ -488,44 +496,12 @@ export async function getGalleryItems(
 			sort.caption = 1;
 		}
 
+		// The registry is authoritative, including a deliberately empty result.
 		const docs = await col.find(query).sort(sort).toArray();
-		
-		// If DB has items, use them
-		if (docs.length > 0) {
-			return docs.map(toPublicItem);
-		}
-		
-		// Fallback to file-based gallery
-		console.log('Gallery DB empty, using file-based fallback');
-		const fileItems = await loadFileBasedGallery();
-		
-		// Apply filters to file items
-		let filtered = fileItems;
-		if (filter.kind === 'local') {
-			filtered = filtered.filter(i => i.kind === 'local');
-		}
-		if (filter.published === false) {
-			// File items are always "published"
-			filtered = [];
-		}
-		
-		return filtered;
+		return docs.map(toPublicItem);
 	} catch (error) {
-		// Log error but don't fail - use fallback
-		console.warn('Gallery DB error, using file-based fallback:', error instanceof Error ? error.message : error);
-		
-		const fileItems = await loadFileBasedGallery();
-		
-		// Apply filters
-		let filtered = fileItems;
-		if (filter.kind === 'local') {
-			filtered = filtered.filter(i => i.kind === 'local');
-		}
-		if (filter.published === false) {
-			filtered = [];
-		}
-		
-		return filtered;
+		// A DB outage must not re-publish hidden works from the old file manifest.
+		throw error instanceof GalleryError ? error : new DatabaseError('list gallery items', error);
 	}
 }
 
@@ -696,9 +672,11 @@ export async function updateGalleryItem(
 			}
 		}
 
+		const originalTime = new Date(existing.updatedAt).getTime();
 		const updates: Record<string, unknown> = {
-			updatedAt: new Date()
+			updatedAt: new Date(Math.max(Date.now(), Number.isFinite(originalTime) ? originalTime + 1 : 0))
 		};
+		const match = data.ifMatchUpdatedAt ? { id, updatedAt: existing.updatedAt } : { id };
 
 		// Basic fields
 		if (data.caption !== undefined) updates.caption = data.caption.trim();
@@ -717,13 +695,17 @@ export async function updateGalleryItem(
 
 		const result = await withRetry(async () => {
 			return col.findOneAndUpdate(
-				{ id },
+				match,
 				{ $set: updates },
 				{ returnDocument: 'after' }
 			);
 		});
 
 		if (!result) {
+			const current = data.ifMatchUpdatedAt ? await col.findOne({ id }) : null;
+			if (current) {
+				throw new ConflictError('Gallery item update conflict', { current: toPublicItem(current) });
+			}
 			throw new NotFoundError(id);
 		}
 

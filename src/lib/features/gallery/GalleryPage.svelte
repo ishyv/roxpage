@@ -3,7 +3,7 @@
 	import GalleryPrint from './GalleryPrint.svelte';
 	import type { GalleryPageProps } from './gallery.model';
 
-	let { title = 'Gallery', items = [], class: className = '' }: GalleryPageProps = $props();
+	let { title = 'Gallery', items = [], unavailable = false, class: className = '' }: GalleryPageProps = $props();
 	let broken = $state<Record<string, boolean>>({});
 	const hasBroken = $derived(items.some(item => broken[item.id]));
 </script>
@@ -21,7 +21,9 @@
 		<div class="collection-heading">
 			<span>RoxxanneXP / Gallery</span><span>{items.length} works</span>
 		</div>
-		{#if items.length === 0}
+		{#if unavailable}
+			<p class="notice" role="status">The gallery is temporarily unavailable.</p>
+		{:else if items.length === 0}
 			<p class="notice">No artwork available yet.</p>
 		{:else}
 			{#if hasBroken}<p class="notice" role="status">Some images could not be loaded.</p>{/if}

@@ -34,6 +34,7 @@ export interface GalleryPreviewProps {
 }
 
 export interface GalleryPageProps {
+	unavailable?: boolean;
 	items: ReadonlyArray<GalleryItem>;
 	title?: string;
 	class?: string;

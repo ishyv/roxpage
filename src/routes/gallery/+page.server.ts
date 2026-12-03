@@ -9,13 +9,13 @@ export const load: PageServerLoad = async () => {
 		// If no items in registry yet, return empty array
 		// (Admin can populate and the old generated items can be migrated)
 		return {
-			galleryItems: items
+			galleryItems: items, galleryUnavailable: false
 		};
 	} catch (error) {
 		console.error('Failed to load gallery from registry:', error);
 		// Return empty on error - admin can see the issue
 		return {
-			galleryItems: []
+			galleryItems: [], galleryUnavailable: true
 		};
 	}
 };

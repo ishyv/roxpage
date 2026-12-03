@@ -12,4 +12,4 @@
   />
 </svelte:head>
 
-<GalleryPage items={data.galleryItems} />
+<GalleryPage items={data.galleryItems} unavailable={data.galleryUnavailable} />

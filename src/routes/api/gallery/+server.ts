@@ -35,12 +35,12 @@ export const GET: RequestHandler = async ({ url }) => {
 
 		const items = await getGalleryItems(filter, 'order');
 
-		// Add cache headers for CDN optimization
+		// Keep curator changes effective on the next request.
 		return json(
 			{ items, count: items.length },
 			{
 				headers: {
-					'Cache-Control': 'public, max-age=60, stale-while-revalidate=300'
+					'Cache-Control': 'no-store'
 				}
 			}
 		);
