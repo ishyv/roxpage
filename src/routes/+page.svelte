@@ -1,12 +1,13 @@
 <script lang="ts">
  import { onMount } from 'svelte';
  import { page } from '$app/state';
+ import InkOpening from '$lib/features/workroom/InkOpening.svelte';
  import WorkArt from '$lib/features/workroom/WorkArt.svelte';
  import WorkroomHeader from '$lib/features/workroom/WorkroomHeader.svelte';
  import { featured,kinds,parseSaved,typeLabel,type Kind } from '$lib/features/workroom/workroom';
  let { data }=$props();
- const select=$derived(featured(data.works));
- const companion=$derived(data.works.find(w=>w.slug==='to-do-list' && w.slug!==select?.slug));
+ const cut=$derived(data.works.find(w=>w.slug==='pencil-and-color'));
+ const select=$derived(cut ?? featured(data.works));
  const category=$derived(page.url.searchParams.get('type')??'all');
  const query=$derived(page.url.searchParams.get('q')?.trim().slice(0,100)??'');
  let saved=$state<string[]>([]);
@@ -34,28 +35,11 @@
 
 <main class="workroom">
  <WorkroomHeader />
- <section class="opening" aria-labelledby="room-title">
-  <div class="opening-copy">
-   <h1 id="room-title">Rox’s<br /><em>workroom.</em></h1>
-   <p>Drawings, comics, and work made on and off stream.</p>
-   <a class="begin" href={select?'/work/'+select.slug:'#works'}>{select?'Open the first drawing':'Browse the work'} <span aria-hidden="true">↗</span></a>
-  </div>
-  {#if select}
-   <div class="table">
-    {#if companion}
-     <a class="under-study" href={'/work/'+companion.slug} aria-label={'Open '+companion.title}><WorkArt work={companion} sizes="260px" /></a>
-    {/if}
-    <a class="featured" href={'/work/'+select.slug} aria-label={'Open '+select.title}>
-     <div class="study-print" style:view-transition-name={'work-print-'+select.slug}><WorkArt work={select} priority sizes="(max-width:750px) 80vw, 46vw" /></div>
-     <span class="plate-caption">{select.title} <span aria-hidden="true">↗</span></span>
-    </a>
-   </div>
-  {/if}
- </section>
+ <InkOpening work={select} cut={Boolean(cut)} />
 
  <section class="workbench" id="works" aria-labelledby="workbench-title">
   <div class="collection-heading">
-   <h2 id="workbench-title">On the table<span>.</span></h2>
+   <h2 id="workbench-title">Gallery</h2>
    <form method="GET" action="/#works" role="search" data-sveltekit-reload>
     {#if category!=='all'}<input type="hidden" name="type" value={category} />{/if}
     <label for="work-search">Find a piece</label>
@@ -72,7 +56,7 @@
    <div class="prints">
     {#each matching as work (work.slug)}
      <a class={['print', { film: work.kind==='process' }]} href={'/work/'+work.slug}>
-      <div class={['print-image', { tall: work.kind==='comics' }]} style:view-transition-name={work.slug!==select?.slug?'work-print-'+work.slug:undefined}><WorkArt {work} sizes="(max-width:700px) 50vw, 31vw" />{#if work.kind==='process'}<span class="play" aria-hidden="true">▶</span>{/if}</div>
+      <div class={['print-image', { tall: work.kind==='comics' }]} style:view-transition-name={'work-print-'+work.slug}><WorkArt {work} sizes="(max-width:700px) 50vw, 31vw" />{#if work.kind==='process'}<span class="play" aria-hidden="true">▶</span>{/if}</div>
       <div class="print-caption"><span>{work.title}<small>{typeLabel(work.kind)}</small></span><span aria-hidden="true">↗</span></div>
      </a>
     {/each}
@@ -89,28 +73,14 @@
 </main>
 
 <style>
- .workroom{--night:#192321;--ink:#192522;--cream:#f0ede0;--pale:#dce6dc;--accent:#ffcf70;display:block;color:#f5f1df;background:var(--night);font:15px/1.5 system-ui,sans-serif}
+ .workroom{--night:#17181b;--ink:#19212e;--cream:#f0ede0;--pale:#dce6dc;--accent:#ffcf70;display:block;color:#f5f1df;background:var(--night);font:15px/1.5 system-ui,sans-serif}
  .workroom a{color:inherit;background-image:none;text-shadow:none;text-decoration:none}
  .workroom a:focus-visible,.workroom input:focus-visible,.workroom button:focus-visible{outline:2px solid #df9143;outline-offset:4px}
- .opening,.workbench,.after-hours{margin:0!important;}
- .opening{overflow:clip;width:min(100%,1600px);padding:clamp(45px,6.4vw,110px) clamp(22px,5.2vw,90px) clamp(75px,10vw,140px)!important;margin-inline:auto!important;display:grid;grid-template-columns:.86fr 1.14fr;align-items:center;min-height:min(820px,82svh);isolation:isolate}
- .opening-copy{position:relative;z-index:2}
- h1{color:#f2eddb;font:400 clamp(76px,10.9vw,164px)/.75 ETBook,Georgia,serif;letter-spacing:-.085em;margin:0 0 27px}
- h1 em{color:#ffcf70;font-weight:400}
- .opening p{color:#c7d4c9;font-size:clamp(.95rem,1.45vw,1.2rem);max-width:30ch;margin:0 0 21px;width:auto}
- .begin{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:48px;background:#ffcf70!important;color:#192522!important;font-weight:800;padding:0 14px}
- .begin:hover{background:#ffde9a!important}
- .table{position:relative;min-width:0;min-height:clamp(460px,45vw,660px);isolation:isolate;display:grid;place-items:center}
- .table:before{content:'';position:absolute;inset:-17% -14% -19% -27%;z-index:-2;background:radial-gradient(ellipse 53% 48% at 45% 43%,#75978557,transparent 98%);pointer-events:none}
- .featured{display:block;position:relative;z-index:2;width:min(76%,505px);transform:rotate(-7deg) translateX(-7%);box-shadow:0 30px 85px #050a0570,0 5px 14px #05080586;background:#e1e8d9;color:#182521!important;padding:clamp(6px,1.35vw,18px) clamp(6px,1.35vw,18px) 0}
- .study-print{background:#e1e8d9;min-height:130px;}
- .plate-caption{min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 2px;font-weight:730;font-size:.85rem}
- .under-study{display:block;position:absolute;right:1%;bottom:2%;z-index:1;width:min(43%,265px);transform:rotate(13deg);background:#e9bf61;box-shadow:0 12px 44px #060a086b;padding:8px 8px 15px}
- .featured:hover .plate-caption,.under-study:focus-visible {text-decoration:underline;text-underline-offset:.25em}
- .workbench{background:#eeeadc;color:var(--ink);padding:clamp(45px,6vw,91px) clamp(20px,6vw,100px) clamp(45px,8vw,106px)!important}
+ .workbench,.after-hours{margin:0!important;}
+ .workbench{background:#fcfcf5;color:var(--ink);padding:clamp(31px,5vw,78px) clamp(20px,6vw,100px) clamp(45px,8vw,106px)!important}
  .collection-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;max-width:1370px;margin:auto}
  .workbench h2,.after-hours h2{color:inherit;margin:0;font:400 clamp(47px,6.9vw,108px)/.82 ETBook,Georgia,serif;letter-spacing:-.07em}
- .workbench h2 span{color:#875216}
+ .workbench h2{font:900 clamp(47px,6.9vw,104px)/.86 Arial,'Segoe UI',sans-serif;letter-spacing:-.098em}
  form{display:grid;gap:6px;font-size:.78rem}
  form label{font-weight:800}
  .search-field{display:flex;gap:0}
@@ -141,14 +111,6 @@
  .room-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:26px clamp(20px,6vw,100px);color:#d8e1d5}
  .room-footer nav{display:flex;flex-wrap:wrap;gap:1rem}
  @media(max-width:750px){
-  .opening{grid-template-columns:1fr;gap:9px;min-height:0;padding:36px 21px 61px!important}
-  .opening-copy{padding-left:4px}
-  h1{font-size:clamp(62px,15.9vw,108px);margin-bottom:15px}
-  .opening p{margin-bottom:14px;font-size:.89rem;max-width:34ch}
-  .table{min-height:0;display:grid;padding-top:16px}
-  .featured{width:min(72%,346px);transform:translateX(-9%) rotate(-7deg)}
-  .under-study{width:min(41%,197px);bottom:-4%;right:2%}
-  .plate-caption{min-height:31px;font-size:.77rem}
   .collection-heading{align-items:start;flex-direction:column}
   .workbench .search-field{width:min(89vw,340px)}
   input[type=search]{width:100%}
@@ -156,5 +118,5 @@
   .prints{grid-template-columns:repeat(2,minmax(0,1fr))}
   .after-hours{align-items:flex-start;flex-direction:column}
  }
- @media(prefers-reduced-motion:no-preference){.featured,.under-study{transition:transform .22s ease}.featured:hover{transform:rotate(-4deg) translateX(-7%)}.under-study:hover{transform:rotate(10deg) translateY(-5px)}}
+ @media(prefers-reduced-motion:reduce){:global(html:has(.workroom)){scroll-behavior:auto!important}}
 </style>

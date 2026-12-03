@@ -13,11 +13,11 @@ try {
   const go=async path=>assert.equal((await p.goto(new URL(path,base).href)).status(),200);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
   await go('/');
-  await p.evaluate(()=>document.fonts.ready);await p.locator('.study-print img').evaluate(i=>i.decode());
+  await p.evaluate(()=>document.fonts.ready);await p.locator('[data-ink-window] img').evaluate(i=>i.decode());
   const watch=await p.getByRole('link',{name:'Watch Rox'}).boundingBox();assert.ok(watch.y+watch.height<844);
   assert.ok(await p.getByRole('link',{name:'Work',exact:true}).isVisible());await fit();
   if(output)await p.screenshot({path:output+'/workroom-home-'+width+'.png'});
-  await p.getByRole('link',{name:'Open the first drawing'}).click();
+  await p.locator('.print').filter({hasText:'Lunch study'}).click();
   await p.waitForURL('**/work/lunch-study');
   await p.getByRole('heading',{name:'Lunch study'}).waitFor();
   await p.locator('.plate img').evaluate(i=>i.decode());await fit();
@@ -36,6 +36,7 @@ try {
   assert.ok(await p.locator('.detail.comic').count());await p.locator('.plate img').evaluate(i=>i.decode());
   await go('/?type=process#works');assert.equal(await p.locator('.print').count(),2);
   await p.getByRole('link',{name:/Sacrificing OC/}).click();
+  await p.waitForURL('**/work/oc-speedpaint');
   assert.equal(await p.getByRole('link',{name:/Watch the speedpaint/}).getAttribute('href'),'https://www.youtube.com/shorts/b7XiIjwA2pU');
   await go('/#works');await p.getByRole('searchbox',{name:'Find a piece'}).fill('Roxxanne character sheet');
   await p.getByRole('button',{name:'Search'}).click();await p.waitForURL('**/?q=*#works');await p.waitForFunction(()=>document.querySelectorAll('.print').length===1);assert.equal(await p.locator('.print').count(),1);
@@ -46,7 +47,7 @@ try {
  await ctx.route('**/*',r=>new URL(r.request().url()).origin===base.origin?r.continue():r.abort());
  const p=await ctx.newPage();p.setDefaultTimeout(9000);assert.equal((await p.goto(base.href)).status(),200);
  await p.getByRole('navigation',{name:'Type of work'}).getByRole('link',{name:'Comics'}).click();
- assert.equal(await p.locator('.print').count(),1);await p.locator('.print').press('Enter');await p.waitForURL('**/work/paper-comic');
+ await p.waitForURL('**/?type=comics#works');await p.locator('.print').waitFor();assert.equal(await p.locator('.print').count(),1);await p.locator('.print').press('Enter');await p.waitForURL('**/work/paper-comic');
  assert.ok(await p.getByRole('link',{name:/Open original comic/}).isVisible());assert.equal(await p.getByRole('button',{name:/save/i}).count(),0);
  console.log('No JavaScript: category, detail and original artwork work without JS');await ctx.close();
 }finally{await b.close();}
