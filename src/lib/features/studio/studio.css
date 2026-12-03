@@ -1,0 +1,163 @@
+/*
+ * Raking Light on Ruled Paper — RoxPage Studio Design System
+ *
+ * Grounded directly in Rox's physical character sheet & manhwa pacing:
+ * - Nocturnal slate-indigo studio surround & angled gutters (--rox-night)
+ * - Warm lamp-struck ivory drawing paper (--rox-sheet) & beveled relief (--rox-sheet-shade)
+ * - Single asymmetric vermilion left margin spine (--rox-margin) & cerulean ruling (--rox-rule)
+ * - Warm raking desk-lamp gold (--rox-lamp) & functional canary bookmark tab (--rox-tab)
+ */
+
+:root {
+	--rox-night: #0d131f;
+	--rox-night-raised: #141d2e;
+	--rox-night-edge: #233149;
+	--rox-sheet: #f7f1e3;
+	--rox-sheet-warm: #f2e8d4;
+	--rox-sheet-shade: #e4d9c3;
+	--rox-ink: #151d2b;
+	--rox-ink-soft: #414f66;
+	--rox-ink-faint: #627089;
+	--rox-ivory-text: #f5ede0;
+	--rox-ivory-muted: #c5cfdf;
+	--rox-lamp: #ebbd6b;
+	--rox-lamp-bright: #f6dca6;
+	--rox-margin: #d84348;
+	--rox-rule: #3b96dd;
+	--rox-cerulean: #1968c8;
+	--rox-tab: #f4da5e;
+	--rox-tab-ink: #1c1808;
+
+	--rox-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--rox-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--rox-spine-offset: clamp(18px, 5.2vw, 78px);
+
+	--rox-font-display: 'ETBook', Georgia, serif;
+	--rox-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Isolate studio routes from global tufte.css & legacy app.css body/section overrides */
+body:has(.rox-studio) {
+	background-color: var(--rox-night) !important;
+	color: var(--rox-ivory-text) !important;
+	overflow-x: clip !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html:has(.rox-studio),
+	body:has(.rox-studio) {
+		scroll-behavior: auto !important;
+	}
+}
+
+.rox-studio {
+	background-color: var(--rox-night);
+	color: var(--rox-ivory-text);
+	font-family: var(--rox-font-sans);
+	font-size: 1rem;
+	line-height: 1.55;
+	min-height: 100svh;
+	position: relative;
+	isolation: isolate;
+}
+
+/* Defuse global section/paragraph/link rules from tufte.css & app.css inside .rox-studio */
+.rox-studio :where(section, article, header, footer, figure, figcaption, blockquote, p, ul, ol, dl, hr) {
+	width: auto !important;
+	max-width: none !important;
+	margin-inline: 0 !important;
+	float: none;
+	clear: none;
+}
+
+.rox-studio section {
+	padding: 0 !important;
+}
+
+.rox-studio a {
+	color: inherit;
+	text-decoration: none;
+	background-image: none !important;
+	text-shadow: none !important;
+}
+
+.rox-studio :where(a, button, input, select, textarea, [tabindex='-1']):focus-visible {
+	outline: 2px solid var(--rox-lamp);
+	outline-offset: 3px;
+}
+
+.rox-studio .ruled-surface :where(a, button, input, select, textarea):focus-visible {
+	outline: 2px solid var(--rox-cerulean);
+	outline-offset: 3px;
+}
+
+.rox-studio [tabindex='-1']:focus:not(:focus-visible) {
+	outline: none;
+}
+
+/*
+ * Signature Paper Surface:
+ * Warm raking-lit ivory sheet carrying Rox's single asymmetric vermilion margin rule
+ * and subtle cerulean construction hairlines near the spine.
+ */
+.ruled-surface {
+	position: relative;
+	background:
+		radial-gradient(120% 90% at 14% 0%, rgba(255, 251, 240, 0.78) 0%, rgba(247, 241, 227, 0) 64%),
+		linear-gradient(180deg, var(--rox-sheet) 0%, var(--rox-sheet-warm) 100%);
+	color: var(--rox-ink);
+}
+
+.ruled-surface::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: var(--rox-spine-offset);
+	width: 1.5px;
+	background: linear-gradient(
+		180deg,
+		rgba(216, 67, 72, 0.72) 0%,
+		rgba(216, 67, 72, 0.48) 55%,
+		rgba(216, 67, 72, 0.68) 100%
+	);
+	pointer-events: none;
+	z-index: 1;
+}
+
+/* Canary Saved Bookmark Flag (from Rox's sticky-note index tabs) */
+.rox-save-flag {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.18rem 0.52rem;
+	background: var(--rox-tab);
+	color: var(--rox-tab-ink);
+	font-family: var(--rox-font-sans);
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	box-shadow: 0 2px 6px rgba(13, 19, 31, 0.18);
+}
+
+/* Shared-Element View Transition for Artwork Plate Morphing */
+@media (prefers-reduced-motion: no-preference) {
+	::view-transition-group(active-work-plate) {
+		animation-duration: 280ms;
+		animation-timing-function: var(--rox-ease-out);
+	}
+
+	::view-transition-old(active-work-plate),
+	::view-transition-new(active-work-plate) {
+		height: 100%;
+		object-fit: contain;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+	}
+}

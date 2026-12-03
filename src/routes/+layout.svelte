@@ -6,6 +6,7 @@
 	import { get } from 'svelte/store';
 	import '../tufte.css';
 	import '../app.css';
+	import '$lib/features/studio/studio.css';
 	import favicon from '$lib/assets/favicon.jpeg';
 	import BrushCursor from '$lib/decor/BrushCursor.svelte';
 	import { registerServiceWorker } from '$lib/utils/sw-registration';
@@ -82,7 +83,11 @@
 
 	// Deferred decorative components state
 	let openingVisible = $state(true);
-	const studioRoute = $derived(page.url.pathname === '/' || page.url.pathname.startsWith('/work/'));
+	const studioRoute = $derived(
+		page.url.pathname === '/' ||
+			page.url.pathname.startsWith('/work/') ||
+			['/gallery', '/lore', '/links', '/schedule'].includes(page.url.pathname)
+	);
 	const clearFolio = $derived(['/gallery', '/lore', '/links', '/schedule'].includes(page.url.pathname));
 	const clearOpening = $derived(page.url.pathname === '/archive' && openingVisible);
 
@@ -222,7 +227,7 @@
 		};
 	});
 
-	// Close context menu on route change
+	// Close context menu on route change and coordinate accessible View Transitions
 	onNavigate((navigation) => {
 		closeContextMenu();
 		if (!browser) return;
@@ -237,7 +242,7 @@
 		if (isScheduleCrossfade) {
 			document.documentElement.dataset.skipReveal = '1';
 		}
-		
+
 		return new Promise((resolve) => {
 			const transition = document.startViewTransition(async () => {
 				resolve();
@@ -247,6 +252,11 @@
 			transition.finished.finally(() => {
 				if (isScheduleCrossfade) {
 					delete document.documentElement.dataset.skipReveal;
+				}
+				// Route focus on work plate drill-down so keyboard/screen-reader users land in context
+				if (toPath?.startsWith('/work/')) {
+					const heading = document.querySelector<HTMLElement>('[data-plate-heading]');
+					heading?.focus({ preventScroll: true });
 				}
 			});
 		});
