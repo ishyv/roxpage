@@ -13,8 +13,8 @@
 <SectionPageLayout
   title="Lore"
   sectionId="lore-page"
-  viewTransitionName="section-lore"
+  subtitle="Chapters from the Reading Corner."
   description="The reading corner - chapters of Rox's story."
 >
-  <Lore loreCards={data?.loreCards ?? []} />
+  <Lore class="folio-lore" loreCards={data?.loreCards ?? []} />
 </SectionPageLayout>

@@ -608,7 +608,7 @@
 		height: 100vh;
 		width: 26vw;
 		max-width: 220px;
-		pointer-events: auto;
+		pointer-events: none;
 		user-select: none;
 		z-index: 5;
 		display: none;
@@ -642,6 +642,7 @@
 		transform-box: fill-box;
 		transform-origin: center center;
 		cursor: pointer;
+		pointer-events: visiblePainted;
 		transform: translate(var(--tx, 0), var(--ty, 0)) rotate(var(--rot, 0deg)) scale(1.3);
 		transition: filter 0.2s ease;
 	}

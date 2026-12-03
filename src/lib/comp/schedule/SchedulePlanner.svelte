@@ -64,7 +64,7 @@
       { dayLabel: 'Sunday', dateLabel: '—', slots: [{ title: DEFAULT_DAY_TITLE, time: '', type: 'off' }] },
     ],
     approxSpawnText = '',
-    accuracyRate = 0.69,
+    accuracyRate,
     timezone = 'GMT+8',
     categories = [],
     updatedAtISO = '',
@@ -125,7 +125,7 @@
     return category?.name ?? type;
   }
 
-  const accuracyPercent = $derived(Math.round((accuracyRate ?? 0.75) * 100));
+  const accuracyPercent = $derived(accuracyRate == null ? null : Math.round(accuracyRate * 100));
 
   // Split schedule into left (Mon-Wed) and right (Thu-Sun) pages
   const leftPageDays = $derived(schedule.slice(0, 3));
@@ -162,7 +162,8 @@
   const updatedLabel = $derived.by(() => {
     if (!updatedAtISO) return '';
     const d = new Date(updatedAtISO);
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    if (!Number.isFinite(d.getTime())) return '';
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   });
 </script>
 
@@ -171,15 +172,17 @@
   <div class="planner-header" use:reveal={{ delay: 100 }}>
     <div class="header-top">
       <div class="header-title-group">
-        <h1 class="planner-title font-serif">Weekly Planner</h1>
+        <h2 class="planner-title font-serif">Weekly Planner</h2>
         {#if approxSpawnText}
           <span class="spawn-text font-sans">{approxSpawnText}</span>
         {/if}
       </div>
       <div class="header-meta font-sans">
         <span class="meta-tz">{timezone}</span>
-        <span class="meta-sep">·</span>
-        <span class="meta-accuracy">{accuracyPercent}% accuracy</span>
+        {#if accuracyPercent !== null}
+          <span class="meta-sep" aria-hidden="true">·</span>
+          <span class="meta-accuracy">{accuracyPercent}% accuracy</span>
+        {/if}
       </div>
     </div>
 
@@ -199,7 +202,7 @@
         <div class="spine-shadow-left"></div>
         <div class="spine-gutter"></div>
         <div class="spine-rings">
-          {#each Array(6) as _}
+          {#each Array(6) as _, i (i)}
             <div class="spine-ring"></div>
           {/each}
         </div>
@@ -216,7 +219,7 @@
         <div class="washi-accent washi-left" aria-hidden="true"></div>
 
         <div class="page-days">
-          {#each leftPageDays as day, i}
+          {#each leftPageDays as day, i (day.dayLabel)}
             {@const isOff = day.slots.every(s => s.type === 'off')}
             <div
               class="day-entry"
@@ -239,7 +242,7 @@
               </div>
 
               <div class="day-slots">
-                {#each day.slots as slot}
+                {#each day.slots as slot, slotIndex (slotIndex)}
                   {#if slot.type === 'off'}
                     <div class="slot slot-off">
                       <span class="slot-off-text font-sans">{slot.title}</span>
@@ -256,7 +259,7 @@
                           {#if slot.type && slot.type !== 'off'}
                             <span
                               class="slot-type-stamp font-sans"
-                              style="color: {getCategoryColor(slot.type)};"
+                              style:color={className === 'folio-planner' ? undefined : getCategoryColor(slot.type)}
                             >{getCategoryName(slot.type)}</span>
                           {/if}
                         </div>
@@ -280,7 +283,7 @@
         <div class="page-margin-line" aria-hidden="true"></div>
 
         <div class="page-days">
-          {#each rightPageDays as day, i}
+          {#each rightPageDays as day, i (day.dayLabel)}
             {@const dayIndex = i + 3}
             {@const isOff = day.slots.every(s => s.type === 'off')}
             <div
@@ -304,7 +307,7 @@
               </div>
 
               <div class="day-slots">
-                {#each day.slots as slot}
+                {#each day.slots as slot, slotIndex (slotIndex)}
                   {#if slot.type === 'off'}
                     <div class="slot slot-off">
                       <span class="slot-off-text font-sans">{slot.title}</span>
@@ -321,7 +324,7 @@
                           {#if slot.type && slot.type !== 'off'}
                             <span
                               class="slot-type-stamp font-sans"
-                              style="color: {getCategoryColor(slot.type)};"
+                              style:color={className === 'folio-planner' ? undefined : getCategoryColor(slot.type)}
                             >{getCategoryName(slot.type)}</span>
                           {/if}
                         </div>
@@ -344,7 +347,7 @@
 
         <!-- Color swatches margin doodle -->
         <div class="margin-swatches" aria-hidden="true">
-          {#each strokeColors.slice(0, 3) as color}
+          {#each strokeColors.slice(0, 3) as color, i (i)}
             <div class="swatch-dot" style="background: {color};"></div>
           {/each}
         </div>
@@ -369,7 +372,7 @@
   <div class="planner-bottom" use:reveal={{ delay: 600 }}>
     {#if legendCategories.length > 0}
       <div class="schedule-legend">
-        {#each legendCategories as category}
+        {#each legendCategories as category (category.key)}
           <ScheduleLegendTag
             categoryKey={category.key}
             name={category.name}
@@ -1085,4 +1088,34 @@
       font-size: 1.8rem;
     }
   }
+
+  .schedule-planner:global(.folio-planner) { padding-inline: 0; }
+  .schedule-planner:global(.folio-planner) .planner-header { margin-block-end: 1.1rem; }
+  .schedule-planner:global(.folio-planner) .planner-title { color: #151c30; }
+  .schedule-planner:global(.folio-planner) .planner-title::after { display: none; }
+  .schedule-planner:global(.folio-planner) .planner-spread {
+    background: #151c30; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .schedule-planner:global(.folio-planner) .planner-page {
+    min-width: 0; color: #151c30; background: #faf3e6; border: 0; border-radius: 0; box-shadow: none;
+  }
+  .schedule-planner:global(.folio-planner) :is(.planner-spine, .page-texture, .page-margin-line, .page-ruled-lines, .page-curl, .washi-accent, .margin-swatches, .brush-underline) { display: none; }
+  .schedule-planner:global(.folio-planner) .day-entry { min-height: auto; padding-block: 0.65rem; border-top: 1px solid #564b4947; }
+  .schedule-planner:global(.folio-planner) .day-label { color: #151c30; }
+  .schedule-planner:global(.folio-planner) .slot-title { overflow-wrap: anywhere; }
+  @media (max-width: 767px) {
+    .schedule-planner:global(.folio-planner) .planner-page { padding: 0.55rem 1rem; }
+  }
+  .schedule-planner:global(.folio-planner) :is(.meta-tz, .meta-accuracy, .spawn-text, .slot-off-text, .slot-time-pill, .slot-type-stamp, .footer-updated, .handwritten-note) { color: #564b49; }
+  .schedule-planner:global(.folio-planner) .calendar-tab {
+    position: static; min-height: 44px; margin-block-start: 1rem; background: #151c30;
+    color: #f0e8d8; border: 1px solid #151c30; border-radius: 0; box-shadow: none; transform: none;
+  }
+  .schedule-planner:global(.folio-planner) .calendar-tab:hover { background: #f0e8d8; color: #151c30; }
+  .schedule-planner:global(.folio-planner) .calendar-tab:focus-visible { outline-color: #151c30; }
+  .schedule-planner:global(.folio-planner) .calendar-tab-text { color: inherit; }
+  .schedule-planner:global(.folio-planner) .calendar-tab-icon { display: none; }
+  .schedule-planner:global(.folio-planner) .footer-updated { font-size: 0.8rem; }
+  .schedule-planner:global(.folio-planner) :global(.week-nav-btn) { min-height: 44px; min-width: 44px; justify-content: center; }
+  .schedule-planner:global(.folio-planner) :global(.week-nav-spacer) { width: 44px; }
 </style>

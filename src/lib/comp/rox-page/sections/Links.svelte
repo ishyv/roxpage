@@ -77,6 +77,33 @@
   ];
 </script>
 
+{#if className === 'folio-links'}
+  <section id="links" class="link-folio" aria-label="Find Me Here" style="view-transition-name: section-links">
+    <div class="link-index" data-cursor-tool>
+      <p class="folio-kicker">Find me here</p>
+      <ul aria-label="Rox’s channels">
+        {#each [
+          { label: 'Twitch', action: 'Watch live', url: twitchArtifact.url },
+          { label: 'YouTube', action: 'Browse uploads', url: 'https://www.youtube.com/@RoxxanneXP' },
+          { label: 'Discord', action: 'Join the community', url: secondaryArtifacts[0].url },
+          { label: 'Ko-fi', action: 'Support Rox', url: secondaryArtifacts[1].url },
+          { label: 'X / Twitter', action: 'Follow updates', url: twitterUrl },
+          { label: 'Bluesky', action: 'Follow updates', url: blueskyUrl }
+        ] as destination (destination.label)}
+          <li><a href={destination.url}><span>{destination.label}</span><small>{destination.action} <span aria-hidden="true">↗</span></small></a></li>
+        {/each}
+      </ul>
+      <p class="folio-aside">stalk responsibly ♡</p>
+    </div>
+    <div class="link-screen">
+      <p class="folio-kicker">Latest upload</p>
+      <YouTubePolaroid
+        videoId={ytData.videoId} title={ytData.title} publishedAt={ytData.publishedAt}
+        thumbnail={ytData.thumbnail} error={ytData.error}
+      />
+    </div>
+  </section>
+{:else}
 <section id="links" class="links-section {className}" style="view-transition-name: section-links">
   <!-- Section decor background layer -->
   <SectionDecor variant="links" />
@@ -128,7 +155,7 @@
 
         <!-- Secondary row: Discord + Ko-fi + Rivalry -->
         <div class="cluster-row secondary-row">
-          {#each secondaryArtifacts as artifact, i}
+          {#each secondaryArtifacts as artifact, i (artifact.label)}
             <div 
               class="artifact-slot slot-small"
               use:reveal={{ delay: 400 + (i * 100), scale: 0.9 }}
@@ -165,6 +192,8 @@
     <MarginNote text="stalk responsibly ♡" position="bottom-right" delay={700} />
   </div>
 </section>
+
+{/if}
 
 <style>
   .links-section {
@@ -395,4 +424,25 @@
       transform: none;
     }
   }
+
+  .link-folio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: start; gap: clamp(2rem, 7vw, 7rem); padding: 0 !important; }
+  .link-index { min-width: 0; }
+  .link-index ul { margin: 0; padding: 0; list-style: none; width: auto; border-block-end: 1px solid #564b4947; }
+  .link-index li { margin: 0; border-block-start: 1px solid #564b4947; }
+  .link-index a {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 60px; gap: 0.75rem;
+    color: #151c30; padding: 0 0.5rem; text-shadow: none; background-image: none; text-decoration: none;
+    font: 400 clamp(1.3rem, 3.3vw, 2.25rem)/1.15 ETBook, Georgia, serif;
+  }
+  .link-index a:hover, .link-index a:focus-visible { background: #faf3e6; text-decoration: underline; text-underline-offset: 0.2em; }
+  .link-index a:focus-visible { outline: 2px solid #151c30; outline-offset: 2px; }
+  .link-index small { color: #564b49; font: 500 0.8rem/1.4 system-ui, sans-serif; text-align: end; }
+  .folio-kicker { margin: 0 0 0.85rem; width: auto; color: #564b49; font: 650 0.75rem/1.35 system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
+  .folio-aside { margin: 1rem 0 0; color: #564b49; width: auto; font: italic 1.1rem/1.35 ETBook, Georgia, serif; }
+  .link-screen { min-width: 0; padding: clamp(0.85rem, 2.2vw, 2rem); background: #151c30; color: #f0e8d8; }
+  .link-screen .folio-kicker { color: #f0e8d8; }
+  .link-screen :global(.yt-polaroid-wrapper) { display: block; }
+  .link-screen :global(.yt-polaroid) { transform: none !important; width: 100%; box-sizing: border-box; border-radius: 0; box-shadow: none; background: #faf3e6; }
+  .link-screen :global(:is(.polaroid-grain, .polaroid-tape)) { display: none; }
+  @media (max-width: 740px) { .link-folio { grid-template-columns: minmax(0, 1fr); } }
 </style>

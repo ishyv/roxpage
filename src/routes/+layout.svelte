@@ -82,6 +82,7 @@
 
 	// Deferred decorative components state
 	let openingVisible = $state(true);
+	const clearFolio = $derived(['/gallery', '/lore', '/links', '/schedule'].includes(page.url.pathname));
 	const clearOpening = $derived(page.url.pathname === '/' && openingVisible);
 
 	$effect(() => {
@@ -224,7 +225,7 @@
 	onNavigate((navigation) => {
 		closeContextMenu();
 		if (!browser) return;
-		if (!document.startViewTransition) return;
+		if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 		const fromPath = navigation.from?.url.pathname;
 		const toPath = navigation.to?.url.pathname;
@@ -274,13 +275,13 @@
 		{#if showBackgroundAtmosphere && !clearOpening}
 			<BackgroundAtmosphere />
 		{/if}
-		{#if !clearOpening && page.url.pathname !== '/gallery'}
+		{#if !clearOpening && !clearFolio}
 			<LightSweep intensity="medium" warmth="warm" durationMs={14000} />
 		{/if}
 		{#if showToolRack && !clearOpening}
 			<ToolRack />
 		{/if}
-		{#if !clearOpening && page.url.pathname !== '/gallery'}
+		{#if !clearOpening && !clearFolio}
 			<PaperGrainOverlay opacity={0.25} />
 		{/if}
 		{#if showPageTurnOverlay}

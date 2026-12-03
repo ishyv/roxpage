@@ -29,18 +29,12 @@
   }
 
   let {
-    title = "The <strike>Reading</strike> Corner",
+    title = undefined,
     loreCards = [],
     class: className = "",
   }: Props = $props();
 
-  // Local state so edits can update UI immediately without a page reload
-  let cards = $state<LoreCard[]>([]);
-
-  // Keep local state in sync when parent provides new data (e.g. navigation)
-  $effect(() => {
-    cards = loreCards;
-  });
+  let cards = $derived(loreCards);
 
   // Merge DB cards with fixed themes
   let chapters = $derived(
@@ -164,12 +158,12 @@
 
 <section id="lore" class="lore-section {className}" style="view-transition-name: section-lore">
   <!-- Section decor background layer -->
-  <SectionDecor variant="lore" />
+  {#if className !== 'folio-lore'}<SectionDecor variant="lore" />{/if}
 
   <div class="lore-container">
     <div class="lore-header" use:reveal={{ delay: 100 }}>
       <h2 class="lore-title font-serif">
-        {@html title}
+        {#if title}{title}{:else}The <s>Reading</s> Corner{/if}
         <SketchLine mode="underline" delay={200} color="var(--color-ink-muted)" />
       </h2>
       <p class="lore-subtitle font-sans">If you think about it hard enough reading it's also a form of drawing.</p>
@@ -179,8 +173,9 @@
     <div class="sketchbook-layout" use:reveal={{ delay: 200, y: 15 }}>
       <!-- Vertical tabs on the left -->
       <div class="chapter-tabs" data-cursor-tool role="tablist" aria-label="Story chapters">
-        {#each chapters as chapter, i}
+        {#each chapters as chapter, i (chapter.key)}
           <button
+            id="chapter-tab-{i}"
             class="chapter-tab"
             class:active={openChapter === i}
             style="--tab-color: {chapter.theme.color}"
@@ -199,7 +194,7 @@
 
       <!-- Content panel on the right -->
       <div class="chapter-panels">
-        {#each chapters as chapter, i}
+        {#each chapters as chapter, i (chapter.key)}
           <div
             id="chapter-panel-{i}"
             class="chapter-panel"
@@ -846,5 +841,40 @@
   .edit-btn-cancel:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  .lore-section:global(.folio-lore) { padding: 0 !important; background: transparent; }
+  .lore-section:global(.folio-lore) .lore-container { width: 100%; max-width: none; margin: 0; padding: 0; }
+  .lore-section:global(.folio-lore) .lore-header { text-align: left; margin-bottom: 1.7rem; }
+  .lore-section:global(.folio-lore) .lore-title { font: 400 clamp(2rem, 5vw, 4rem)/1 ETBook, Georgia, serif; color: #151c30; }
+  .lore-section:global(.folio-lore) .lore-subtitle { margin: 0.55rem 0 0; color: #564b49; }
+  .lore-section:global(.folio-lore) .sketchbook-layout { align-items: start; gap: clamp(0.8rem, 4vw, 3.2rem); min-height: 0; }
+  .lore-section:global(.folio-lore) .chapter-tabs { gap: 0; }
+  .lore-section:global(.folio-lore) .chapter-tab {
+    color: #151c30; border: 0; border-block-start: 1px solid #564b4947; border-radius: 0;
+    min-height: 52px; margin: 0; padding: 0.65rem 0.85rem; background: transparent; box-shadow: none;
+  }
+  .lore-section:global(.folio-lore) .chapter-tab::after { display: none; }
+  .lore-section:global(.folio-lore) .tab-number { color: #564b49; }
+  .lore-section:global(.folio-lore) .chapter-tab.active { color: #f0e8d8; background: #151c30; }
+  .lore-section:global(.folio-lore) .chapter-tab.active :is(.tab-number, .tab-title) { color: #f0e8d8; }
+  .lore-section:global(.folio-lore) .chapter-tab:focus-visible { outline-color: #151c30; }
+  .lore-section:global(.folio-lore) .panel-paper, .lore-section:global(.folio-lore) .empty-panel {
+    border: 1px solid #564b4947; border-radius: 0; background: #faf3e6; box-shadow: 0 5px 0 #dfd2bf;
+  }
+  .lore-section:global(.folio-lore) :is(.paper-lines, .paper-margin, .chapter-flourish) { display: none; }
+  .lore-section:global(.folio-lore) .panel-content { padding: clamp(1.2rem, 5vw, 3.4rem); }
+  .lore-section:global(.folio-lore) .chapter-text {
+    max-width: 65ch; width: auto; color: #151c30; font: 400 clamp(1.12rem, 2vw, 1.35rem)/1.62 ETBook, Georgia, serif;
+    overflow-wrap: anywhere;
+  }
+  .lore-section:global(.folio-lore) .sketchbook-layout { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+  .lore-section:global(.folio-lore) .chapter-tabs { background: transparent; border: 0; width: clamp(9rem, 17vw, 14rem); }
+  .lore-section:global(.folio-lore) .chapter-panels { align-self: stretch; min-width: 0; }
+  .lore-section:global(.folio-lore) .chapter-panel { display: none; position: static; opacity: 1; transform: none; transition: none; }
+  .lore-section:global(.folio-lore) .chapter-panel.active { display: block; }
+  .lore-section:global(.folio-lore) .chapter-panel .panel-paper { box-sizing: border-box; height: auto; min-height: 250px; padding: 0; }
+  @media (max-width: 767px) {
+    .lore-section:global(.folio-lore) .chapter-tabs { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

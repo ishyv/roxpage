@@ -11,8 +11,8 @@
 <SectionPageLayout
   title="Links"
   sectionId="links-page"
-  viewTransitionName="section-links"
+  subtitle="Watch, follow, or find the community."
   description="Find Rox on social media - Twitch, YouTube, Twitter, Discord and more."
 >
-  <Links />
+  <Links class="folio-links" />
 </SectionPageLayout>
