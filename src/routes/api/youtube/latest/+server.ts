@@ -1,4 +1,5 @@
 import { json } from '@sveltejs/kit';
+import { parseLatestUpload } from '$lib/server/latest-upload';
 import type { RequestHandler } from './$types';
 
 /**
@@ -42,59 +43,6 @@ const ERROR_RESPONSE: YouTubeLatest = {
 	error: true
 };
 
-/**
- * Extract text content between XML tags via regex.
- * Handles both <tag>text</tag> and <tag><![CDATA[text]]></tag>
- */
-function extractTag(xml: string, tag: string): string | null {
-	// Try CDATA first
-	const cdataRe = new RegExp(`<${tag}[^>]*>\\s*<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>\\s*</${tag}>`, 'i');
-	const cdataMatch = xml.match(cdataRe);
-	if (cdataMatch) return cdataMatch[1].trim();
-
-	// Plain text content
-	const re = new RegExp(`<${tag}[^>]*>([^<]*)</${tag}>`, 'i');
-	const match = xml.match(re);
-	return match ? match[1].trim() : null;
-}
-
-/**
- * Extract an attribute value from the first occurrence of a tag.
- */
-function extractAttr(xml: string, tag: string, attr: string): string | null {
-	const re = new RegExp(`<${tag}[^>]*\\s${attr}=["']([^"']*)["']`, 'i');
-	const match = xml.match(re);
-	return match ? match[1] : null;
-}
-
-function parseAtomFeed(xml: string): YouTubeLatest {
-	// Channel title is the first <title> under <feed> (before any <entry>)
-	const feedPart = xml.split('<entry')[0] || '';
-	const channelTitle = extractTag(feedPart, 'title');
-
-	// Get first <entry> block
-	const entryMatch = xml.match(/<entry>([\s\S]*?)<\/entry>/i);
-	if (!entryMatch) {
-		return { ...ERROR_RESPONSE, channelTitle };
-	}
-
-	const entry = entryMatch[1];
-
-	const videoId = extractTag(entry, 'yt:videoId');
-	const title = extractTag(entry, 'title');
-	const publishedAt = extractTag(entry, 'published');
-	const url = extractAttr(entry, 'link', 'href');
-
-	// Derive thumbnail from videoId — no extra fetch needed
-	const thumbnail = videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
-
-	if (!videoId) {
-		return { ...ERROR_RESPONSE, channelTitle };
-	}
-
-	return { videoId, title, url, publishedAt, thumbnail, channelTitle };
-}
-
 export const GET: RequestHandler = async () => {
 	const channelId = (process.env.YOUTUBE_CHANNEL_ID || '').trim();
 
@@ -121,7 +69,7 @@ export const GET: RequestHandler = async () => {
 		}
 
 		const xml = await response.text();
-		const data = parseAtomFeed(xml);
+		const data = parseLatestUpload(xml) ?? ERROR_RESPONSE;
 
 		// Update memory cache
 		memoryCache = { data, fetchedAt: Date.now() };

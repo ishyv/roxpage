@@ -81,6 +81,21 @@
 	});
 
 	// Deferred decorative components state
+	let openingVisible = $state(true);
+	const clearOpening = $derived(page.url.pathname === '/' && openingVisible);
+
+	$effect(() => {
+		if (page.url.pathname !== '/') return;
+		openingVisible = true;
+		const hero = document.getElementById('hero');
+		if (!hero || typeof IntersectionObserver === 'undefined') return;
+		const observer = new IntersectionObserver(([entry]) => {
+			openingVisible = entry.isIntersecting;
+		});
+		observer.observe(hero);
+		return () => observer.disconnect();
+	});
+
 	let showBackgroundAtmosphere = $state(false);
 	let showPageTurnOverlay = $state(false);
 	let showToolRack = $state(false);
@@ -256,14 +271,18 @@
 		<!-- Scroll progress indicator -->
 		<ScrollProgressBar />
 
-		{#if showBackgroundAtmosphere}
+		{#if showBackgroundAtmosphere && !clearOpening}
 			<BackgroundAtmosphere />
 		{/if}
-		<LightSweep intensity="medium" warmth="warm" durationMs={14000} />
-		{#if showToolRack}
+		{#if !clearOpening}
+			<LightSweep intensity="medium" warmth="warm" durationMs={14000} />
+		{/if}
+		{#if showToolRack && !clearOpening}
 			<ToolRack />
 		{/if}
-		<PaperGrainOverlay opacity={0.25} />
+		{#if !clearOpening}
+			<PaperGrainOverlay opacity={0.25} />
+		{/if}
 		{#if showPageTurnOverlay}
 			<PageTurnOverlay />
 		{/if}
@@ -271,10 +290,10 @@
 		<!-- Primary navigation rail (handles all pages internally) -->
 		<IndexTabsRail />
 
-		{#if showPaintDrops}
+		{#if showPaintDrops && !clearOpening}
 			<PaintDrops />
 		{/if}
-		{#if showCursorTool}
+		{#if showCursorTool && !clearOpening}
 			<CursorTool />
 		{/if}
 

@@ -83,19 +83,11 @@
   });
 </script>
 
-<svelte:head>
-  <title>Rox | VTuber</title>
-  <meta
-    name="description"
-    content="Just your everyday Rox 🗒✂️, find me on Monday, Wednesday, and Thrusday around 9PM GMT+8 (69% accuracy rate)! tldr: bad gamer, bl fujo, weeb art, makes fun of the feet metrics, VODS are on YT cause region lock"
-  />
-</svelte:head>
-
 <div class="rox-page {className}">
   <main bind:this={sectionsContainer}>
-    <BookSpread>
-      <Hero />
+    <Hero />
 
+    <BookSpread>
       <div class="reveal-section">
         <About />
       </div>
