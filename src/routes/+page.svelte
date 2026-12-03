@@ -20,6 +20,7 @@
 	const sequence = $derived(buildStudioSequence(data.works));
 	const category = $derived(page.url.searchParams.get('type') ?? 'all');
 	const query = $derived(page.url.searchParams.get('q')?.trim().slice(0, 100) ?? '');
+	const isFiltered = $derived(category !== 'all' || Boolean(query));
 
 	let saved = $state<string[]>([]);
 	let hydrated = $state(false);
@@ -81,17 +82,21 @@
 	<WorkroomHeader />
 
 	<main>
-		<OpeningDesk
-			work={sequence.lead}
-			hasNextMovement={Boolean(sequence.studies.length || sequence.comic || sequence.process.length)}
-		/>
+		{#if !isFiltered}
+			<OpeningDesk
+				work={sequence.lead}
+				hasNextMovement={Boolean(
+					sequence.studies.length || sequence.comic || sequence.process.length
+				)}
+			/>
 
-		<StudioSequence
-			studies={sequence.studies}
-			comic={sequence.comic}
-			process={sequence.process}
-			{saved}
-		/>
+			<StudioSequence
+				studies={sequence.studies}
+				comic={sequence.comic}
+				process={sequence.process}
+				{saved}
+			/>
+		{/if}
 
 		<!-- Movement IV: Proportion-True Flat-File Collection Ledger (#works) -->
 		<section class="ruled-surface flat-file" id="works" aria-labelledby="workbench-title">
@@ -415,7 +420,9 @@
 	.print-image {
 		position: relative;
 		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
+		padding: 6px;
 		overflow: hidden;
 		background: #ffffff;
 		border-bottom: 1px solid rgba(59, 150, 221, 0.18);
@@ -447,19 +454,24 @@
 	.print-image :global(picture) {
 		width: 100%;
 		height: 100%;
+		min-height: 0;
 		display: grid;
 		place-items: center;
 		overflow: hidden;
 	}
 
 	.print-image :global(img) {
-		width: 100%;
-		height: 100%;
+		max-width: 100%;
+		max-height: 100%;
+		width: auto;
+		height: auto;
 		object-fit: contain;
 	}
 
 	.print.film .print-image :global(img) {
-		object-fit: cover;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
 	}
 
 	.print-caption {

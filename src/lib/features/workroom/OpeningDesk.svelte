@@ -16,21 +16,6 @@
 			<p class="lead-note">
 				Drawings, vertical comic strips, and late-night art streams from RoxxanneXP.
 			</p>
-			<div class="lead-actions">
-				{#if work}
-					<a
-						class="primary-action"
-						href={'/work/' + work.slug}
-						onpointerdown={() => activePlate.arm(work.slug, 'opening')}
-						onclick={() => activePlate.arm(work.slug, 'opening')}
-					>
-						Open {work.title.toLowerCase()} <span aria-hidden="true">↗</span>
-					</a>
-				{/if}
-				<a class="secondary-action" href={hasNextMovement ? '#studies' : '#works'}>
-					{hasNextMovement ? 'Follow the sequence' : 'Browse collection'} <span aria-hidden="true">↓</span>
-				</a>
-			</div>
 		</div>
 
 		{#if work}
@@ -45,13 +30,15 @@
 					onpointerdown={() => activePlate.arm(work.slug, 'opening')}
 					onclick={() => activePlate.arm(work.slug, 'opening')}
 				>
-					<span class="sheet-pin" aria-hidden="true">×</span>
-					<div class="sheet-art">
-						<WorkArt
-							{work}
-							priority
-							sizes="(max-width: 860px) 94vw, 58vw"
-						/>
+					<div class="lit-sheet-paper">
+						<span class="sheet-pin" aria-hidden="true">×</span>
+						<div class="sheet-art">
+							<WorkArt
+								{work}
+								priority
+								sizes="(max-width: 860px) 92vw, 58vw"
+							/>
+						</div>
 					</div>
 				</a>
 				<figcaption class="sheet-caption">
@@ -70,6 +57,22 @@
 				<p>Explore Rox’s recorded speedpaints, stream schedule, and channel links below.</p>
 			</div>
 		{/if}
+
+		<div class="lead-actions">
+			{#if work}
+				<a
+					class="primary-action"
+					href={'/work/' + work.slug}
+					onpointerdown={() => activePlate.arm(work.slug, 'opening')}
+					onclick={() => activePlate.arm(work.slug, 'opening')}
+				>
+					Open {work.title} <span aria-hidden="true">↗</span>
+				</a>
+			{/if}
+			<a class="secondary-action" href={hasNextMovement ? '#studies' : '#works'}>
+				{hasNextMovement ? 'Follow the sequence' : 'Browse collection'} <span aria-hidden="true">↓</span>
+			</a>
+		</div>
 	</div>
 
 	<!-- Angled beveled paper edge opening directly into the warm ruled study spread -->
@@ -83,16 +86,13 @@
 						<stop offset="100%" stop-color="#f7f1e3" />
 					</linearGradient>
 					<linearGradient id="rox-paper-fold" x1="35%" y1="0%" x2="70%" y2="100%">
-						<stop offset="0%" stop-color="#ebbd6b" stop-opacity="0.58" />
+						<stop offset="0%" stop-color="#ebbd6b" stop-opacity="0.62" />
 						<stop offset="52%" stop-color="#d7c7ad" />
 						<stop offset="100%" stop-color="#f7f1e3" />
 					</linearGradient>
 				</defs>
-				<!-- Cast shadow under the lifted diagonal corner -->
 				<polygon fill="rgba(5, 8, 15, 0.52)" points="0,84 912,12 1440,68 1440,108 0,108" />
-				<!-- Primary lit ivory paper edge -->
 				<polygon fill="url(#rox-paper-lit)" points="0,88 918,18 1440,74 1440,108 0,108" />
-				<!-- Turned paper bevel catching raking lamp warmth -->
 				<polygon fill="url(#rox-paper-fold)" points="918,18 1440,74 902,52" />
 			</svg>
 		</div>
@@ -117,15 +117,37 @@
 		min-height: min(calc(100svh - 148px), 760px);
 		display: grid;
 		grid-template-columns: minmax(275px, 0.68fr) minmax(0, 1.32fr);
+		grid-template-rows: 1fr auto;
 		align-items: center;
-		gap: clamp(22px, 4vw, 64px);
+		column-gap: clamp(22px, 4vw, 64px);
+		row-gap: 1.25rem;
 	}
 
 	.opening-copy {
+		grid-column: 1;
+		grid-row: 1;
+		align-self: end;
 		display: grid;
 		gap: clamp(14px, 2vh, 22px);
 		min-width: 0;
 		z-index: 2;
+	}
+
+	.lead-actions {
+		grid-column: 1;
+		grid-row: 2;
+		align-self: start;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.65rem 1.25rem;
+		padding-bottom: clamp(8px, 3vh, 36px);
+	}
+
+	.lit-sheet-frame,
+	.empty-stage {
+		grid-column: 2;
+		grid-row: 1 / span 2;
 	}
 
 	h1 {
@@ -155,14 +177,6 @@
 		font-size: clamp(0.95rem, 1.25vw, 1.08rem);
 		line-height: 1.5;
 		color: var(--rox-ivory-muted);
-	}
-
-	.lead-actions {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.65rem 1.25rem;
-		margin-top: 0.25rem;
 	}
 
 	.primary-action {
@@ -208,64 +222,78 @@
 		gap: 0.55rem;
 	}
 
-	/*
-	 * Illuminated Ruled Sheet:
-	 * Crisp warm stock with Rox's left vermilion margin rule, subtle cerulean top rule,
-	 * and directional desk shadow.
-	 */
 	.lit-sheet {
-		position: relative;
 		display: block;
-		background:
-			linear-gradient(90deg, transparent 0, transparent 22px, rgba(216, 67, 72, 0.62) 22px, rgba(216, 67, 72, 0.62) 23.5px, transparent 23.5px),
-			repeating-linear-gradient(180deg, transparent 0, transparent 31px, rgba(59, 150, 221, 0.14) 31px, rgba(59, 150, 221, 0.14) 32px),
-			linear-gradient(155deg, #fcf8ee 0%, var(--rox-sheet) 64%, var(--rox-sheet-shade) 100%);
-		padding: clamp(10px, 1.5vw, 18px) clamp(10px, 1.5vw, 18px) clamp(10px, 1.5vw, 18px) clamp(28px, 2.6vw, 38px);
-		box-shadow:
-			0 24px 56px rgba(3, 6, 14, 0.62),
-			0 2px 0 rgba(235, 189, 107, 0.28);
-		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 22px) 100%, 0 100%);
-		transition: transform 240ms var(--rox-ease-out), box-shadow 240ms var(--rox-ease-out);
+		filter: drop-shadow(0 24px 44px rgba(3, 6, 14, 0.62));
+		transition: transform 240ms var(--rox-ease-out);
 	}
 
 	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 		.lit-sheet:hover {
 			transform: translateY(-3px);
-			box-shadow:
-				0 30px 64px rgba(3, 6, 14, 0.72),
-				0 2px 0 rgba(235, 189, 107, 0.45);
 		}
+	}
+
+	/*
+	 * Illuminated Ruled Paper Mount:
+	 * Warm ivory stock with Rox's left vermilion margin rule, subtle cerulean rulings,
+	 * and clipped bottom-right corner relief.
+	 */
+	.lit-sheet-paper {
+		position: relative;
+		background:
+			linear-gradient(
+				90deg,
+				transparent 0,
+				transparent 22px,
+				rgba(216, 67, 72, 0.72) 22px,
+				rgba(216, 67, 72, 0.72) 23.5px,
+				transparent 23.5px
+			),
+			repeating-linear-gradient(
+				180deg,
+				transparent 0,
+				transparent 29px,
+				rgba(59, 150, 221, 0.18) 29px,
+				rgba(59, 150, 221, 0.18) 30px
+			),
+			linear-gradient(155deg, #fcf8ee 0%, var(--rox-sheet) 64%, var(--rox-sheet-shade) 100%);
+		padding: clamp(10px, 1.4vw, 16px) clamp(10px, 1.4vw, 16px) clamp(10px, 1.4vw, 16px)
+			clamp(30px, 2.6vw, 38px);
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 24px) 100%, 0 100%);
 	}
 
 	.sheet-pin {
 		position: absolute;
-		top: 8px;
+		top: 7px;
 		left: 7px;
 		font-size: 0.85rem;
 		font-weight: 700;
-		color: var(--rox-ink-soft);
-		opacity: 0.72;
+		color: var(--rox-margin);
+		opacity: 0.85;
 		pointer-events: none;
 	}
 
 	.sheet-art {
 		background: #eef4fa;
 		overflow: hidden;
-		max-height: min(64svh, 580px);
+		max-height: min(62svh, 560px);
 		display: grid;
 		place-items: center;
+		border: 1px solid rgba(21, 29, 43, 0.1);
 	}
 
 	.sheet-art :global(picture) {
 		width: 100%;
 		height: 100%;
+		min-height: 0;
 		display: grid;
 		place-items: center;
 	}
 
 	.sheet-art :global(img) {
 		width: 100%;
-		max-height: min(64svh, 580px);
+		max-height: min(62svh, 560px);
 		height: auto;
 		object-fit: contain;
 	}
@@ -371,18 +399,34 @@
 	@media (max-width: 860px) {
 		.lamp-stage {
 			grid-template-columns: minmax(0, 1fr);
+			grid-template-rows: auto auto auto;
 			align-content: start;
 			min-height: 0;
-			padding: 16px clamp(14px, 4vw, 28px) 8px;
-			gap: 14px;
+			padding: 14px clamp(14px, 4vw, 28px) 6px;
+			row-gap: 12px;
 		}
 
 		.opening-copy {
-			gap: 8px;
+			grid-column: 1;
+			grid-row: 1;
+			gap: 6px;
+		}
+
+		.lit-sheet-frame,
+		.empty-stage {
+			grid-column: 1;
+			grid-row: 2;
+		}
+
+		.lead-actions {
+			grid-column: 1;
+			grid-row: 3;
+			padding-bottom: 4px;
+			gap: 0.5rem 1rem;
 		}
 
 		h1 {
-			font-size: clamp(2.55rem, 11.4vw, 4.1rem);
+			font-size: clamp(2.45rem, 11.2vw, 4rem);
 		}
 
 		h1 span,
@@ -395,22 +439,17 @@
 		}
 
 		.lead-note {
-			font-size: 0.9rem;
+			font-size: 0.88rem;
 			max-width: 44ch !important;
 		}
 
-		.lit-sheet {
-			padding: 8px 8px 8px 24px;
+		.lit-sheet-paper {
+			padding: 8px 8px 8px 26px;
 		}
 
 		.sheet-art,
 		.sheet-art :global(img) {
-			max-height: min(44svh, 360px);
-		}
-
-		.lead-actions {
-			order: 3;
-			gap: 0.5rem 1rem;
+			max-height: min(44svh, 350px);
 		}
 
 		.primary-action {

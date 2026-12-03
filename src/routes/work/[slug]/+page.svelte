@@ -401,16 +401,28 @@
 	.related-image {
 		aspect-ratio: 4 / 3;
 		display: grid;
+		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
+		padding: 6px;
 		background: #ffffff;
 		overflow: hidden;
 		border-bottom: 1px solid rgba(59, 150, 221, 0.18);
 	}
 
-	.related-image :global(picture),
-	.related-image :global(img) {
+	.related-image :global(picture) {
 		width: 100%;
 		height: 100%;
+		min-height: 0;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+	}
+
+	.related-image :global(img) {
+		max-width: 100%;
+		max-height: 100%;
+		width: auto;
+		height: auto;
 		object-fit: contain;
 	}
 

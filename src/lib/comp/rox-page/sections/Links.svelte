@@ -427,25 +427,26 @@
     }
   }
 
-  .link-folio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: start; gap: clamp(2rem, 7vw, 7rem); padding: 0 !important; }
+  .link-folio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr); align-items: start; gap: clamp(2rem, 6vw, 5.5rem); padding: 0 !important; }
   .link-index { min-width: 0; }
-  .folio-title { margin: 0 0 0.75rem; font: 400 clamp(2.35rem, 5.4vw, 4.1rem)/1 ETBook, Georgia, serif; color: #151c30; }
-  .link-index ul { margin: 0; padding: 0; list-style: none; width: auto; border-block-end: 1px solid #564b4947; }
-  .link-index li { margin: 0; border-block-start: 1px solid #564b4947; }
+  .folio-title { margin: 0 0 0.75rem; font: 400 clamp(2.35rem, 5.4vw, 4.1rem)/1 var(--rox-font-display, ETBook, Georgia, serif); color: var(--rox-ink, #151d2b); }
+  .link-index ul { margin: 0; padding: 0; list-style: none; width: auto; border-block-end: 1px solid rgba(59, 150, 221, 0.28); }
+  .link-index li { margin: 0; border-block-start: 1px solid rgba(59, 150, 221, 0.28); }
   .link-index a {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 60px; gap: 0.75rem;
-    color: #151c30; padding: 0 0.5rem; text-shadow: none; background-image: none; text-decoration: none;
-    font: 400 clamp(1.3rem, 3.3vw, 2.25rem)/1.15 ETBook, Georgia, serif;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; min-height: 62px; gap: 0.75rem;
+    color: var(--rox-ink, #151d2b); padding: 0 0.65rem; text-shadow: none; background-image: none; text-decoration: none;
+    font: 400 clamp(1.35rem, 3.1vw, 2.2rem)/1.15 var(--rox-font-display, ETBook, Georgia, serif);
+    transition: background-color 150ms ease;
   }
-  .link-index a:hover, .link-index a:focus-visible { background: #faf3e6; text-decoration: underline; text-underline-offset: 0.2em; }
-  .link-index a:focus-visible { outline: 2px solid #151c30; outline-offset: 2px; }
-  .link-index small { color: #564b49; font: 500 0.8rem/1.4 system-ui, sans-serif; text-align: end; }
-  .folio-kicker { margin: 0 0 0.85rem; width: auto; color: #564b49; font: 650 0.75rem/1.35 system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; }
-  .folio-aside { margin: 1rem 0 0; color: #564b49; width: auto; font: italic 1.1rem/1.35 ETBook, Georgia, serif; }
-  .link-screen { min-width: 0; padding: clamp(0.85rem, 2.2vw, 2rem); background: #151c30; color: #f0e8d8; }
-  .link-screen .folio-kicker { color: #f0e8d8; }
+  .link-index a:hover, .link-index a:focus-visible { background: #fcfaf3; text-decoration: underline; text-underline-offset: 0.22em; text-decoration-color: var(--rox-margin, #d84348); }
+  .link-index a:focus-visible { outline: 2px solid var(--rox-cerulean, #1968c8); outline-offset: 2px; }
+  .link-index small { color: var(--rox-ink-soft, #414f66); font: 600 0.8rem/1.4 var(--rox-font-sans, system-ui, sans-serif); text-align: end; }
+  .folio-kicker { margin: 0 0 0.85rem !important; width: auto; color: var(--rox-margin, #d84348); font: 700 0.75rem/1.35 var(--rox-font-sans, system-ui, sans-serif); letter-spacing: 0.08em; text-transform: uppercase; }
+  .folio-aside { margin: 1rem 0 0 !important; color: var(--rox-ink-soft, #414f66); width: auto; font: italic 1.12rem/1.35 var(--rox-font-display, ETBook, Georgia, serif); }
+  .link-screen { min-width: 0; padding: clamp(1rem, 2.4vw, 2rem); background: var(--rox-night-raised, #141d2e); border: 1px solid rgba(235, 189, 107, 0.22); color: var(--rox-ivory-text, #f5ede0); box-shadow: 0 18px 40px rgba(8, 12, 22, 0.22); }
+  .link-screen .folio-kicker { color: var(--rox-lamp, #ebbd6b); }
   .link-screen :global(.yt-polaroid-wrapper) { display: block; }
-  .link-screen :global(.yt-polaroid) { transform: none !important; width: 100%; box-sizing: border-box; border-radius: 0; box-shadow: none; background: #faf3e6; }
+  .link-screen :global(.yt-polaroid) { transform: none !important; width: 100%; box-sizing: border-box; border-radius: 0; box-shadow: none; background: #fcfaf3; }
   .link-screen :global(:is(.polaroid-grain, .polaroid-tape)) { display: none; }
   @media (max-width: 740px) { .link-folio { grid-template-columns: minmax(0, 1fr); } }
 </style>

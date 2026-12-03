@@ -38,7 +38,7 @@
 
 {#if ready}
 	<button
-		class={['save-toggle', `tone-${tone}`]}
+		class={['save-toggle', `tone-${tone}`, { 'is-saved': active }]}
 		aria-pressed={active}
 		type="button"
 		onclick={toggle}
@@ -59,7 +59,6 @@
 		font: inherit;
 		font-size: 0.86rem;
 		font-weight: 600;
-		transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 	}
 
 	.save-toggle.tone-light {
@@ -83,15 +82,16 @@
 		color: var(--rox-lamp-bright);
 	}
 
-	.save-toggle[aria-pressed='true'] {
+	.save-toggle.is-saved {
 		background: var(--rox-tab);
-		border-color: #d3b534;
+		border-color: #c9ab29;
 		color: var(--rox-tab-ink);
 		font-weight: 700;
 	}
 
-	.save-toggle[aria-pressed='true']:hover {
+	.save-toggle.is-saved:hover {
 		background: #fae26f;
+		color: var(--rox-tab-ink);
 	}
 
 	.flag-icon {

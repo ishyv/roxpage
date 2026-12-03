@@ -110,7 +110,7 @@
 		<div class="well-inner">
 			<div class="comic-intro">
 				<p class="night-kicker">Vertical strip · read in full</p>
-				<h2 id="comic-heading">{comic.title}</h2>
+				<h2 id="comic-heading">Three panels, <em>one margin line.</em></h2>
 				{#if comic.description}
 					<p class="comic-note">{comic.description}</p>
 				{/if}
@@ -140,7 +140,7 @@
 						onpointerdown={() => activePlate.arm(comic.slug, 'comic')}
 						onclick={() => activePlate.arm(comic.slug, 'comic')}
 					>
-						Plate &amp; notes <span aria-hidden="true">→</span>
+						{comic.title} plate <span aria-hidden="true">→</span>
 					</a>
 					{#key comic.slug}
 						<SaveWork slug={comic.slug} tone="dark" />
@@ -450,6 +450,7 @@
 		color: var(--rox-ivory-text);
 	}
 
+	.comic-intro h2 em,
 	.desk-header h2 em {
 		font-style: italic;
 		color: var(--rox-lamp-bright);
@@ -582,11 +583,20 @@
 		background: #090d16;
 	}
 
-	.frame-screen :global(picture),
-	.frame-screen :global(img) {
+	.frame-screen :global(picture) {
 		width: 100%;
 		height: 100%;
-		object-fit: cover;
+		min-height: 0;
+		display: grid;
+		place-items: center;
+	}
+
+	.frame-screen :global(img) {
+		max-width: 100%;
+		max-height: 100%;
+		width: auto;
+		height: auto;
+		object-fit: contain;
 	}
 
 	.reel-badge {

@@ -13,7 +13,7 @@ try {
   const go=async path=>assert.equal((await p.goto(new URL(path,base).href)).status(),200);
   const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
   await go('/');
-  await p.evaluate(()=>document.fonts.ready);await p.locator('[data-ink-window] img').evaluate(i=>i.decode());
+  await p.evaluate(()=>document.fonts.ready);await p.locator('[data-opening-art] img').evaluate(i=>i.decode());
   const watch=await p.getByRole('link',{name:'Watch Rox'}).boundingBox();assert.ok(watch.y+watch.height<844);
   assert.ok(await p.getByRole('link',{name:'Work',exact:true}).isVisible());await fit();
   if(output)await p.screenshot({path:output+'/workroom-home-'+width+'.png'});

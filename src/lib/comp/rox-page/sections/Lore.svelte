@@ -51,7 +51,8 @@
     })
   );
 
-  let openChapter = $state<number | null>(null);
+  // svelte-ignore state_referenced_locally
+  let openChapter = $state<number | null>(className === 'folio-lore' ? 0 : null);
   let chapterEls = $state<HTMLElement[]>([]);
 
   // Edit modal state
@@ -844,28 +845,30 @@
   }
 
   .lore-section:global(.folio-lore) { padding: 0 !important; background: transparent; }
+  .lore-section:global(.folio-lore) :is(.lore-header, .sketchbook-layout, .chapter-tab) { opacity: 1 !important; transform: none !important; }
   .lore-section:global(.folio-lore) .lore-container { width: 100%; max-width: none; margin: 0; padding: 0; }
   .lore-section:global(.folio-lore) .lore-header { text-align: left; margin-bottom: 1.7rem; }
-  .lore-section:global(.folio-lore) .lore-title { font: 400 clamp(2rem, 5vw, 4rem)/1 ETBook, Georgia, serif; color: #151c30; }
-  .lore-section:global(.folio-lore) .lore-subtitle { margin: 0.55rem 0 0; color: #564b49; }
-  .lore-section:global(.folio-lore) .sketchbook-layout { align-items: start; gap: clamp(0.8rem, 4vw, 3.2rem); min-height: 0; }
+  .lore-section:global(.folio-lore) .lore-title { font: 400 clamp(2rem, 5vw, 3.8rem)/0.94 var(--rox-font-display, ETBook, Georgia, serif); color: var(--rox-ink, #151d2b); }
+  .lore-section:global(.folio-lore) .lore-subtitle { margin: 0.55rem 0 0; color: var(--rox-ink-soft, #414f66); }
+  .lore-section:global(.folio-lore) .sketchbook-layout { align-items: start; gap: clamp(1rem, 4vw, 3.2rem); min-height: 0; }
   .lore-section:global(.folio-lore) .chapter-tabs { gap: 0; }
   .lore-section:global(.folio-lore) .chapter-tab {
-    color: #151c30; border: 0; border-block-start: 1px solid #564b4947; border-radius: 0;
+    color: var(--rox-ink, #151d2b); border: 0; border-block-start: 1px solid rgba(59, 150, 221, 0.28); border-radius: 0;
     min-height: 52px; margin: 0; padding: 0.65rem 0.85rem; background: transparent; box-shadow: none;
   }
   .lore-section:global(.folio-lore) .chapter-tab::after { display: none; }
-  .lore-section:global(.folio-lore) .tab-number { color: #564b49; }
-  .lore-section:global(.folio-lore) .chapter-tab.active { color: #f0e8d8; background: #151c30; }
-  .lore-section:global(.folio-lore) .chapter-tab.active :is(.tab-number, .tab-title) { color: #f0e8d8; }
-  .lore-section:global(.folio-lore) .chapter-tab:focus-visible { outline-color: #151c30; }
+  .lore-section:global(.folio-lore) .tab-number { color: var(--rox-margin, #d84348); font-weight: 700; }
+  .lore-section:global(.folio-lore) .chapter-tab.active { color: var(--rox-ivory-text, #f5ede0); background: var(--rox-night-raised, #141d2e); border-left: 3px solid var(--rox-lamp, #ebbd6b); }
+  .lore-section:global(.folio-lore) .chapter-tab.active .tab-number { color: var(--rox-lamp, #ebbd6b); }
+  .lore-section:global(.folio-lore) .chapter-tab.active .tab-title { color: var(--rox-ivory-text, #f5ede0); }
+  .lore-section:global(.folio-lore) .chapter-tab:focus-visible { outline-color: var(--rox-cerulean, #1968c8); }
   .lore-section:global(.folio-lore) .panel-paper, .lore-section:global(.folio-lore) .empty-panel {
-    border: 1px solid #564b4947; border-radius: 0; background: #faf3e6; box-shadow: 0 5px 0 #dfd2bf;
+    border: 1px solid rgba(21, 29, 43, 0.14); border-radius: 0; background: #fcfaf3; box-shadow: 0 14px 32px rgba(21, 29, 43, 0.07);
   }
   .lore-section:global(.folio-lore) :is(.paper-lines, .paper-margin, .chapter-flourish) { display: none; }
-  .lore-section:global(.folio-lore) .panel-content { padding: clamp(1.2rem, 5vw, 3.4rem); }
+  .lore-section:global(.folio-lore) .panel-content { padding: clamp(1.35rem, 4.5vw, 3.2rem); }
   .lore-section:global(.folio-lore) .chapter-text {
-    max-width: 65ch; width: auto; color: #151c30; font: 400 clamp(1.12rem, 2vw, 1.35rem)/1.62 ETBook, Georgia, serif;
+    max-width: 65ch; width: auto; color: var(--rox-ink, #151d2b); font: 400 clamp(1.12rem, 1.9vw, 1.32rem)/1.62 var(--rox-font-display, ETBook, Georgia, serif);
     overflow-wrap: anywhere;
   }
   .lore-section:global(.folio-lore) .sketchbook-layout { background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
