@@ -82,11 +82,12 @@
 
 	// Deferred decorative components state
 	let openingVisible = $state(true);
+	const studioRoute = $derived(page.url.pathname === '/' || page.url.pathname.startsWith('/work/'));
 	const clearFolio = $derived(['/gallery', '/lore', '/links', '/schedule'].includes(page.url.pathname));
-	const clearOpening = $derived(page.url.pathname === '/' && openingVisible);
+	const clearOpening = $derived(page.url.pathname === '/archive' && openingVisible);
 
 	$effect(() => {
-		if (page.url.pathname !== '/') return;
+		if (page.url.pathname !== '/archive') return;
 		openingVisible = true;
 		const hero = document.getElementById('hero');
 		if (!hero || typeof IntersectionObserver === 'undefined') return;
@@ -127,7 +128,7 @@
 
 		// Context menu: right-click opens custom menu on non-admin, non-form targets
 		function handleContextMenu(e: MouseEvent) {
-			if (isAdminRoute()) return;
+			if (isAdminRoute() || studioRoute) return;
 			if (shouldUseNativeContextMenu(e.target)) return;
 			e.preventDefault();
 			openContextMenu({ x: e.clientX, y: e.clientY, items: getDefaultMenuItems() });
@@ -269,7 +270,7 @@
 <SkipLink targetId="main-content" />
 
 <div class="app-shell">
-	{#if !isAdminRoute()}
+	{#if !isAdminRoute() && !studioRoute}
 		<!-- Scroll progress indicator -->
 		<ScrollProgressBar />
 
@@ -306,7 +307,7 @@
 		<RoyalDecreeBanner announcement={announcementStore.announcement} />
 	{/if}
 
-	<div id="main-content" class="main-content" class:has-decree={!isAdminRoute() && announcementStore.announcement}>
+	<div id="main-content" class="main-content" class:workroom-shell={studioRoute} class:has-decree={!isAdminRoute() && announcementStore.announcement}>
 		<div class="main-content-inner">
 			{@render children?.()}
 		</div>
@@ -380,4 +381,6 @@
 			display: none;
 		}
 	}
+
+	.workroom-shell, .workroom-shell .main-content-inner { max-width:none; padding:0; margin:0; }
 </style>
