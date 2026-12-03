@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import AdminAuth from '$lib/comp/admin/AdminAuth.svelte';
   import { 
     fetchAdminGalleryItems, 
@@ -79,10 +78,6 @@
       loading = false;
     }
   }
-
-  onMount(() => {
-    loadItems();
-  });
 
   // Validate URL when user stops typing
   let urlDebounceTimer: ReturnType<typeof setTimeout>;
@@ -380,7 +375,7 @@
   }
 </script>
 
-<AdminAuth bind:this={adminAuth}>
+<AdminAuth bind:this={adminAuth} onConnect={loadItems}>
   <div class="gallery-admin">
     <!-- Sketchbook-style header -->
     <header class="admin-header">
