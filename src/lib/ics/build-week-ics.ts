@@ -3,6 +3,8 @@
  * Generates valid .ics files for calendar import (Google, Apple, Outlook)
  */
 
+import { SITE_URL } from '$lib/seo/meta';
+
 interface StreamSlot {
     title: string;
     time?: string;
@@ -170,8 +172,10 @@ function generateUID(weekStartISO: string, dow: number, slotIndex: number, domai
 }
 
 const DEFAULT_DURATION_HOURS = 2;
-const SITE_DOMAIN = 'rox.hyvnt.dev';
-const SCHEDULE_URL = `https://${SITE_DOMAIN}/#schedule`;
+const SITE_DOMAIN = new URL(SITE_URL).host;
+// Keep the previous domain as the UID namespace so existing calendar entries still match.
+const LEGACY_UID_DOMAIN = 'rox.hyvnt.dev';
+const SCHEDULE_URL = new URL('/schedule', SITE_URL).href;
 
 export interface ICSEvent {
     uid: string;
@@ -251,7 +255,7 @@ export function buildEventsForWeek(data: WeekScheduleData): ICSEvent[] {
                 summary += ` [${slot.type}]`;
             }
 
-            const uid = generateUID(weekStartISO, dow, slotIdx, SITE_DOMAIN);
+            const uid = generateUID(weekStartISO, dow, slotIdx, LEGACY_UID_DOMAIN);
 
             events.push({
                 uid,

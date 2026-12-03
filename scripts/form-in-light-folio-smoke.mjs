@@ -106,6 +106,8 @@ async function verify() {
           const ics = await page.evaluate(() => window.calendarFixture);
           assert.match(ics, /SUMMARY:Fixture drawing stream/);
           assert.match(ics, /DTSTART:20261130T110000Z/);
+          assert.ok(ics.includes('URL:https://roxxannexp.com/schedule'));
+          assert.ok(ics.includes('UID:2026-11-30-d0-s0@rox.hyvnt.dev'));
           await page.evaluate(() => scrollTo(0, 0));
           if (capture) await page.screenshot({path:'docs/design/form-in-light-qa/RoxScheduleFilled-'+width+'.png', fullPage:true});
           await previous.click();

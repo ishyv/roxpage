@@ -7,7 +7,7 @@ export type PageMeta = {
 	twitterCard?: 'summary_large_image' | 'summary';
 };
 
-export const SITE_URL = 'https://rox.hyvnt.dev';
+export const SITE_URL = 'https://roxxannexp.com';
 
 export const DEFAULT_PAGE_META: PageMeta = {
 	title: 'Rox | VTuber',

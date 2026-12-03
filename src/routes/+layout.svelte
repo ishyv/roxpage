@@ -40,7 +40,7 @@
 		shouldUseNativeContextMenu
 	} from '$lib/utils/context-menu';
 	import { getDefaultMenuItems } from '$lib/comp/ui/context-menu-items';
-	import { DEFAULT_PAGE_META, toAbsoluteUrl, type PageMeta } from '$lib/seo/meta';
+	import { DEFAULT_PAGE_META, SITE_URL, toAbsoluteUrl, type PageMeta } from '$lib/seo/meta';
 
 	// Royal Decree announcements
 	import RoyalDecree from '$lib/comp/rox-page/RoyalDecree.svelte';
@@ -68,8 +68,8 @@
 	const pageMeta = $derived.by(() => {
 		const routeMeta = (page.data as { meta?: Partial<PageMeta> } | undefined)?.meta ?? {};
 		const merged: PageMeta = { ...DEFAULT_PAGE_META, ...routeMeta };
-		const origin = page.url.origin || DEFAULT_PAGE_META.ogUrl || 'https://rox.hyvnt.dev';
-		const ogUrlInput = merged.ogUrl ?? `${page.url.pathname}${page.url.search}`;
+		const origin = SITE_URL;
+		const ogUrlInput = routeMeta.ogUrl ?? page.url.pathname;
 
 		return {
 			...merged,
@@ -259,6 +259,7 @@
 	<meta property="og:description" content={pageMeta.description} />
 	<meta property="og:image" content={pageMeta.ogImage} />
 	<meta property="og:url" content={pageMeta.ogUrl} />
+	{#if !isAdminRoute()}<link rel="canonical" href={pageMeta.ogUrl} />{/if}
 	<meta name="twitter:card" content={pageMeta.twitterCard} />
 	<meta name="twitter:title" content={pageMeta.title} />
 	<meta name="twitter:description" content={pageMeta.description} />

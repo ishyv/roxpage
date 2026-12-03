@@ -7,6 +7,9 @@ import type { ScheduleCategory } from '$lib/server/categories-types';
 import { getFontCSS } from './fonts';
 import { brushStrokePath, washiTape, paperclip, sparkleDoodle, colorSwatches } from './accents';
 
+import { SITE_URL } from '$lib/seo/meta';
+
+const SITE_HOST = new URL(SITE_URL).host;
 const WIDTH = 1200;
 const HEIGHT = 630;
 const MARGIN = 40;
@@ -319,7 +322,7 @@ export async function buildScheduleSVG(options: RenderOptions): Promise<string> 
 
 	// Branding
 	parts.push(
-		`<text x="${SPINE_X}" y="${HEIGHT - 12}" font-family="Inter, system-ui, sans-serif" font-size="8" fill="${INK_FAINT}" text-anchor="middle" opacity="0.4">rox.hyvnt.dev</text>`
+		`<text x="${SPINE_X}" y="${HEIGHT - 12}" font-family="Inter, system-ui, sans-serif" font-size="8" fill="${INK_FAINT}" text-anchor="middle" opacity="0.4">${SITE_HOST}</text>`
 	);
 
 	parts.push(`</svg>`);
@@ -340,6 +343,6 @@ export async function buildNoScheduleSVG(): Promise<string> {
 		<text x="${WIDTH / 2}" y="${HEIGHT / 2 - 20}" font-family="'ET Book', Georgia, serif" font-size="28" font-weight="700" fill="${INK}" text-anchor="middle">Weekly Planner</text>
 		<text x="${WIDTH / 2}" y="${HEIGHT / 2 + 15}" font-family="Inter, system-ui, sans-serif" font-size="14" fill="${INK_MUTED}" text-anchor="middle">No schedule published yet</text>
 		<text x="${WIDTH / 2}" y="${HEIGHT / 2 + 35}" font-family="Inter, system-ui, sans-serif" font-size="11" fill="${INK_FAINT}" text-anchor="middle">Check back soon!</text>
-		<text x="${WIDTH / 2}" y="${HEIGHT - 12}" font-family="Inter, system-ui, sans-serif" font-size="8" fill="${INK_FAINT}" text-anchor="middle" opacity="0.4">rox.hyvnt.dev</text>
+		<text x="${WIDTH / 2}" y="${HEIGHT - 12}" font-family="Inter, system-ui, sans-serif" font-size="8" fill="${INK_FAINT}" text-anchor="middle" opacity="0.4">${SITE_HOST}</text>
 	</svg>`;
 }
