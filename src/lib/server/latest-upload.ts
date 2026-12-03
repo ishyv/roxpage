@@ -18,7 +18,9 @@ function tagText(xml: string, tag: string): string | null {
 }
 
 export function parseLatestUpload(xml: string) {
-	const channelTitle = tagText(xml.split(/<entry(?:\s|>)/i, 1)[0], 'title');
+	const feedHeader = xml.split(/<entry(?:\s|>)/i, 1)[0];
+	const feedAuthor = feedHeader.match(/<author(?:\s[^>]*)?>([\s\S]*?)<\/author>/i)?.[1];
+	const channelTitle = (feedAuthor && tagText(feedAuthor, 'name')) || tagText(feedHeader, 'title');
 	let latest: { videoId: string; title: string | null; timestamp: number } | null = null;
 	for (const [, entry] of xml.matchAll(/<entry(?:\s[^>]*)?>([\s\S]*?)<\/entry>/gi)) {
 		const videoId = tagText(entry, 'yt:videoId');
@@ -36,4 +38,20 @@ export function parseLatestUpload(xml: string) {
 		url: 'https://www.youtube.com/watch?v=' + videoId,
 		thumbnail: 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg'
 	};
+}
+
+/** Public channel collections corresponding to the Videos and Shorts tabs, rather than the Live tab. */
+export function uploadPlaylistIds(channelId: string): [string, string] | null {
+  if (!/^UC[A-Za-z0-9_-]{22}$/.test(channelId)) return null;
+  const channelSuffix = channelId.slice(2);
+  return ['UULF' + channelSuffix, 'UUSH' + channelSuffix];
+}
+
+export function pickLatestUpload(feeds: readonly string[]): ReturnType<typeof parseLatestUpload> {
+  let latest: ReturnType<typeof parseLatestUpload> = null;
+  for (const feed of feeds) {
+    const candidate = parseLatestUpload(feed);
+    if (candidate && (!latest || candidate.publishedAt > latest.publishedAt)) latest = candidate;
+  }
+  return latest;
 }

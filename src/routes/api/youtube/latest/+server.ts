@@ -1,82 +1,51 @@
 import { json } from '@sveltejs/kit';
-import { parseLatestUpload } from '$lib/server/latest-upload';
+import { pickLatestUpload, uploadPlaylistIds } from '$lib/server/latest-upload';
 import type { RequestHandler } from './$types';
 
-/**
- * GET /api/youtube/latest
- *
- * Fetches the latest upload from a YouTube channel using the public Atom feed.
- * No API key required — uses: https://www.youtube.com/feeds/videos.xml?channel_id=<ID>
- *
- * Caching strategy (Vercel edge):
- *   s-maxage=900 (15 min)  — new uploads surface within ~15 min
- *   stale-while-revalidate=3600 (1 hr) — stale content served instantly while refreshing
- *
- * In-memory cache (server process):
- *   15-min TTL as secondary layer to avoid redundant fetches on cold starts
- */
-
-interface YouTubeLatest {
-	videoId: string | null;
-	title: string | null;
-	url: string | null;
-	publishedAt: string | null;
-	thumbnail: string | null;
-	channelTitle: string | null;
-	error?: boolean;
-}
-
-const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
-let memoryCache: { data: YouTubeLatest; fetchedAt: number } | null = null;
-
-const CACHE_HEADERS = {
-	'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=3600'
-};
-
-const ERROR_RESPONSE: YouTubeLatest = {
-	videoId: null,
-	title: null,
-	url: null,
-	publishedAt: null,
-	thumbnail: null,
-	channelTitle: null,
-	error: true
+type Upload = NonNullable<ReturnType<typeof pickLatestUpload>>;
+const TTL_MS = 15 * 60 * 1000;
+const MAX_STALE_MS = 24 * 60 * 60 * 1000;
+let memoryCache: { channelId: string; data: Upload; fetchedAt: number } | null = null;
+const CACHE_HEADERS = { 'Cache-Control': 'public, s-maxage=900, stale-while-revalidate=3600' };
+const RETRY_HEADERS = { 'Cache-Control': 'public, s-maxage=60' };
+const ERROR_RESPONSE = {
+	videoId: null, title: null, url: null, publishedAt: null, thumbnail: null, channelTitle: null, error: true
 };
 
 export const GET: RequestHandler = async () => {
 	const channelId = (process.env.YOUTUBE_CHANNEL_ID || '').trim();
+	const playlists = uploadPlaylistIds(channelId);
+	if (!playlists) return json(ERROR_RESPONSE, { headers: RETRY_HEADERS });
 
-	if (!channelId) {
-		console.error('YOUTUBE_CHANNEL_ID environment variable is not set');
-		return json(ERROR_RESPONSE, { headers: CACHE_HEADERS });
-	}
-
-	// Serve from memory cache if fresh
 	const now = Date.now();
-	if (memoryCache && now - memoryCache.fetchedAt < CACHE_TTL_MS) {
-		return json(memoryCache.data, { headers: CACHE_HEADERS });
-	}
+	const cached = memoryCache?.channelId === channelId ? memoryCache : null;
+	if (cached && now - cached.fetchedAt < TTL_MS) return json(cached.data, { headers: CACHE_HEADERS });
 
 	try {
-		const feedUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(channelId)}`;
-		const response = await fetch(feedUrl, {
-			headers: { 'Accept': 'application/xml' },
-			signal: AbortSignal.timeout(8000)
-		});
-
-		if (!response.ok) {
-			throw new Error(`YouTube feed returned ${response.status}`);
-		}
-
-		const xml = await response.text();
-		const data = parseLatestUpload(xml) ?? ERROR_RESPONSE;
-
-		// Update memory cache
-		memoryCache = { data, fetchedAt: Date.now() };
-
+		// The channel-wide feed mixes uploads and livestreams. Do not fall back to it.
+		const feeds = await Promise.all(playlists.map(async (playlistId) => {
+			const url = new URL('https://www.youtube.com/feeds/videos.xml');
+			url.searchParams.set('playlist_id', playlistId);
+			const response = await fetch(url, {
+				headers: { Accept: 'application/xml' },
+				signal: AbortSignal.timeout(7000)
+			});
+			if (response.status === 404) return '';
+			if (!response.ok) throw new Error('YouTube upload collection returned ' + response.status);
+			const xml = await response.text();
+			// A consent/interstitial document is not an empty feed.
+			if (!/<feed(?:\s|>)/i.test(xml)) throw new Error('YouTube did not return an Atom feed');
+			return xml;
+		}));
+		const data = pickLatestUpload(feeds);
+		if (!data) return json(ERROR_RESPONSE, { headers: RETRY_HEADERS });
+		memoryCache = { channelId, data, fetchedAt: now };
 		return json(data, { headers: CACHE_HEADERS });
 	} catch (err) {
-		console.error('Error fetching YouTube feed:', err);
-		return json(ERROR_RESPONSE, { headers: CACHE_HEADERS });
+		console.warn('Could not refresh YouTube upload collections:', err);
+		if (cached && now - cached.fetchedAt < MAX_STALE_MS) {
+			return json(cached.data, { headers: RETRY_HEADERS });
+		}
+		return json(ERROR_RESPONSE, { headers: RETRY_HEADERS });
 	}
 };
