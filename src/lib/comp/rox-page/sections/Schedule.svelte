@@ -117,7 +117,7 @@
 
 <section id="schedule" class="schedule-section {className}" style="view-transition-name: section-schedule">
   <!-- Section decor background layer -->
-  <SectionDecor variant="schedule" />
+  {#if className !== 'folio-schedule'}<SectionDecor variant="schedule" />{/if}
 
   <div class="schedule-container">
     <!-- Planner header -->
@@ -764,4 +764,16 @@
       font-size: 1rem;
     }
   }
+
+  .schedule-section:global(.folio-schedule) { padding: 0 !important; }
+  .schedule-section:global(.folio-schedule) .schedule-container { width: 100%; max-width: none; margin: 0; padding: 0; }
+  .schedule-section:global(.folio-schedule) .planner-header { text-align: left; }
+  .schedule-section:global(.folio-schedule) .planner-title { color: #151c30; font: 400 clamp(2.35rem, 5.4vw, 4.1rem)/1 ETBook, Georgia, serif; }
+  .schedule-section:global(.folio-schedule) .planner-title::after { display: none; }
+  .schedule-section:global(.folio-schedule) .planner-spread { background: #151c30; border-radius: 0; box-shadow: none; }
+  .schedule-section:global(.folio-schedule) .planner-page { background: #faf3e6; border-radius: 0; box-shadow: none; min-width: 0; }
+  .schedule-section:global(.folio-schedule) :is(.planner-spine, .page-ruled-lines, .page-margin) { display: none; }
+  .schedule-section:global(.folio-schedule) .day-row { border-block-start: 1px solid #564b4947; }
+  .schedule-section:global(.folio-schedule) :is(.meta-badge, .meta-accuracy, .slot-off, .day-date) { color: #564b49; }
+  .schedule-section:global(.folio-schedule) .slot-title { overflow-wrap: anywhere; }
 </style>

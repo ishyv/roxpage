@@ -18,6 +18,7 @@
     twitterUrl?: string;
     blueskyUrl?: string;
     class?: string;
+    home?: boolean;
   }
 
   let {
@@ -25,6 +26,7 @@
     twitterUrl = "https://twitter.com/roxxannexp",
     blueskyUrl = "https://bsky.app/profile/roxxannexp.bsky.social",
     class: className = "",
+    home = false,
   }: Props = $props();
 
   // YouTube latest video state (fetched client-side, non-blocking)
@@ -80,15 +82,15 @@
 {#if className === 'folio-links'}
   <section id="links" class="link-folio" aria-label="Find Me Here" style="view-transition-name: section-links">
     <div class="link-index" data-cursor-tool>
-      <p class="folio-kicker">Find me here</p>
+      {#if home}<h2 class="folio-title">Find me here</h2>{:else}<p class="folio-kicker">Find me here</p>{/if}
       <ul aria-label="Rox’s channels">
         {#each [
           { label: 'Twitch', action: 'Watch live', url: twitchArtifact.url },
           { label: 'YouTube', action: 'Browse uploads', url: 'https://www.youtube.com/@RoxxanneXP' },
           { label: 'Discord', action: 'Join the community', url: secondaryArtifacts[0].url },
           { label: 'Ko-fi', action: 'Support Rox', url: secondaryArtifacts[1].url },
-          { label: 'X / Twitter', action: 'Follow updates', url: twitterUrl },
-          { label: 'Bluesky', action: 'Follow updates', url: blueskyUrl }
+          { label: 'X / Twitter', action: 'Old haunt', url: twitterUrl },
+          { label: 'Bluesky', action: 'Preferred', url: blueskyUrl }
         ] as destination (destination.label)}
           <li><a href={destination.url}><span>{destination.label}</span><small>{destination.action} <span aria-hidden="true">↗</span></small></a></li>
         {/each}
@@ -427,6 +429,7 @@
 
   .link-folio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: start; gap: clamp(2rem, 7vw, 7rem); padding: 0 !important; }
   .link-index { min-width: 0; }
+  .folio-title { margin: 0 0 0.75rem; font: 400 clamp(2.35rem, 5.4vw, 4.1rem)/1 ETBook, Georgia, serif; color: #151c30; }
   .link-index ul { margin: 0; padding: 0; list-style: none; width: auto; border-block-end: 1px solid #564b4947; }
   .link-index li { margin: 0; border-block-start: 1px solid #564b4947; }
   .link-index a {

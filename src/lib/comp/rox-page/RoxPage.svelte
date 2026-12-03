@@ -1,9 +1,4 @@
 <script lang="ts">
-  import { onMount } from "svelte";
-  import gsap from "gsap";
-
-  // Layout
-  import BookSpread from "./BookSpread.svelte";
 
   // Sections (Nav removed - using IndexTabsRail in layout)
   import Hero from "./sections/Hero.svelte";
@@ -46,74 +41,37 @@
 
   let { galleryItems = [], schedule, loreCards = [], categories = [], class: className = "" }: Props = $props();
 
-  let sectionsContainer: HTMLElement;
-
-  onMount(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    if (prefersReducedMotion) return;
-
-    // Scroll reveal animations
-    const sections = sectionsContainer.querySelectorAll(".reveal-section");
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            gsap.fromTo(
-              entry.target,
-              { opacity: 0, y: 30 },
-              { opacity: 1, y: 0, duration: 0.6, ease: "power2.out" },
-            );
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -50px 0px" },
-    );
-
-    sections.forEach((section) => {
-      gsap.set(section, { opacity: 0, y: 30 });
-      observer.observe(section);
-    });
-
-    return () => observer.disconnect();
-  });
 </script>
 
 <div class="rox-page {className}">
-  <main bind:this={sectionsContainer}>
+  <main>
     <Hero />
 
-    <BookSpread>
-      <div class="reveal-section">
-        <About />
+    <div class="home-folio">
+      <div class="folio-grid">
+        <About class="folio-about" />
+        <Lore class="folio-lore" {loreCards} />
       </div>
 
-      <div class="reveal-section">
-        <Lore loreCards={loreCards} />
+      <div class="folio-section">
+        <Schedule
+          class="folio-schedule"
+          weekStartISO={schedule?.weekStartISO}
+          schedule={schedule?.days}
+          approxSpawnText={schedule?.approxSpawnText}
+          accuracyRate={schedule?.accuracyRate}
+          timezone={schedule?.timezone}
+          categories={categories}
+        />
       </div>
-    </BookSpread>
 
-    <div class="reveal-section">
-      <Schedule 
-        weekStartISO={schedule?.weekStartISO}
-        schedule={schedule?.days}
-        approxSpawnText={schedule?.approxSpawnText}
-        accuracyRate={schedule?.accuracyRate}
-        timezone={schedule?.timezone}
-        categories={categories}
-      />
-    </div>
+      <div class="folio-section">
+        <GalleryPreview items={galleryItems} maxItems={4} />
+      </div>
 
-    <div class="reveal-section">
-      <GalleryPreview items={galleryItems.length ? galleryItems : []} maxItems={4} />
-    </div>
-
-    <div class="reveal-section">
-      <Links />
+      <div class="folio-section">
+        <Links class="folio-links" home />
+      </div>
     </div>
   </main>
 
@@ -148,4 +106,21 @@
     background: var(--color-sky-blue);
     color: var(--color-ink-blue);
   }
+
+  .home-folio { background: #f0e8d8; color: #151c30; }
+  .folio-grid, .folio-section {
+    width: min(100% - clamp(2.5rem, 14vw, 15rem), 76rem);
+    margin-inline: auto;
+    padding-block: clamp(2.6rem, 7vw, 6.4rem);
+  }
+  .folio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: clamp(2.6rem, 5vw, 5.5rem);
+    align-items: start;
+    border-block-end: 1px solid #564b4947;
+  }
+  .folio-section + .folio-section { border-block-start: 1px solid #564b4947; }
+  .folio-section :global(section) { min-width: 0; }
+  @media (max-width: 1024px) { .folio-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>

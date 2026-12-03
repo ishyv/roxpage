@@ -115,7 +115,7 @@
           <div class="y-axis-anim">
             <img 
               src="/rox_page_assets/rox_char.webp" 
-              class="bouncer-img" 
+              class="bouncer-img" width="469" height="532" loading="lazy" decoding="async"
               alt="" 
             />
           </div>
@@ -828,4 +828,16 @@
       font-size: 2.25rem;
     }
   }
+
+  .museum-exhibit:global(.folio-exhibit) { width: 100%; min-width: 0; max-width: none; padding: 0; perspective: none; }
+  .museum-exhibit:global(.folio-exhibit) .gilded-frame {
+    margin: 0; padding: 0.6rem; border: 0; border-radius: 0; background: #151c30;
+    box-shadow: 0 5px 0 #dfd2bf; transform: none !important;
+  }
+  .museum-exhibit:global(.folio-exhibit) :is(.velvet-backdrop, .frame-bevel, .frame-texture, .frame-glint, .laurel) { display: none; }
+  .museum-exhibit:global(.folio-exhibit) .paper-plaque { background: #faf3e6; color: #151c30; border: 0; border-radius: 0; }
+  .museum-exhibit:global(.folio-exhibit) .exhibit-title { font: 400 clamp(1.9rem, 4vw, 3.1rem)/1 ETBook, Georgia, serif; color: #151c30; letter-spacing: -0.032em; }
+  .museum-exhibit:global(.folio-exhibit) :is(.catalog-number, .block-label, .advisory-text, .quote-cite) { color: #564b49; }
+  .museum-exhibit:global(.folio-exhibit) .cta-primary { min-height: 44px; color: #f0e8d8; background: #151c30; border-radius: 0; transform: none; box-shadow: none; }
+  .museum-exhibit:global(.folio-exhibit) .gallery-label { background: #151c30; color: #f0e8d8; box-shadow: none; }
 </style>

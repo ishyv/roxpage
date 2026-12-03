@@ -12,7 +12,7 @@
 
 <section id="about" class="about-section {className}">
   <!-- Section decor background layer -->
-  <SectionDecor variant="about" density="med" />
+  {#if className !== 'folio-about'}<SectionDecor variant="about" density="med" />{/if}
 
   <!-- Section label tab -->
   <div class="section-tab" use:reveal={{ delay: 100, y: -10 }}>
@@ -21,7 +21,7 @@
 
   <!-- Museum exhibit: the character sheet as a gallery piece -->
   <div class="artwork-wrapper">
-    <MuseumExhibit delay={150} />
+    <MuseumExhibit delay={150} class={className === 'folio-about' ? 'folio-exhibit' : ''} />
   </div>
 </section>
 
@@ -100,4 +100,9 @@
       padding: 2rem;
     }
   }
+
+  .about-section:global(.folio-about) { padding: 0 !important; overflow: visible; }
+  .about-section:global(.folio-about) .section-tab { position: static; width: auto; margin-block: 0 0.9rem; padding: 0; }
+  .about-section:global(.folio-about) .tab-text { color: #564b49; background: none; border: 0; padding: 0; box-shadow: none; }
+  .about-section:global(.folio-about) .artwork-wrapper { width: 100%; margin: 0; padding: 0; display: block; }
 </style>
