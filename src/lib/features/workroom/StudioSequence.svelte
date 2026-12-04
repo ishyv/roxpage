@@ -1,7 +1,7 @@
 <script lang="ts">
 	import WorkArt from './WorkArt.svelte';
 	import SaveWork from './SaveWork.svelte';
-	import { typeLabel, type Work } from './workroom';
+	import { type Work } from './workroom';
 	import { activePlate } from '$lib/features/studio/active-plate.svelte';
 
 	let {
@@ -16,109 +16,110 @@
 		saved?: ReadonlyArray<string>;
 	} = $props();
 
-	const primaryStudy = $derived(studies[0]);
-	const companionStudies = $derived(studies.slice(1, 3));
+	const anchorSheet = $derived(studies[0]);
+	const counterPair = $derived(studies.slice(1, 3));
 </script>
 
-{#if primaryStudy}
-	<!-- Movement I: Asymmetric Paired Study Spread on Ruled Ivory Stock -->
-	<section id="studies" class="ruled-surface study-spread" aria-labelledby="studies-heading">
-		<div class="spread-inner">
-			<header class="spread-lead">
-				<p class="margin-kicker">Line, construction &amp; shadow</p>
-				<h2 id="studies-heading">Where the blue lines <em>stay in sight.</em></h2>
-			</header>
+{#if anchorSheet}
+	<!-- Act II-A: Unfolded Ivory Monograph Spread (Zero Card Boxes) -->
+	<section id="studies" class="ruled-surface anchor-spread" aria-label="Featured character spread">
+		<div class="anchor-inner">
+			<figure class="monumental-sheet">
+				<a
+					class={['anchor-art', { 'ink-multiply': anchorSheet.blendOnPaper }]}
+					href={'/work/' + anchorSheet.slug}
+					style:view-transition-name={activePlate.matches(anchorSheet.slug, 'sequence')
+						? 'active-work-plate'
+						: undefined}
+					onpointerdown={() => activePlate.arm(anchorSheet.slug, 'sequence')}
+					onclick={() => activePlate.arm(anchorSheet.slug, 'sequence')}
+				>
+					{#if saved.includes(anchorSheet.slug)}
+						<span class="rox-save-flag pin-flag">Saved</span>
+					{/if}
+					<WorkArt work={anchorSheet} sizes="(max-width: 900px) 94vw, 68vw" />
+				</a>
 
-			<div class="asymmetric-plates">
-				<article class="study-card primary-plate">
+				<figcaption class="anchor-margin">
+					<h2>{anchorSheet.title}</h2>
+					{#if anchorSheet.description}
+						<p>{anchorSheet.description}</p>
+					{/if}
 					<a
-						class="plate-link"
-						href={'/work/' + primaryStudy.slug}
-						style:view-transition-name={activePlate.matches(primaryStudy.slug, 'sequence')
-							? 'active-work-plate'
-							: undefined}
-						onpointerdown={() => activePlate.arm(primaryStudy.slug, 'sequence')}
-						onclick={() => activePlate.arm(primaryStudy.slug, 'sequence')}
+						class="inspect-line"
+						href={'/work/' + anchorSheet.slug}
+						onpointerdown={() => activePlate.arm(anchorSheet.slug, 'sequence')}
+						onclick={() => activePlate.arm(anchorSheet.slug, 'sequence')}
 					>
-						{#if saved.includes(primaryStudy.slug)}
-							<span class="rox-save-flag card-flag">Saved</span>
-						{/if}
-						<div class="mount portrait-mount">
-							<WorkArt work={primaryStudy} sizes="(max-width: 820px) 92vw, 46vw" />
-						</div>
-						<div class="plate-meta">
-							<div>
-								<h3>{primaryStudy.title}</h3>
-								{#if primaryStudy.description}
-									<p>{primaryStudy.description}</p>
-								{/if}
-							</div>
-							<span class="open-cue" aria-hidden="true">↗</span>
-						</div>
+						Inspect plate <span aria-hidden="true">↗</span>
 					</a>
-				</article>
-
-				{#if companionStudies.length}
-					<div class="companion-stack">
-						{#each companionStudies as item, idx (item.slug)}
-							<article class={['study-card', { 'slate-study': item.slug === 'maid-study' || idx === 1 }]}>
-								<a
-									class="plate-link"
-									href={'/work/' + item.slug}
-									style:view-transition-name={activePlate.matches(item.slug, 'sequence')
-										? 'active-work-plate'
-										: undefined}
-									onpointerdown={() => activePlate.arm(item.slug, 'sequence')}
-									onclick={() => activePlate.arm(item.slug, 'sequence')}
-								>
-									{#if saved.includes(item.slug)}
-										<span class="rox-save-flag card-flag">Saved</span>
-									{/if}
-									<div class={['mount', item.aspect]}>
-										<WorkArt work={item} sizes="(max-width: 820px) 92vw, 38vw" />
-									</div>
-									<div class="plate-meta">
-										<div>
-											<span class="kind-pill">{typeLabel(item.kind)}</span>
-											<h3>{item.title}</h3>
-											{#if item.description}
-												<p>{item.description}</p>
-											{/if}
-										</div>
-										<span class="open-cue" aria-hidden="true">↗</span>
-									</div>
-								</a>
-							</article>
-						{/each}
-					</div>
-				{/if}
-			</div>
+				</figcaption>
+			</figure>
 		</div>
 
-		<!-- Diagonal paper cut descending into the nocturnal comic reading gutter -->
-		<div class="sheet-cut-to-night" aria-hidden="true">
-			<svg viewBox="0 0 1440 84" preserveAspectRatio="none" focusable="false">
-				<polygon fill="var(--rox-night)" points="0,72 560,12 1440,84 0,84" />
+		<!-- Steep -6deg Manhwa Blade Cut into Twilight Counter-Spread -->
+		<div class="blade-to-twilight" aria-hidden="true">
+			<svg viewBox="0 0 1440 124" preserveAspectRatio="none" focusable="false">
+				<polygon fill="#0c1220" points="0,12 1440,116 1440,124 0,124" />
+				<line x1="0" y1="12" x2="1440" y2="116" stroke="rgba(220, 66, 72, 0.55)" stroke-width="1.5" />
 			</svg>
 		</div>
 	</section>
 {/if}
 
-{#if comic}
-	<!-- Movement II: In-Situ Vertical Comic Gutter (True Manhwa Reading Width) -->
-	<section id="comic-strip" class="comic-well" aria-labelledby="comic-heading">
-		<div class="well-inner">
-			<div class="comic-intro">
-				<p class="night-kicker">Vertical strip · read in full</p>
-				<h2 id="comic-heading">Three panels, <em>one margin line.</em></h2>
-				{#if comic.description}
-					<p class="comic-note">{comic.description}</p>
-				{/if}
-			</div>
+{#if counterPair.length}
+	<!-- Act II-B: Twilight Counter-Slash (Foreshortened Slate & Split Sketch) -->
+	<section class="twilight-spread" aria-label="Contrasting studies">
+		<div class="twilight-inner">
+			{#each counterPair as item, idx (item.slug)}
+				<figure class={['twilight-figure', idx === 0 ? 'tall-left' : 'wide-right']}>
+					<a
+						class="twilight-art"
+						href={'/work/' + item.slug}
+						style:view-transition-name={activePlate.matches(item.slug, 'sequence')
+							? 'active-work-plate'
+							: undefined}
+						onpointerdown={() => activePlate.arm(item.slug, 'sequence')}
+						onclick={() => activePlate.arm(item.slug, 'sequence')}
+					>
+						{#if saved.includes(item.slug)}
+							<span class="rox-save-flag pin-flag">Saved</span>
+						{/if}
+						<WorkArt work={item} sizes="(max-width: 860px) 92vw, 46vw" />
+					</a>
+					<figcaption class="twilight-caption">
+						<div>
+							<h3>{item.title}</h3>
+							{#if item.description}
+								<p>{item.description}</p>
+							{/if}
+						</div>
+						<a
+							href={'/work/' + item.slug}
+							aria-label={'Inspect ' + item.title}
+							onpointerdown={() => activePlate.arm(item.slug, 'sequence')}
+							onclick={() => activePlate.arm(item.slug, 'sequence')}
+						>
+							Plate <span aria-hidden="true">↗</span>
+						</a>
+					</figcaption>
+				</figure>
+			{/each}
+		</div>
+	</section>
+{/if}
 
-			<div class="strip-column" data-comic-strip>
+{#if comic}
+	<!-- Act III: Spotlight-Tracked Vertical Comic Reading Well -->
+	<section id="comic-strip" class="comic-sanctuary" aria-labelledby="comic-heading">
+		<div class="sanctuary-inner">
+			<header class="strip-whisper">
+				<h2 id="comic-heading">Three panels, <em>one margin line.</em></h2>
+			</header>
+
+			<div class="strip-monolith" data-comic-strip>
 				<a
-					class="strip-sheet"
+					class="strip-board"
 					href={'/work/' + comic.slug}
 					aria-label={'Open plate for ' + comic.title}
 					style:view-transition-name={activePlate.matches(comic.slug, 'comic')
@@ -127,15 +128,15 @@
 					onpointerdown={() => activePlate.arm(comic.slug, 'comic')}
 					onclick={() => activePlate.arm(comic.slug, 'comic')}
 				>
-					<WorkArt work={comic} sizes="(max-width: 680px) 92vw, 540px" />
+					<WorkArt work={comic} sizes="(max-width: 680px) 92vw, 560px" />
 				</a>
 
-				<div class="strip-actions">
-					<a class="strip-primary" href={comic.original}>
+				<footer class="strip-foot">
+					<a class="strip-open-orig" href={comic.original}>
 						Open full-size comic <span aria-hidden="true">↗</span>
 					</a>
 					<a
-						class="strip-secondary"
+						class="strip-open-plate"
 						href={'/work/' + comic.slug}
 						onpointerdown={() => activePlate.arm(comic.slug, 'comic')}
 						onclick={() => activePlate.arm(comic.slug, 'comic')}
@@ -145,31 +146,28 @@
 					{#key comic.slug}
 						<SaveWork slug={comic.slug} tone="dark" />
 					{/key}
-				</div>
+				</footer>
 			</div>
 		</div>
 	</section>
 {/if}
 
 {#if process.length}
-	<!-- Movement III: Verified Process Desk (Standalone Official Channel Recordings) -->
-	<section id="process-desk" class="process-desk" aria-labelledby="process-heading">
-		<div class="desk-inner">
-			<header class="desk-header">
-				<div>
-					<p class="night-kicker">Hand in motion · official channel recordings</p>
-					<h2 id="process-heading">Caught in the middle <em>of making it.</em></h2>
-				</div>
-				<p class="provenance-note">
+	<!-- Act IV: 9:16 Backlit Cel Table (Official Channel Recordings, Zero 4:3 Pillarboxes) -->
+	<section id="process-desk" class="cel-darkroom" aria-labelledby="process-heading">
+		<div class="darkroom-inner">
+			<div class="darkroom-copy">
+				<h2 id="process-heading">In motion, <em>off the cuff.</em></h2>
+				<p class="provenance-whisper">
 					Standalone shorts from <a href="https://www.youtube.com/@RoxxanneXP">@RoxxanneXP on YouTube</a>—kept distinct from archive illustrations.
 				</p>
-			</header>
+			</div>
 
-			<div class="contact-frames">
-				{#each process as clip (clip.slug)}
-					<article class="contact-frame">
+			<div class="cel-pair">
+				{#each process as clip, i (clip.slug)}
+					<div class={['cel-strip', { 'cel-offset': i === 1 }]}>
 						<a
-							class="frame-screen"
+							class="cel-aperture"
 							href={'/work/' + clip.slug}
 							style:view-transition-name={activePlate.matches(clip.slug, 'process')
 								? 'active-work-plate'
@@ -177,532 +175,569 @@
 							onpointerdown={() => activePlate.arm(clip.slug, 'process')}
 							onclick={() => activePlate.arm(clip.slug, 'process')}
 						>
-							<WorkArt work={clip} sizes="(max-width: 760px) 92vw, 44vw" />
-							<span class="reel-badge" aria-hidden="true">▶ Short</span>
+							<WorkArt work={clip} sizes="(max-width: 720px) 46vw, 272px" />
+							<span class="cel-reel-mark" aria-hidden="true">▶ Short</span>
 						</a>
-						<div class="frame-body">
-							<div class="frame-copy">
-								<h3>
-									<a
-										href={'/work/' + clip.slug}
-										onpointerdown={() => activePlate.arm(clip.slug, 'process')}
-										onclick={() => activePlate.arm(clip.slug, 'process')}
-									>{clip.title}</a>
-								</h3>
-								{#if clip.description}
-									<p>{clip.description}</p>
-								{/if}
-							</div>
-							<div class="frame-links">
+
+						<div class="cel-meta">
+							<h3>
+								<a
+									href={'/work/' + clip.slug}
+									onpointerdown={() => activePlate.arm(clip.slug, 'process')}
+									onclick={() => activePlate.arm(clip.slug, 'process')}
+								>{clip.title}</a>
+							</h3>
+							<div class="cel-actions">
 								{#if clip.source}
-									<a class="watch-short" href={clip.source.url}>
+									<a class="watch-cel" href={clip.source.url}>
 										{clip.source.label} <span aria-hidden="true">↗</span>
 									</a>
 								{/if}
 								<a
-									class="plate-step"
+									class="cel-detail"
 									href={'/work/' + clip.slug}
 									onpointerdown={() => activePlate.arm(clip.slug, 'process')}
 									onclick={() => activePlate.arm(clip.slug, 'process')}
 								>
-									Details <span aria-hidden="true">→</span>
+									Plate <span aria-hidden="true">→</span>
 								</a>
 							</div>
 						</div>
-					</article>
+					</div>
 				{/each}
 			</div>
 		</div>
 
-		<!-- Angled paper rise leading into the complete #works Flat-File Collection Index -->
-		<div class="night-cut-to-sheet" aria-hidden="true">
-			<svg viewBox="0 0 1440 76" preserveAspectRatio="none" focusable="false">
-				<polygon fill="var(--rox-sheet)" points="0,68 980,8 1440,56 1440,76 0,76" />
+		<!-- Diagonal Ivory Blade Opening onto the Unboxed Salon Wall (#works) -->
+		<div class="blade-to-salon" aria-hidden="true">
+			<svg viewBox="0 0 1440 116" preserveAspectRatio="none" focusable="false">
+				<polygon fill="var(--rox-sheet)" points="0,106 1440,12 1440,116 0,116" />
+				<line x1="0" y1="106" x2="1440" y2="12" stroke="rgba(240, 190, 103, 0.62)" stroke-width="1.5" />
 			</svg>
 		</div>
 	</section>
 {/if}
 
 <style>
-	/* Movement I: Paired Study Spread */
-	.study-spread {
-		scroll-margin-top: 24px;
+	/* Act II-A: Monumental Unboxed Character Spread */
+	.anchor-spread {
+		scroll-margin-top: 20px;
 	}
 
-	.spread-inner {
-		max-width: 1440px;
+	.anchor-inner {
+		max-width: 1520px;
 		margin-inline: auto !important;
-		padding: clamp(28px, 4.5vw, 68px) clamp(18px, 5vw, 84px) clamp(36px, 5vw, 72px)
-			calc(var(--rox-spine-offset) + clamp(16px, 3vw, 44px));
+		padding: clamp(32px, 5vw, 76px) clamp(18px, 4.8vw, 82px) clamp(24px, 4vw, 56px)
+			calc(var(--rox-spine-offset) + clamp(16px, 2.8vw, 42px));
 	}
 
-	.spread-lead {
-		margin-bottom: clamp(24px, 3.8vw, 48px);
-	}
-
-	.margin-kicker {
-		margin: 0 0 0.45rem !important;
-		font-size: 0.78rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-		color: var(--rox-margin);
-	}
-
-	.spread-lead h2 {
+	.monumental-sheet {
 		margin: 0 !important;
-		font-family: var(--rox-font-display);
-		font-weight: 400;
-		font-size: clamp(2.35rem, 5vw, 4.6rem);
-		line-height: 0.9;
-		letter-spacing: -0.045em;
-		color: var(--rox-ink);
-	}
-
-	.spread-lead h2 em {
-		font-style: italic;
-		color: #1e4f8a;
-	}
-
-	.asymmetric-plates {
 		display: grid;
-		grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
-		gap: clamp(24px, 4vw, 58px);
-		align-items: start;
+		grid-template-columns: minmax(0, 1.55fr) minmax(240px, 0.65fr);
+		align-items: end;
+		gap: clamp(22px, 4vw, 58px);
 	}
 
-	.companion-stack {
-		display: grid;
-		gap: clamp(24px, 3.6vw, 46px);
-		padding-top: clamp(0px, 4.5vw, 64px);
-	}
-
-	.study-card {
+	.anchor-art {
 		position: relative;
-		background: #fcfaf3;
-		border: 1px solid rgba(21, 29, 43, 0.12);
-		box-shadow: 0 14px 34px rgba(21, 29, 43, 0.08);
-		transition: transform 220ms var(--rox-ease-out), box-shadow 220ms var(--rox-ease-out);
-	}
-
-	.study-card.slate-study {
-		background: var(--rox-night-raised);
-		color: var(--rox-ivory-text);
-		border-color: rgba(235, 189, 107, 0.22);
-		box-shadow: 0 18px 40px rgba(8, 12, 22, 0.26);
+		display: block;
+		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 32px) 100%, 0 100%);
+		filter: drop-shadow(0 30px 62px rgba(9, 13, 24, 0.2));
+		transition: transform 260ms var(--rox-ease-out);
 	}
 
 	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-		.study-card:hover {
-			transform: translateY(-3px);
-			box-shadow: 0 20px 44px rgba(21, 29, 43, 0.14);
+		.anchor-art:hover {
+			transform: translateY(-4px);
 		}
 	}
 
-	.plate-link {
-		display: block;
-		padding: clamp(12px, 1.8vw, 22px);
-	}
-
-	.card-flag {
-		position: absolute;
-		top: -6px;
-		right: 16px;
-		z-index: 3;
-	}
-
-	.mount {
-		display: grid;
-		place-items: center;
-		background: #ffffff;
-		overflow: hidden;
-		border-bottom: 1px solid rgba(59, 150, 221, 0.22);
-	}
-
-	.slate-study .mount {
-		background: #232b38;
-		border-bottom-color: rgba(235, 189, 107, 0.2);
-	}
-
-	.portrait-mount :global(img) {
-		max-height: min(76svh, 720px);
-		width: 100%;
-		object-fit: contain;
-	}
-
-	.companion-stack .mount :global(img) {
-		max-height: 430px;
-		width: 100%;
-		object-fit: contain;
-	}
-
-	.plate-meta {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 0.85rem;
-		padding-top: 0.95rem;
-	}
-
-	.kind-pill {
-		display: inline-block;
-		font-size: 0.72rem;
-		font-weight: 650;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--rox-ink-soft);
-		margin-bottom: 0.2rem;
-	}
-
-	.slate-study .kind-pill {
-		color: var(--rox-lamp);
-	}
-
-	.plate-meta h3 {
-		margin: 0 !important;
-		font-family: var(--rox-font-display);
-		font-style: normal;
-		font-weight: 400;
-		font-size: clamp(1.45rem, 2.3vw, 2.05rem);
-		line-height: 1.02;
-		letter-spacing: -0.03em;
-	}
-
-	.plate-meta p {
-		margin: 0.45rem 0 0 !important;
-		font-size: 0.9rem;
-		line-height: 1.48;
-		color: var(--rox-ink-soft);
-		max-width: 48ch !important;
-	}
-
-	.slate-study .plate-meta p {
-		color: var(--rox-ivory-muted);
-	}
-
-	.open-cue {
-		font-size: 1.1rem;
-		color: var(--rox-margin);
-		flex-shrink: 0;
-	}
-
-	.slate-study .open-cue {
-		color: var(--rox-lamp);
-	}
-
-	.sheet-cut-to-night,
-	.night-cut-to-sheet {
-		height: clamp(40px, 5.5vw, 76px);
-		pointer-events: none;
-	}
-
-	.sheet-cut-to-night svg,
-	.night-cut-to-sheet svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
-
-	/* Movement II: Vertical Comic Gutter */
-	.comic-well {
-		background:
-			radial-gradient(54% 44% at 50% 12%, rgba(235, 189, 107, 0.1) 0%, rgba(13, 19, 31, 0) 75%),
-			var(--rox-night);
-		color: var(--rox-ivory-text);
-		padding: clamp(32px, 5vw, 72px) clamp(16px, 4.5vw, 68px) clamp(40px, 6vw, 84px) !important;
-	}
-
-	.well-inner {
-		max-width: 1120px;
-		margin-inline: auto !important;
-		display: grid;
-		grid-template-columns: minmax(220px, 0.58fr) minmax(0, 540px);
-		justify-content: center;
-		align-items: start;
-		gap: clamp(22px, 5vw, 68px);
-	}
-
-	.comic-intro {
-		position: sticky;
-		top: 28px;
-		display: grid;
-		gap: 0.65rem;
-	}
-
-	.night-kicker {
-		margin: 0 !important;
-		font-size: 0.76rem;
-		font-weight: 700;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-		color: var(--rox-lamp);
-	}
-
-	.comic-intro h2,
-	.desk-header h2 {
-		margin: 0 !important;
-		font-family: var(--rox-font-display);
-		font-style: normal;
-		font-weight: 400;
-		font-size: clamp(2.3rem, 4.8vw, 4.2rem);
-		line-height: 0.9;
-		letter-spacing: -0.045em;
-		color: var(--rox-ivory-text);
-	}
-
-	.comic-intro h2 em,
-	.desk-header h2 em {
-		font-style: italic;
-		color: var(--rox-lamp-bright);
-	}
-
-	.comic-note {
-		margin: 0.25rem 0 0 !important;
-		font-size: 0.94rem;
-		line-height: 1.52;
-		color: var(--rox-ivory-muted);
-		max-width: 32ch !important;
-	}
-
-	.strip-column {
-		display: grid;
-		gap: 1rem;
-		width: 100%;
-		max-width: 540px;
-		justify-self: center;
-	}
-
-	.strip-sheet {
-		display: block;
-		background: #f9f8f3;
-		padding: clamp(6px, 1.4vw, 14px);
-		box-shadow:
-			0 26px 60px rgba(3, 5, 12, 0.68),
-			0 0 0 1px rgba(247, 241, 227, 0.14);
-	}
-
-	.strip-sheet :global(img) {
+	.anchor-art :global(img) {
 		width: 100%;
 		height: auto;
 		display: block;
 	}
 
-	.strip-actions {
+	.pin-flag {
+		position: absolute;
+		top: 12px;
+		right: 12px;
+		z-index: 3;
+	}
+
+	.anchor-margin {
+		display: grid;
+		gap: 0.85rem;
+		padding-bottom: 0.5rem;
+		border-left: 1.5px solid rgba(59, 152, 226, 0.42);
+		padding-left: 1.25rem;
+	}
+
+	.anchor-margin h2 {
+		margin: 0 !important;
+		font-family: var(--rox-font-display);
+		font-style: normal;
+		font-weight: 400;
+		font-size: clamp(2.2rem, 3.8vw, 3.5rem);
+		line-height: 0.92;
+		letter-spacing: -0.045em;
+		color: var(--rox-ink);
+	}
+
+	.anchor-margin p {
+		margin: 0 !important;
+		font-size: 0.94rem;
+		line-height: 1.54;
+		color: var(--rox-ink-soft);
+		max-width: 34ch !important;
+	}
+
+	.inspect-line {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 44px;
+		width: fit-content;
+		font-size: 0.88rem;
+		font-weight: 650;
+		color: var(--rox-margin) !important;
+	}
+
+	.inspect-line:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.26em;
+	}
+
+	.blade-to-twilight,
+	.blade-to-salon {
+		height: clamp(56px, 7.5vw, 112px);
+		pointer-events: none;
+	}
+
+	.blade-to-twilight svg,
+	.blade-to-salon svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Act II-B: Twilight Counter-Slash */
+	.twilight-spread {
+		background:
+			radial-gradient(50% 60% at 24% 40%, rgba(59, 152, 226, 0.1) 0%, rgba(12, 18, 32, 0) 72%),
+			linear-gradient(180deg, #0c1220 0%, var(--rox-night) 100%);
+		color: var(--rox-ivory-text);
+		padding: clamp(24px, 4vw, 56px) clamp(18px, 5vw, 88px) clamp(44px, 7vw, 96px) !important;
+	}
+
+	.twilight-inner {
+		max-width: 1460px;
+		margin-inline: auto !important;
+		display: grid;
+		grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+		gap: clamp(28px, 5.5vw, 84px);
+		align-items: center;
+	}
+
+	.twilight-figure {
+		margin: 0 !important;
+		display: grid;
+		gap: 0.9rem;
+	}
+
+	.twilight-figure.wide-right {
+		align-self: start;
+		padding-top: clamp(0px, 6vw, 88px);
+	}
+
+	.twilight-art {
+		position: relative;
+		display: block;
+		box-shadow: 0 32px 72px rgba(2, 4, 10, 0.72);
+		transition: transform 240ms var(--rox-ease-out);
+	}
+
+	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+		.twilight-art:hover {
+			transform: translateY(-4px);
+		}
+	}
+
+	.twilight-figure.tall-left .twilight-art {
+		mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 94%, transparent 100%);
+	}
+
+	.twilight-figure.tall-left .twilight-art :global(img) {
+		max-height: min(80svh, 760px);
+		width: 100%;
+		object-fit: contain;
+	}
+
+	.twilight-figure.wide-right .twilight-art :global(img) {
+		width: 100%;
+		height: auto;
+	}
+
+	.twilight-caption {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		border-top: 1px solid rgba(240, 190, 103, 0.22);
+		padding-top: 0.75rem;
+	}
+
+	.twilight-caption h3 {
+		margin: 0 !important;
+		font-family: var(--rox-font-display);
+		font-style: normal;
+		font-weight: 400;
+		font-size: clamp(1.65rem, 2.6vw, 2.35rem);
+		line-height: 1;
+		letter-spacing: -0.035em;
+		color: var(--rox-ivory-text);
+	}
+
+	.twilight-caption p {
+		margin: 0.4rem 0 0 !important;
+		font-size: 0.88rem;
+		color: var(--rox-ivory-muted);
+		max-width: 44ch !important;
+	}
+
+	.twilight-caption a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		min-height: 40px;
+		white-space: nowrap;
+		font-size: 0.86rem;
+		color: var(--rox-lamp-bright);
+	}
+
+	.twilight-caption a:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
+
+	/* Act III: Spotlight-Tracked Vertical Comic Sanctuary */
+	.comic-sanctuary {
+		background:
+			radial-gradient(52% 46% at 50% 24%, rgba(240, 190, 103, 0.12) 0%, rgba(7, 10, 18, 0) 76%),
+			var(--rox-night);
+		color: var(--rox-ivory-text);
+		padding: clamp(28px, 5vw, 72px) clamp(16px, 4vw, 64px) clamp(48px, 7vw, 96px) !important;
+	}
+
+	.sanctuary-inner {
+		max-width: 780px;
+		margin-inline: auto !important;
+		display: grid;
+		justify-items: center;
+		gap: clamp(18px, 3vw, 32px);
+	}
+
+	.strip-whisper {
+		text-align: center;
+	}
+
+	.strip-whisper h2,
+	.darkroom-copy h2 {
+		margin: 0 !important;
+		font-family: var(--rox-font-display);
+		font-style: normal;
+		font-weight: 400;
+		font-size: clamp(2.5rem, 5.2vw, 4.6rem);
+		line-height: 0.88;
+		letter-spacing: -0.048em;
+		color: var(--rox-ivory-text);
+	}
+
+	.strip-whisper h2 em,
+	.darkroom-copy h2 em {
+		font-style: italic;
+		color: var(--rox-lamp-bright);
+	}
+
+	.strip-monolith {
+		width: min(100%, 560px);
+		display: grid;
+		gap: 1.15rem;
+	}
+
+	.strip-board {
+		display: block;
+		background: #faf8f2;
+		padding: clamp(6px, 1.2vw, 12px);
+		box-shadow:
+			0 36px 84px rgba(0, 0, 0, 0.78),
+			0 0 60px rgba(240, 190, 103, 0.09);
+	}
+
+	@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+		@media (prefers-reduced-motion: no-preference) {
+			.comic-sanctuary {
+				view-timeline: --rox-comic block;
+			}
+
+			.strip-board {
+				animation: comic-lamp-focus auto linear both;
+				animation-timeline: --rox-comic;
+				animation-range: entry 15% cover 38%;
+			}
+		}
+	}
+
+	@keyframes comic-lamp-focus {
+		from {
+			opacity: 0.62;
+			transform: translate3d(0, 22px, 0) scale(0.985);
+		}
+		to {
+			opacity: 1;
+			transform: translate3d(0, 0, 0) scale(1);
+		}
+	}
+
+	.strip-board :global(img) {
+		width: 100%;
+		height: auto;
+		display: block;
+	}
+
+	.strip-foot {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.6rem 0.85rem;
+		justify-content: center;
+		gap: 0.65rem 0.95rem;
 	}
 
-	.strip-primary {
+	.strip-open-orig {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.45rem;
 		min-height: 44px;
-		padding: 0 0.95rem;
+		padding: 0 1rem;
 		background: var(--rox-lamp);
 		color: var(--rox-ink) !important;
 		font-size: 0.86rem;
 		font-weight: 700;
 	}
 
-	.strip-primary:hover {
+	.strip-open-orig:hover {
 		background: var(--rox-lamp-bright);
 	}
 
-	.strip-secondary {
+	.strip-open-plate {
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
 		min-height: 44px;
-		padding: 0 0.65rem;
+		padding: 0 0.75rem;
+		border: 1px solid rgba(183, 194, 214, 0.28);
 		font-size: 0.86rem;
 		color: var(--rox-ivory-text);
-		border: 1px solid rgba(197, 207, 223, 0.28);
 	}
 
-	.strip-secondary:hover {
+	.strip-open-plate:hover {
 		border-color: var(--rox-lamp);
 		color: var(--rox-lamp-bright);
 	}
 
-	/* Movement III: Verified Process Desk */
-	.process-desk {
-		background: linear-gradient(180deg, var(--rox-night) 0%, #11192a 88%);
+	/* Act IV: 9:16 Backlit Cel Table */
+	.cel-darkroom {
+		background:
+			radial-gradient(48% 58% at 68% 45%, rgba(240, 190, 103, 0.12) 0%, rgba(7, 10, 18, 0) 74%),
+			linear-gradient(180deg, var(--rox-night) 0%, #0b111f 90%);
 		color: var(--rox-ivory-text);
 	}
 
-	.desk-inner {
-		max-width: 1400px;
+	.darkroom-inner {
+		max-width: 1380px;
 		margin-inline: auto !important;
-		padding: clamp(24px, 4vw, 56px) clamp(18px, 5vw, 84px) clamp(32px, 5vw, 64px);
-	}
-
-	.desk-header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 1rem 2.5rem;
-		margin-bottom: clamp(22px, 3.4vw, 40px);
-	}
-
-	.provenance-note {
-		margin: 0 !important;
-		max-width: 38ch !important;
-		font-size: 0.85rem;
-		line-height: 1.48;
-		color: var(--rox-ivory-muted);
-	}
-
-	.provenance-note a {
-		color: var(--rox-lamp-bright);
-		text-decoration: underline;
-		text-underline-offset: 0.22em;
-	}
-
-	.contact-frames {
+		padding: clamp(20px, 4vw, 52px) clamp(18px, 5vw, 84px) clamp(32px, 5vw, 68px);
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: clamp(18px, 3vw, 36px);
+		grid-template-columns: minmax(250px, 0.75fr) minmax(0, 1.25fr);
+		align-items: center;
+		gap: clamp(28px, 5vw, 72px);
 	}
 
-	.contact-frame {
-		background: var(--rox-night-raised);
-		border: 1px solid rgba(235, 189, 107, 0.2);
+	.darkroom-copy {
 		display: grid;
-		grid-template-rows: auto 1fr;
-		box-shadow: 0 18px 40px rgba(4, 7, 15, 0.44);
-	}
-
-	.frame-screen {
-		position: relative;
-		display: block;
-		aspect-ratio: 4 / 3;
-		overflow: hidden;
-		background: #090d16;
-	}
-
-	.frame-screen :global(picture) {
-		width: 100%;
-		height: 100%;
-		min-height: 0;
-		display: grid;
-		place-items: center;
-	}
-
-	.frame-screen :global(img) {
-		max-width: 100%;
-		max-height: 100%;
-		width: auto;
-		height: auto;
-		object-fit: contain;
-	}
-
-	.reel-badge {
-		position: absolute;
-		bottom: 10px;
-		left: 10px;
-		padding: 0.24rem 0.58rem;
-		background: rgba(13, 19, 31, 0.9);
-		border: 1px solid rgba(235, 189, 107, 0.5);
-		color: var(--rox-lamp-bright);
-		font-size: 0.74rem;
-		font-weight: 700;
-		letter-spacing: 0.03em;
-	}
-
-	.frame-body {
-		padding: clamp(14px, 2vw, 22px);
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
 		gap: 1rem;
 	}
 
-	.frame-copy h3 {
+	.provenance-whisper {
 		margin: 0 !important;
-		font-family: var(--rox-font-display);
-		font-style: normal;
-		font-weight: 400;
-		font-size: clamp(1.38rem, 2.1vw, 1.85rem);
-		line-height: 1.06;
-		color: var(--rox-ivory-text);
-	}
-
-	.frame-copy h3 a:hover {
-		color: var(--rox-lamp-bright);
-	}
-
-	.frame-copy p {
-		margin: 0.45rem 0 0 !important;
+		max-width: 34ch !important;
 		font-size: 0.88rem;
+		line-height: 1.52;
 		color: var(--rox-ivory-muted);
+		border-left: 1.5px solid var(--rox-margin);
+		padding-left: 0.9rem;
 	}
 
-	.frame-links {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0.65rem 1.15rem;
-		font-size: 0.86rem;
-	}
-
-	.watch-short {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.4rem;
-		min-height: 44px;
-		padding: 0 0.85rem;
-		border: 1px solid rgba(235, 189, 107, 0.48);
-		color: var(--rox-lamp-bright) !important;
-		font-weight: 600;
-	}
-
-	.watch-short:hover {
-		background: rgba(235, 189, 107, 0.14);
-	}
-
-	.plate-step {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.3rem;
-		min-height: 44px;
-		color: var(--rox-ivory-muted);
-	}
-
-	.plate-step:hover {
-		color: var(--rox-ivory-text);
+	.provenance-whisper a {
+		color: var(--rox-lamp-bright);
 		text-decoration: underline;
 		text-underline-offset: 0.24em;
 	}
 
-	@media (max-width: 860px) {
-		.spread-inner {
-			padding: 24px 16px 32px calc(var(--rox-spine-offset) + 14px);
+	.cel-pair {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: flex-start;
+		gap: clamp(22px, 4vw, 48px);
+	}
+
+	.cel-strip {
+		width: min(100%, 272px);
+		display: grid;
+		gap: 0.85rem;
+	}
+
+	.cel-strip.cel-offset {
+		margin-top: clamp(0px, 5vw, 56px);
+	}
+
+	/*
+	 * True 9:16 Vertical Short Aperture:
+	 * Crops away the blurry 4:3 YouTube thumbnail pillarbox sidebars completely.
+	 */
+	.cel-aperture {
+		position: relative;
+		display: block;
+		aspect-ratio: 9 / 16;
+		overflow: hidden;
+		background: #05070d;
+		border: 1px solid rgba(240, 190, 103, 0.34);
+		box-shadow:
+			0 28px 64px rgba(0, 0, 0, 0.72),
+			0 0 32px rgba(240, 190, 103, 0.1);
+		transition: transform 220ms var(--rox-ease-out), border-color 220ms ease;
+	}
+
+	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+		.cel-aperture:hover {
+			transform: translateY(-4px);
+			border-color: var(--rox-lamp);
+		}
+	}
+
+	.cel-aperture :global(picture),
+	.cel-aperture :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: center;
+	}
+
+	.cel-reel-mark {
+		position: absolute;
+		bottom: 10px;
+		left: 10px;
+		padding: 0.22rem 0.55rem;
+		background: rgba(7, 10, 18, 0.86);
+		backdrop-filter: blur(6px);
+		border: 1px solid rgba(240, 190, 103, 0.45);
+		color: var(--rox-lamp-bright);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+	}
+
+	.cel-meta {
+		display: grid;
+		gap: 0.45rem;
+	}
+
+	.cel-meta h3 {
+		margin: 0 !important;
+		font-family: var(--rox-font-display);
+		font-style: normal;
+		font-weight: 400;
+		font-size: 1.45rem;
+		line-height: 1.04;
+		color: var(--rox-ivory-text);
+	}
+
+	.cel-meta h3 a:hover {
+		color: var(--rox-lamp-bright);
+	}
+
+	.cel-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.65rem 1rem;
+		font-size: 0.84rem;
+	}
+
+	.watch-cel {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 40px;
+		color: var(--rox-lamp-bright) !important;
+		font-weight: 650;
+	}
+
+	.watch-cel:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.24em;
+	}
+
+	.cel-detail {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		min-height: 40px;
+		color: var(--rox-ivory-muted);
+	}
+
+	.cel-detail:hover {
+		color: var(--rox-ivory-text);
+	}
+
+	@media (max-width: 900px) {
+		.anchor-inner {
+			padding: 24px 16px 20px calc(var(--rox-spine-offset) + 12px);
 		}
 
-		.asymmetric-plates {
+		.monumental-sheet {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 20px;
+			gap: 16px;
 		}
 
-		.companion-stack {
+		.twilight-inner {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 32px;
+		}
+
+		.twilight-figure.wide-right {
 			padding-top: 0;
-			gap: 20px;
 		}
 
-		.well-inner {
+		.darkroom-inner {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 18px;
+			gap: 24px;
 		}
 
-		.comic-intro {
-			position: static;
+		.cel-pair {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 14px;
 		}
 
-		.contact-frames {
-			grid-template-columns: minmax(0, 1fr);
+		.cel-strip {
+			width: 100%;
+		}
+
+		.cel-strip.cel-offset {
+			margin-top: 24px;
 		}
 	}
 </style>

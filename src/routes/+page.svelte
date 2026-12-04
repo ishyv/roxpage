@@ -71,7 +71,7 @@
 </script>
 
 <svelte:head>
-	<title>RoxxanneXP — Drawings, Strips &amp; Streams</title>
+	<title>RoxxanneXP — Line, Light &amp; Streams</title>
 	<meta
 		name="description"
 		content="Drawings on ruled paper, vertical comic strips, and official process recordings from RoxxanneXP."
@@ -79,7 +79,7 @@
 </svelte:head>
 
 <div class="rox-studio">
-	<WorkroomHeader />
+	<WorkroomHeader overlay={!isFiltered} />
 
 	<main>
 		{#if !isFiltered}
@@ -98,14 +98,11 @@
 			/>
 		{/if}
 
-		<!-- Movement IV: Proportion-True Flat-File Collection Ledger (#works) -->
-		<section class="ruled-surface flat-file" id="works" aria-labelledby="workbench-title">
-			<div class="ledger-inner">
+		<!-- Act V: Unboxed Exhibition Salon Wall (#works) -->
+		<section class="ruled-surface salon-wall" id="works" aria-labelledby="workbench-title">
+			<div class="salon-inner">
 				<div class="collection-heading">
-					<div class="heading-copy">
-						<p class="ledger-kicker">Flat-file index</p>
-						<h2 id="workbench-title">Every published <em>sheet &amp; reel.</em></h2>
-					</div>
+					<h2 id="workbench-title">Collection<em>.</em></h2>
 
 					<form method="GET" action="/#works" role="search" data-sveltekit-reload>
 						{#if category !== 'all'}
@@ -140,12 +137,12 @@
 					{/if}
 				</nav>
 
-				{#if query || category !== 'all'}
+				{#if isFiltered}
 					<p class="filter-state">
-						Showing {matching.length} {matching.length === 1 ? 'piece' : 'pieces'}{query
+						{matching.length} {matching.length === 1 ? 'work' : 'works'}{query
 							? ` matching “${query}”`
 							: ''}.
-						<a href="/#works">Reset view</a>
+						<a href="/">Return to full sequence</a>
 					</p>
 				{/if}
 
@@ -157,12 +154,16 @@
 
 				{#if matching.length}
 					<div class="prints">
-						{#each matching as work (work.slug)}
+						{#each matching as work, i (work.slug)}
 							<a
 								class={[
 									'print',
 									`aspect-${work.aspect}`,
-									{ film: work.kind === 'process', bookmarked: saved.includes(work.slug) }
+									{
+										film: work.kind === 'process',
+										'paper-blend': Boolean(work.blendOnPaper),
+										stagger: i % 3 === 1
+									}
 								]}
 								href={'/work/' + work.slug}
 								onpointerdown={() => activePlate.arm(work.slug, 'ledger')}
@@ -172,22 +173,23 @@
 									<span class="rox-save-flag ledger-flag">Saved</span>
 								{/if}
 								<div
-									class={['print-image', work.aspect]}
+									class={[
+										'print-image',
+										work.aspect,
+										{ 'ink-multiply': Boolean(work.blendOnPaper) }
+									]}
 									style:view-transition-name={activePlate.matches(work.slug, 'ledger')
 										? 'active-work-plate'
 										: undefined}
 								>
-									<WorkArt {work} sizes="(max-width: 740px) 90vw, 38vw" />
+									<WorkArt {work} sizes="(max-width: 740px) 90vw, 42vw" />
 									{#if work.kind === 'process'}
 										<span class="play" aria-hidden="true">▶</span>
 									{/if}
 								</div>
 								<div class="print-caption">
-									<span>
-										{work.title}
-										<small>{typeLabel(work.kind)}</small>
-									</span>
-									<span class="arrow" aria-hidden="true">↗</span>
+									<span class="piece-title">{work.title}</span>
+									<small>{typeLabel(work.kind)} <span aria-hidden="true">↗</span></small>
 								</div>
 							</a>
 						{/each}
@@ -201,27 +203,33 @@
 					</p>
 				{/if}
 			</div>
+
+			<!-- Angled Blade Cut into Nocturnal Stream Coda -->
+			<div class="salon-to-night" aria-hidden="true">
+				<svg viewBox="0 0 1440 88" preserveAspectRatio="none" focusable="false">
+					<polygon fill="var(--rox-night)" points="0,12 1440,80 1440,88 0,88" />
+				</svg>
+			</div>
 		</section>
 
-		<!-- After-Hours Stream & Channels Desk -->
+		<!-- Nocturnal Stream Coda -->
 		<section class="after-hours" aria-labelledby="stream-title">
 			<div class="after-inner">
 				<div class="stream-copy">
-					<p class="stream-kicker">Late-night desk</p>
-					<h2 id="stream-title">Catch Rox <em>on stream.</em></h2>
+					<h2 id="stream-title">Catch Rox <em>live.</em></h2>
 					<p>
 						{data.schedule
-							? 'A weekly planner is published—check stream days or drop straight into Twitch.'
-							: 'No weekly sheet posted right now. Follow on Twitch or check the planner and channels.'}
+							? 'Weekly stream hours are posted—check the planner or step directly into Twitch.'
+							: 'Follow on Twitch for unscheduled art & game streams, or check the planner and channels.'}
 					</p>
 				</div>
 				<div class="stream-actions">
 					<a class="twitch-cta" href="https://www.twitch.tv/roxxannexp">
 						Watch on Twitch <span aria-hidden="true">↗</span>
 					</a>
-					<a class="planner-cta" href="/schedule">Stream schedule →</a>
-					<a class="planner-cta" href="/lore">Read Lore →</a>
-					<a class="planner-cta" href="/links">All channels →</a>
+					<a class="planner-cta" href="/schedule">Schedule →</a>
+					<a class="planner-cta" href="/lore">Lore →</a>
+					<a class="planner-cta" href="/links">Links →</a>
 				</div>
 			</div>
 		</section>
@@ -231,14 +239,14 @@
 </div>
 
 <style>
-	.flat-file {
-		scroll-margin-top: 16px;
+	.salon-wall {
+		scroll-margin-top: 12px;
 	}
 
-	.ledger-inner {
-		max-width: 1440px;
+	.salon-inner {
+		max-width: 1480px;
 		margin-inline: auto !important;
-		padding: clamp(28px, 4.5vw, 68px) clamp(18px, 5vw, 84px) clamp(48px, 7vw, 96px)
+		padding: clamp(28px, 4.5vw, 68px) clamp(18px, 5vw, 86px) clamp(44px, 6vw, 84px)
 			calc(var(--rox-spine-offset) + clamp(16px, 3vw, 44px));
 	}
 
@@ -247,82 +255,74 @@
 		flex-wrap: wrap;
 		align-items: flex-end;
 		justify-content: space-between;
-		gap: 1.2rem 2rem;
+		gap: 1.25rem 2rem;
 	}
 
-	.ledger-kicker {
-		margin: 0 0 0.4rem !important;
-		font-size: 0.76rem;
-		font-weight: 700;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-		color: var(--rox-margin);
-	}
-
-	.flat-file h2 {
+	.salon-wall h2 {
 		margin: 0 !important;
 		font-family: var(--rox-font-display);
 		font-style: normal;
 		font-weight: 400;
-		font-size: clamp(2.35rem, 4.9vw, 4.5rem);
-		line-height: 0.9;
-		letter-spacing: -0.045em;
+		font-size: clamp(3rem, 6.4vw, 5.8rem);
+		line-height: 0.86;
+		letter-spacing: -0.052em;
 		color: var(--rox-ink);
 	}
 
-	.flat-file h2 em {
+	.salon-wall h2 em {
 		font-style: italic;
-		color: #1e4f8a;
+		color: var(--rox-margin);
 	}
 
 	form {
 		display: grid;
-		gap: 0.35rem;
-		font-size: 0.8rem;
-		color: var(--rox-ink);
+		gap: 0.3rem;
+		font-size: 0.78rem;
+		color: var(--rox-ink-soft);
 	}
 
 	form label {
-		font-weight: 700;
+		font-weight: 650;
 	}
 
 	.search-field {
 		display: flex;
+		border-bottom: 1.5px solid var(--rox-ink);
 	}
 
 	input[type='search'] {
 		min-width: 0;
-		width: min(24vw, 230px);
-		min-height: 44px;
-		background: #fcfaf3;
-		border: 1px solid rgba(21, 29, 43, 0.28);
-		padding: 0 0.7rem;
+		width: min(24vw, 220px);
+		min-height: 42px;
+		background: transparent;
+		border: 0;
+		padding: 0 0.4rem;
 		color: var(--rox-ink);
 		font: inherit;
+		font-size: 0.9rem;
 	}
 
 	form button {
-		min-height: 44px;
-		padding: 0 0.9rem;
-		border: 1px solid var(--rox-ink);
-		border-inline-start: 0;
-		background: var(--rox-ink);
-		color: var(--rox-ivory-text);
+		min-height: 42px;
+		padding: 0 0.75rem;
+		border: 0;
+		background: transparent;
+		color: var(--rox-ink);
 		font: inherit;
-		font-weight: 600;
+		font-weight: 700;
 		cursor: pointer;
 	}
 
 	form button:hover {
-		background: #23324b;
+		color: var(--rox-margin);
 	}
 
 	.work-types {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 clamp(14px, 2.8vw, 38px);
-		margin: 1.5rem 0 1.4rem;
-		border-block: 1px solid rgba(59, 150, 221, 0.28);
+		gap: 0 clamp(16px, 3vw, 42px);
+		margin: 1.4rem 0 2.4rem;
+		border-block: 1px solid rgba(59, 152, 226, 0.3);
 	}
 
 	.work-types a {
@@ -341,13 +341,13 @@
 		color: var(--rox-ink);
 		font-weight: 700;
 		text-decoration: underline;
-		text-underline-offset: 0.38em;
+		text-underline-offset: 0.4em;
 		text-decoration-thickness: 2px;
 		text-decoration-color: var(--rox-margin);
 	}
 
 	.filter-state {
-		margin: 0 0 1.2rem !important;
+		margin: -1rem 0 1.8rem !important;
 		font-size: 0.88rem;
 		color: var(--rox-ink-soft);
 	}
@@ -356,36 +356,37 @@
 		margin-left: 0.5rem;
 		color: var(--rox-cerulean);
 		text-decoration: underline;
-		text-underline-offset: 0.22em;
+		text-underline-offset: 0.24em;
 	}
 
 	/*
-	 * Editorial 12-Column Asymmetric Flat-File Contact Sheet:
-	 * Landscapes breathe wide, portraits stand tall, comics keep strip height,
-	 * avoiding uniform postage-stamp cards.
+	 * Unboxed Exhibition Salon Wall:
+	 * Zero white card wrappers. White-ground sketches dissolve into the paper via multiply;
+	 * full-bleed color/tonal prints cast crisp directional shadows; hover spotlights the active work.
 	 */
 	.prints {
 		display: grid;
 		grid-template-columns: repeat(12, minmax(0, 1fr));
 		grid-auto-flow: dense;
-		gap: clamp(18px, 2.8vw, 34px) clamp(14px, 2vw, 26px);
+		gap: clamp(32px, 5vw, 68px) clamp(20px, 3.4vw, 48px);
 		align-items: start;
 	}
 
 	.print {
 		position: relative;
-		display: block;
+		display: grid;
+		gap: 0.75rem;
 		min-width: 0;
 		grid-column: span 4;
-		background: #fcfaf3;
-		border: 1px solid rgba(21, 29, 43, 0.12);
-		padding: clamp(8px, 1.1vw, 14px);
-		box-shadow: 0 8px 22px rgba(21, 29, 43, 0.06);
-		transition: transform 200ms var(--rox-ease-out), box-shadow 200ms var(--rox-ease-out);
+		transition: opacity 240ms ease, transform 240ms var(--rox-ease-out);
 	}
 
 	.print.aspect-landscape {
-		grid-column: span 6;
+		grid-column: span 7;
+	}
+
+	.print.aspect-portrait {
+		grid-column: span 5;
 	}
 
 	.print.aspect-tall-strip {
@@ -397,129 +398,115 @@
 	}
 
 	.print.film {
-		grid-column: span 6;
-		background: var(--rox-night-raised);
-		color: var(--rox-ivory-text);
-		border-color: rgba(235, 189, 107, 0.24);
+		grid-column: span 3;
+	}
+
+	.print.stagger {
+		margin-top: clamp(0px, 3.2vw, 42px);
 	}
 
 	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+		.prints:has(.print:hover) .print:not(:hover) {
+			opacity: 0.46;
+		}
+
 		.print:hover {
-			transform: translateY(-3px);
-			box-shadow: 0 16px 34px rgba(21, 29, 43, 0.13);
+			transform: translateY(-4px);
 		}
 	}
 
 	.ledger-flag {
 		position: absolute;
-		top: -6px;
-		right: 12px;
+		top: 10px;
+		right: 10px;
 		z-index: 3;
 	}
 
 	.print-image {
 		position: relative;
-		display: grid;
-		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-		place-items: center;
-		padding: 6px;
 		overflow: hidden;
-		background: #ffffff;
-		border-bottom: 1px solid rgba(59, 150, 221, 0.18);
 	}
 
-	.print-image.portrait {
-		aspect-ratio: 4 / 5;
+	/* Unframed full-bleed prints cast a deep paper shadow */
+	.print:not(.paper-blend) .print-image {
+		box-shadow: 0 22px 48px rgba(9, 14, 26, 0.16);
 	}
 
-	.print-image.landscape {
-		aspect-ratio: 16 / 10;
+	/* Multiply-blended ink drawings float directly on the warm ivory sheet */
+	.print.paper-blend {
+		mix-blend-mode: multiply;
 	}
 
-	.print-image.square {
-		aspect-ratio: 1 / 1;
+	.print.paper-blend .print-image {
+		padding: 4px 0;
 	}
 
-	.print-image.tall-strip {
-		aspect-ratio: 3 / 4.8;
-		background: #f5f4ee;
+	.print.paper-blend .print-caption {
+		mix-blend-mode: normal;
 	}
 
 	.print.film .print-image {
-		aspect-ratio: 16 / 10;
-		background: #090d16;
-		border-bottom-color: rgba(235, 189, 107, 0.2);
+		aspect-ratio: 9 / 16;
+		background: #060911;
+		box-shadow: 0 24px 52px rgba(7, 10, 18, 0.28);
 	}
 
 	.print-image :global(picture) {
 		width: 100%;
-		height: 100%;
-		min-height: 0;
-		display: grid;
-		place-items: center;
-		overflow: hidden;
+		display: block;
 	}
 
 	.print-image :global(img) {
-		max-width: 100%;
-		max-height: 100%;
-		width: auto;
+		width: 100%;
 		height: auto;
-		object-fit: contain;
+		display: block;
 	}
 
+	.print.film .print-image :global(picture),
 	.print.film .print-image :global(img) {
-		width: 100%;
 		height: 100%;
-		object-fit: contain;
+		object-fit: cover;
+		object-position: center;
 	}
 
 	.print-caption {
 		display: flex;
 		justify-content: space-between;
-		align-items: flex-start;
-		gap: 0.5rem;
-		padding-top: 0.65rem;
-		font-size: clamp(0.9rem, 1.15vw, 1.04rem);
-		font-weight: 650;
+		align-items: baseline;
+		gap: 0.75rem;
+		padding-top: 0.45rem;
+		border-top: 1px solid rgba(21, 29, 43, 0.16);
+	}
+
+	.piece-title {
+		font-family: var(--rox-font-display);
+		font-size: clamp(1.22rem, 1.7vw, 1.55rem);
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+		color: var(--rox-ink);
 	}
 
 	.print-caption small {
-		display: block;
-		margin-top: 0.12rem;
+		white-space: nowrap;
 		color: var(--rox-ink-soft);
+		font-size: 0.76rem;
 		font-weight: 500;
-		font-size: 0.74rem;
 	}
 
-	.print.film .print-caption small {
-		color: var(--rox-lamp);
-	}
-
-	.print:hover .print-caption > span:first-child {
-		text-decoration: underline;
-		text-underline-offset: 0.22em;
-	}
-
-	.arrow {
+	.print:hover .piece-title {
 		color: var(--rox-margin);
-		font-size: 0.95rem;
-	}
-
-	.print.film .arrow {
-		color: var(--rox-lamp);
 	}
 
 	.play {
 		position: absolute;
-		bottom: 8px;
-		left: 8px;
+		bottom: 10px;
+		left: 10px;
 		display: grid;
 		place-items: center;
 		width: 32px;
 		height: 30px;
-		background: rgba(13, 19, 31, 0.9);
-		border: 1px solid rgba(235, 189, 107, 0.45);
+		background: rgba(7, 10, 18, 0.88);
+		border: 1px solid rgba(240, 190, 103, 0.48);
 		color: var(--rox-lamp-bright);
 		font-size: 0.78rem;
 	}
@@ -527,8 +514,8 @@
 	.notice {
 		margin: 1.4rem 0 !important;
 		padding: 1rem 1.15rem;
-		background: rgba(59, 150, 221, 0.08);
-		border-left: 3px solid var(--rox-cerulean);
+		background: rgba(59, 152, 226, 0.08);
+		border-left: 2.5px solid var(--rox-cerulean);
 		color: var(--rox-ink);
 		font-size: 0.92rem;
 	}
@@ -541,19 +528,29 @@
 		text-underline-offset: 0.22em;
 	}
 
-	/* After-Hours Stream & Channels Desk */
+	.salon-to-night {
+		height: clamp(44px, 6vw, 84px);
+		pointer-events: none;
+	}
+
+	.salon-to-night svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Nocturnal Stream Coda */
 	.after-hours {
 		background:
-			radial-gradient(60% 90% at 15% 50%, rgba(235, 189, 107, 0.12) 0%, rgba(13, 19, 31, 0) 70%),
-			linear-gradient(180deg, #101828 0%, var(--rox-night) 100%);
+			radial-gradient(55% 85% at 18% 50%, rgba(240, 190, 103, 0.12) 0%, rgba(7, 10, 18, 0) 72%),
+			var(--rox-night);
 		color: var(--rox-ivory-text);
-		border-top: 1px solid rgba(235, 189, 107, 0.16);
 	}
 
 	.after-inner {
-		max-width: 1440px;
+		max-width: 1480px;
 		margin-inline: auto !important;
-		padding: clamp(38px, 6vw, 84px) clamp(18px, 5.2vw, 86px);
+		padding: clamp(32px, 5.5vw, 76px) clamp(18px, 5.2vw, 86px);
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
@@ -561,23 +558,14 @@
 		gap: 1.75rem 3rem;
 	}
 
-	.stream-kicker {
-		margin: 0 0 0.4rem !important;
-		font-size: 0.76rem;
-		font-weight: 700;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-		color: var(--rox-lamp);
-	}
-
 	.after-hours h2 {
 		margin: 0 !important;
 		font-family: var(--rox-font-display);
 		font-style: normal;
 		font-weight: 400;
-		font-size: clamp(2.3rem, 4.8vw, 4.2rem);
-		line-height: 0.9;
-		letter-spacing: -0.045em;
+		font-size: clamp(2.8rem, 5.6vw, 4.8rem);
+		line-height: 0.88;
+		letter-spacing: -0.048em;
 		color: var(--rox-ivory-text);
 	}
 
@@ -586,31 +574,30 @@
 		color: var(--rox-lamp-bright);
 	}
 
-	.stream-copy p:last-child {
+	.stream-copy p {
 		margin: 0.75rem 0 0 !important;
-		max-width: 44ch !important;
+		max-width: 42ch !important;
 		color: var(--rox-ivory-muted);
-		font-size: 0.96rem;
+		font-size: 0.95rem;
 	}
 
 	.stream-actions {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(150px, auto));
-		gap: 0.65rem 1.2rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem 1.5rem;
 	}
 
 	.twitch-cta {
-		grid-column: 1 / -1;
 		display: inline-flex;
 		align-items: center;
-		justify-content: center;
 		gap: 0.5rem;
 		min-height: 46px;
-		padding: 0 1.15rem;
+		padding: 0 1.2rem;
 		background: var(--rox-lamp);
 		color: var(--rox-ink) !important;
 		font-weight: 700;
-		font-size: 0.92rem;
+		font-size: 0.9rem;
 	}
 
 	.twitch-cta:hover {
@@ -621,7 +608,7 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(197, 207, 223, 0.28);
+		border-bottom: 1px solid rgba(183, 194, 214, 0.28);
 		font-size: 0.9rem;
 		color: var(--rox-ivory-text);
 	}
@@ -634,24 +621,29 @@
 	@media (max-width: 960px) {
 		.prints {
 			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 28px 20px;
 		}
 
 		.print,
 		.print.aspect-portrait,
 		.print.aspect-square,
-		.print.aspect-tall-strip {
+		.print.aspect-tall-strip,
+		.print.film {
 			grid-column: span 3;
 		}
 
-		.print.aspect-landscape,
-		.print.film {
+		.print.aspect-landscape {
 			grid-column: span 6;
+		}
+
+		.print.stagger {
+			margin-top: 0;
 		}
 	}
 
 	@media (max-width: 720px) {
-		.ledger-inner {
-			padding: 26px 16px 44px calc(var(--rox-spine-offset) + 12px);
+		.salon-inner {
+			padding: 24px 16px 40px calc(var(--rox-spine-offset) + 12px);
 		}
 
 		.collection-heading {
@@ -661,7 +653,7 @@
 
 		form,
 		.search-field {
-			width: min(100%, 340px);
+			width: min(100%, 320px);
 		}
 
 		input[type='search'] {
@@ -670,24 +662,19 @@
 
 		.prints {
 			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 14px 12px;
+			gap: 22px 14px;
 		}
 
 		.print,
 		.print.aspect-portrait,
 		.print.aspect-square,
-		.print.aspect-tall-strip {
+		.print.aspect-tall-strip,
+		.print.film {
 			grid-column: span 1;
 		}
 
-		.print.aspect-landscape,
-		.print.film {
+		.print.aspect-landscape {
 			grid-column: span 2;
-		}
-
-		.stream-actions {
-			width: 100%;
-			grid-template-columns: 1fr;
 		}
 	}
 </style>

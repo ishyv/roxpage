@@ -24,6 +24,7 @@ describe('workroom', () => {
 		expect(w.slug).toBe('lunch-study');
 		expect(w.original).toBe('/rox_page_assets/gallery/lg_rox_eat.webp');
 		expect(w.aspect).toBe('portrait');
+		expect(w.blendOnPaper).toBe(true);
 		expect(w.source).toBeUndefined();
 		expect(w.credit).toBeUndefined();
 	});
@@ -53,7 +54,7 @@ describe('workroom', () => {
 		expect(works.find((w) => w.slug === 'lunch-study')?.source).toBeUndefined();
 	});
 
-	it('curates lead, contrasting studies, vertical comic, and wrap-around plate stepping', () => {
+	it('curates Split Exposure lead, blade spread anchors, vertical comic, and wrap-around plate stepping', () => {
 		const works = makeWorks([
 			item({ id: '0', fallbackSrc: '/rox_page_assets/gallery/generated/lg_rox_eat-1024.webp' }),
 			item({ id: '1', fallbackSrc: '/rox_page_assets/gallery/generated/lg_rox-1600.webp' }),
@@ -62,12 +63,12 @@ describe('workroom', () => {
 			item({ id: '4', fallbackSrc: '/rox_page_assets/gallery/generated/mdv_comic-768.webp' })
 		]);
 		const seq = buildStudioSequence(works);
-		expect(seq.lead?.slug).toBe('roxxanne-sheet');
+		expect(seq.lead?.slug).toBe('lunch-study');
 		expect(seq.comic?.slug).toBe('paper-comic');
 		expect(seq.studies.map((s) => s.slug)).toEqual([
-			'lunch-study',
-			'pencil-and-color',
-			'maid-study'
+			'roxxanne-sheet',
+			'maid-study',
+			'pencil-and-color'
 		]);
 		expect(seq.nextOf('lunch-study')?.slug).toBe('roxxanne-sheet');
 		expect(seq.previousOf('lunch-study')?.slug).toBe('padoru-animation');
@@ -96,8 +97,8 @@ describe('workroom', () => {
 			'lunch-study',
 			'paper-comic'
 		]);
-		expect(parseSaved(JSON.stringify(Array.from({ length: 100 }, (_, n) => 'work-' + n)))).toHaveLength(
-			80
-		);
+		expect(
+			parseSaved(JSON.stringify(Array.from({ length: 100 }, (_, n) => 'work-' + n)))
+		).toHaveLength(80);
 	});
 });

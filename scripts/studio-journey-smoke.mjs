@@ -40,7 +40,7 @@ async function inspectInteractive(width, height) {
 		assert.equal(res?.status(), 200);
 		await page.evaluate(() => document.fonts.ready);
 
-		const leadImg = page.locator('[data-opening-art] img');
+		const leadImg = page.locator('[data-opening-art] img').last();
 		await leadImg.evaluate((el) => el.decode());
 
 		// 1. First fold ergonomics & zero horizontal overflow
@@ -48,22 +48,26 @@ async function inspectInteractive(width, height) {
 		const watchBox = await page.getByRole('link', { name: 'Watch Rox' }).boundingBox();
 		assert.ok(watchBox && watchBox.y + watchBox.height < height);
 		const leadBox = await leadImg.boundingBox();
-		assert.ok(leadBox && leadBox.y < height * 0.72 && leadBox.width > width * 0.42);
+		assert.ok(leadBox && leadBox.y < height * 0.72 && leadBox.height > height * 0.38);
 
 		if (shotsDir) {
-			await page.screenshot({ path: join(shotsDir, `journey-01-opening-${width}.png`) });
+			await page.waitForTimeout(950);
+			await page.screenshot({ path: join(shotsDir, `v2-01-opening-${width}.png`) });
 		}
 
-		// 2. Scroll smoothly into Movement I: Paired Study Spread
+		// 2. Scroll smoothly into Act II: Blade Spread & Twilight Counter-Slash
 		await page.locator('#studies').scrollIntoViewIfNeeded();
-		await page.waitForTimeout(320);
+		await page.waitForTimeout(300);
 		await page.locator('#studies img').first().evaluate((el) => el.decode());
 		assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 		if (shotsDir) {
-			await page.screenshot({ path: join(shotsDir, `journey-02-studies-${width}.png`) });
+			await page.screenshot({ path: join(shotsDir, `v2-02-anchor-${width}.png`) });
+			await page.locator('.twilight-spread').scrollIntoViewIfNeeded();
+			await page.waitForTimeout(260);
+			await page.screenshot({ path: join(shotsDir, `v2-02b-twilight-${width}.png`) });
 		}
 
-		// 3. Movement II: In-situ vertical comic strip readability check
+		// 3. Act III: In-situ vertical comic strip readability check
 		await page.locator('#comic-strip').scrollIntoViewIfNeeded();
 		await page.waitForTimeout(320);
 		const comicImg = page.locator('[data-comic-strip] img');
@@ -79,10 +83,10 @@ async function inspectInteractive(width, height) {
 			'Expected vertical comic strip proportions to be preserved'
 		);
 		if (shotsDir) {
-			await page.screenshot({ path: join(shotsDir, `journey-03-comic-${width}.png`) });
+			await page.screenshot({ path: join(shotsDir, `v2-03-comic-${width}.png`) });
 		}
 
-		// 4. Movement III: Verified Process Desk
+		// 4. Act IV: 9:16 Backlit Process Darkroom
 		await page.locator('#process-desk').scrollIntoViewIfNeeded();
 		await page.waitForTimeout(260);
 		assert.equal(
@@ -90,17 +94,17 @@ async function inspectInteractive(width, height) {
 			'https://www.youtube.com/shorts/b7XiIjwA2pU'
 		);
 		if (shotsDir) {
-			await page.screenshot({ path: join(shotsDir, `journey-04-process-${width}.png`) });
+			await page.screenshot({ path: join(shotsDir, `v2-04-process-${width}.png`) });
 		}
 
-		// 5. Movement IV: Proportion-true Flat-File Collection Index (#works)
+		// 5. Act V: Unboxed Salon Wall (#works)
 		await page.locator('#works').scrollIntoViewIfNeeded();
 		await page.waitForTimeout(260);
 		if (shotsDir) {
-			await page.screenshot({ path: join(shotsDir, `journey-05-ledger-${width}.png`) });
+			await page.screenshot({ path: join(shotsDir, `v2-05-salon-${width}.png`) });
 		}
 
-		// 6. Drill into Illuminated Plate (/work/lunch-study), test Save & Sequential Next stepping
+		// 6. Drill into Darkroom Inspection Plate (/work/lunch-study), test Save & Sequential Next stepping
 		await page.locator('#works .print').filter({ hasText: 'Lunch study' }).click();
 		await page.waitForURL('**/work/lunch-study');
 		await page.getByRole('heading', { name: 'Lunch study' }).waitFor();
@@ -115,7 +119,7 @@ async function inspectInteractive(width, height) {
 		await page.evaluate(() => window.scrollTo(0, 0));
 		await page.waitForTimeout(80);
 		if (shotsDir) {
-			await page.screenshot({ path: join(shotsDir, `journey-06-plate-${width}.png`) });
+			await page.screenshot({ path: join(shotsDir, `v2-06-plate-${width}.png`) });
 		}
 
 		// Step to next piece via plate stepper

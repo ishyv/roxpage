@@ -25,7 +25,8 @@
 	}: Props = $props();
 
 	function returnHome(event: MouseEvent) {
-		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+			return;
 		event.preventDefault();
 		void goto('/', { state: { restoreScroll: true } });
 	}
@@ -37,9 +38,20 @@
 </svelte:head>
 
 <div class="rox-studio section-page {className}">
-	<WorkroomHeader />
+	<WorkroomHeader overlay />
 
 	<header class="folio-heading">
+		<div class="masthead-atmosphere" aria-hidden="true">
+			<img
+				src="/rox_page_assets/workroom/studio-chiaroscuro-1600.webp"
+				alt=""
+				width="1600"
+				height="900"
+				decoding="async"
+				fetchpriority="low"
+			/>
+		</div>
+
 		<div class="folio-inner heading-content">
 			<nav aria-label="Page navigation">
 				<a href="/" onclick={returnHome} data-sveltekit-preload-code="hover">
@@ -50,10 +62,11 @@
 			{#if subtitle}<p>{subtitle}</p>{/if}
 		</div>
 
-		<div class="masthead-bevel" aria-hidden="true">
-			<svg viewBox="0 0 1440 76" preserveAspectRatio="none" focusable="false">
-				<polygon fill="rgba(5, 8, 15, 0.45)" points="0,62 940,8 1440,54 1440,76 0,76" />
-				<polygon fill="var(--rox-sheet)" points="0,66 946,12 1440,58 1440,76 0,76" />
+		<div class="masthead-blade" aria-hidden="true">
+			<svg viewBox="0 0 1440 98" preserveAspectRatio="none" focusable="false">
+				<polygon fill="rgba(2, 4, 10, 0.65)" points="0,84 1440,10 1440,98 0,98" />
+				<polygon fill="var(--rox-sheet)" points="0,90 1440,16 1440,98 0,98" />
+				<line x1="0" y1="90" x2="1440" y2="16" stroke="rgba(240, 190, 103, 0.58)" stroke-width="1.5" />
 			</svg>
 		</div>
 	</header>
@@ -74,24 +87,44 @@
 <style>
 	.section-page {
 		display: grid;
-		grid-template-rows: auto auto 1fr auto;
+		grid-template-rows: auto 1fr auto;
 	}
 
 	.folio-heading {
 		position: relative;
+		padding-top: 64px;
 		background:
-			radial-gradient(60% 85% at 22% 25%, rgba(235, 189, 107, 0.14) 0%, rgba(13, 19, 31, 0) 72%),
-			linear-gradient(180deg, #0b101b 0%, var(--rox-night) 100%);
+			radial-gradient(56% 80% at 74% 24%, rgba(240, 190, 103, 0.14) 0%, rgba(7, 10, 18, 0) 70%),
+			var(--rox-night);
 		color: var(--rox-ivory-text);
 		overflow: clip;
+		isolation: isolate;
+	}
+
+	.masthead-atmosphere {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		opacity: 0.34;
+		mix-blend-mode: lighten;
+		pointer-events: none;
+	}
+
+	.masthead-atmosphere img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: right top;
 	}
 
 	.folio-inner {
-		max-width: 1360px;
+		max-width: 1400px;
 		margin-inline: auto !important;
 	}
 
 	.heading-content {
+		position: relative;
+		z-index: 2;
 		padding: clamp(18px, 3vw, 38px) clamp(18px, 5vw, 84px) clamp(20px, 3.4vw, 40px)
 			calc(var(--rox-spine-offset) + clamp(16px, 3vw, 44px));
 	}
@@ -111,10 +144,10 @@
 	}
 
 	h1 {
-		margin: 0.08em 0 0.18em !important;
+		margin: 0.06em 0 0.16em !important;
 		color: var(--rox-ivory-text);
-		font: 400 clamp(3.3rem, 7.6vw, 6.6rem) / 0.88 var(--rox-font-display);
-		letter-spacing: -0.052em;
+		font: 400 clamp(3.6rem, 8.2vw, 7.2rem) / 0.86 var(--rox-font-display);
+		letter-spacing: -0.056em;
 	}
 
 	h1 em {
@@ -130,12 +163,14 @@
 		max-width: 46ch !important;
 	}
 
-	.masthead-bevel {
-		height: clamp(42px, 5.4vw, 72px);
+	.masthead-blade {
+		position: relative;
+		z-index: 2;
+		height: clamp(50px, 6.4vw, 88px);
 		pointer-events: none;
 	}
 
-	.masthead-bevel svg {
+	.masthead-blade svg {
 		display: block;
 		width: 100%;
 		height: 100%;
@@ -149,7 +184,7 @@
 
 	@media (max-width: 720px) {
 		.heading-content {
-			padding: 16px 16px 18px calc(var(--rox-spine-offset) + 12px);
+			padding: 14px 16px 16px calc(var(--rox-spine-offset) + 12px);
 		}
 
 		.page-content {

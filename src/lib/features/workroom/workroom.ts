@@ -11,6 +11,7 @@ export type Work = {
 	alt: string;
 	kind: Kind;
 	aspect: Aspect;
+	blendOnPaper?: boolean;
 	description?: string;
 	image: string;
 	original: string;
@@ -46,6 +47,7 @@ type NoteEntry = {
 	title: string;
 	kind: Kind;
 	aspect: Aspect;
+	blendOnPaper?: boolean;
 	description?: string;
 	alt?: string;
 };
@@ -56,6 +58,7 @@ const notes: Record<string, NoteEntry> = {
 		title: 'Lunch study',
 		kind: 'drawings',
 		aspect: 'portrait',
+		blendOnPaper: true,
 		description:
 			'Red and blue construction lines stay visible around the hair and collar while vivid cerulean eyes anchor an otherwise spare noodle sketch.',
 		alt: 'Seated figure holding noodles with chopsticks, drawn in spare ink and construction lines with bright blue eyes'
@@ -82,6 +85,7 @@ const notes: Record<string, NoteEntry> = {
 		title: 'Live doodle',
 		kind: 'stream-art',
 		aspect: 'landscape',
+		blendOnPaper: true,
 		description: 'Quick ballpoint-blue stream overlay sketch with a handheld controller.',
 		alt: 'Ballpoint-blue chibi sketch of Rox holding up a game controller under a red LIVE scribble'
 	},
@@ -108,6 +112,7 @@ const notes: Record<string, NoteEntry> = {
 		title: 'Happy New Year 2026',
 		kind: 'drawings',
 		aspect: 'square',
+		blendOnPaper: true,
 		alt: 'Chibi Rox in a sky-blue 2026 jacket chasing a carrot dangling from a stick'
 	},
 	sm_pimple: {
@@ -122,6 +127,7 @@ const notes: Record<string, NoteEntry> = {
 		title: 'Green snack',
 		kind: 'drawings',
 		aspect: 'portrait',
+		blendOnPaper: true,
 		alt: 'Close portrait of Rox with green-painted nails about to bite a layered sandwich topped with broccoli'
 	},
 	sm_rox_list: {
@@ -144,7 +150,12 @@ const notes: Record<string, NoteEntry> = {
 	}
 };
 
-export function inferAspect(width?: number, height?: number, kind?: Kind, fallback: Aspect = 'portrait'): Aspect {
+export function inferAspect(
+	width?: number,
+	height?: number,
+	kind?: Kind,
+	fallback: Aspect = 'portrait'
+): Aspect {
 	if (kind === 'comics') return 'tall-strip';
 	if (!width || !height) return fallback;
 	const ratio = width / height;
@@ -222,6 +233,7 @@ export function makeWorks(items: ReadonlyArray<PublicGalleryItem>, includeProces
 			alt: note?.alt ?? item.alt,
 			kind,
 			aspect: note?.aspect ?? inferAspect(item.width, item.height, kind),
+			blendOnPaper: note?.blendOnPaper ?? false,
 			description: note?.description,
 			image: originalSrc,
 			original: base ? art + base + '.webp' : originalSrc,
@@ -234,22 +246,34 @@ export function makeWorks(items: ReadonlyArray<PublicGalleryItem>, includeProces
 }
 
 export function featured(works: ReadonlyArray<Work>): Work | undefined {
-	return works.find((w) => w.slug === 'lunch-study') ?? works.find((w) => w.kind === 'drawings') ?? works[0];
+	return (
+		works.find((w) => w.slug === 'lunch-study') ??
+		works.find((w) => w.kind === 'drawings') ??
+		works[0]
+	);
 }
 
 export function buildStudioSequence(works: ReadonlyArray<Work>): StudioSequence {
 	const nonProcess = works.filter((w) => w.kind !== 'process');
 	const processWorks = works.filter((w) => w.kind === 'process');
 
+	// Act I Split Exposure prefers lunch-study (1:1 registered unbound nocturnal trace), falling back to any published work
 	const lead =
-		nonProcess.find((w) => w.slug === 'roxxanne-sheet') ??
 		nonProcess.find((w) => w.slug === 'lunch-study') ??
+		nonProcess.find((w) => w.slug === 'roxxanne-sheet') ??
 		nonProcess.find((w) => w.kind === 'drawings') ??
 		nonProcess[0];
 
 	const comic = nonProcess.find((w) => w.kind === 'comics');
 
-	const preferredStudySlugs = ['lunch-study', 'pencil-and-color', 'maid-study', 'green-snack', 'to-do-list'];
+	// Act II Blade Spread anchors on the full character sheet + slate maid study + diagonal sketch/color split
+	const preferredStudySlugs = [
+		'roxxanne-sheet',
+		'maid-study',
+		'pencil-and-color',
+		'green-snack',
+		'to-do-list'
+	];
 	const excluded = new Set([lead?.slug, comic?.slug].filter(Boolean));
 	const studies: Work[] = [];
 

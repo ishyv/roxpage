@@ -44,7 +44,19 @@
 	<WorkroomHeader />
 
 	<main>
+		<!-- Act VI: Borderless Darkroom Inspection Stage -->
 		<section class={['detail', { comic }]} aria-labelledby="plate-title">
+			<div class="darkroom-backdrop" aria-hidden="true">
+				<img
+					src="/rox_page_assets/workroom/studio-chiaroscuro-1600.webp"
+					alt=""
+					width="1600"
+					height="900"
+					decoding="async"
+					fetchpriority="low"
+				/>
+			</div>
+
 			<div class="detail-bar">
 				<a class="back" href="/#works">← All work</a>
 				{#if prevWork || nextWork}
@@ -64,17 +76,18 @@
 			</div>
 
 			<div class="detail-stage">
-				<figure class="plate" style:view-transition-name="active-work-plate">
-					<div class="plate-sheet">
-						<WorkArt
-							{work}
-							priority
-							sizes={comic ? '(max-width: 760px) 94vw, 660px' : '(max-width: 860px) 94vw, 58vw'}
-						/>
-					</div>
+				<figure
+					class={['plate', { 'warm-paper-backing': Boolean(work.blendOnPaper) || comic }]}
+					style:view-transition-name="active-work-plate"
+				>
+					<WorkArt
+						{work}
+						priority
+						sizes={comic ? '(max-width: 760px) 94vw, 640px' : '(max-width: 860px) 94vw, 62vw'}
+					/>
 				</figure>
 
-				<div class="copy ruled-note">
+				<div class="copy">
 					<p class="medium">
 						{typeLabel(work.kind)}
 						{#if work.source?.date}
@@ -105,7 +118,7 @@
 							</a>
 						{/if}
 						{#key work.slug}
-							<SaveWork slug={work.slug} tone="light" />
+							<SaveWork slug={work.slug} tone="dark" />
 						{/key}
 					</div>
 
@@ -118,32 +131,41 @@
 					{/if}
 				</div>
 			</div>
+
+			<!-- Angled Blade Cut into Unboxed Continuation Strip -->
+			{#if data.related.length}
+				<div class="plate-to-sheet" aria-hidden="true">
+					<svg viewBox="0 0 1440 96" preserveAspectRatio="none" focusable="false">
+						<polygon fill="var(--rox-sheet)" points="0,88 1440,12 1440,96 0,96" />
+					</svg>
+				</div>
+			{/if}
 		</section>
 
 		{#if data.related.length}
 			<section class="ruled-surface next" aria-labelledby="related">
 				<div class="next-inner">
-					<div class="next-header">
-						<p class="next-kicker">Continue through the folio</p>
-						<h2 id="related">Keep <em>looking.</em></h2>
-					</div>
+					<h2 id="related">Keep <em>looking.</em></h2>
 					<div class="related">
 						{#each data.related as item (item.slug)}
 							<a
-								class="related-card"
+								class={['related-card', { 'paper-blend': Boolean(item.blendOnPaper) }]}
 								href={'/work/' + item.slug}
 								onpointerdown={() => activePlate.arm(item.slug, 'related')}
 								onclick={() => activePlate.arm(item.slug, 'related')}
 							>
-								<div class={['related-image', item.aspect]}>
+								<div
+									class={[
+										'related-image',
+										item.aspect,
+										{ 'ink-multiply': Boolean(item.blendOnPaper) }
+									]}
+								>
 									<WorkArt work={item} sizes="(max-width: 760px) 88vw, 28vw" />
 								</div>
 								<span class="related-caption">
-									<span>
-										{item.title}
-										<small>{typeLabel(item.kind)}</small>
-									</span>
-									<span aria-hidden="true">↗</span>
+									<span class="related-title">{item.title}</span>
+									<small>{typeLabel(item.kind)} <span aria-hidden="true">↗</span></small>
 								</span>
 							</a>
 						{/each}
@@ -158,44 +180,60 @@
 
 <style>
 	.detail {
+		position: relative;
 		background:
-			radial-gradient(64% 70% at 30% 20%, rgba(235, 189, 107, 0.12) 0%, rgba(13, 19, 31, 0) 74%),
-			linear-gradient(180deg, #0b101b 0%, var(--rox-night) 100%);
+			radial-gradient(54% 64% at 34% 38%, rgba(240, 190, 103, 0.13) 0%, rgba(7, 10, 18, 0) 72%),
+			var(--rox-night);
 		color: var(--rox-ivory-text);
-		padding: clamp(18px, 3vw, 38px) clamp(16px, 5vw, 84px) clamp(40px, 6vw, 88px) !important;
+		overflow: clip;
+		isolation: isolate;
+	}
+
+	.darkroom-backdrop {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		opacity: 0.24;
+		mix-blend-mode: lighten;
+		pointer-events: none;
+		mask-image: linear-gradient(180deg, #000 0%, transparent 90%);
+	}
+
+	.darkroom-backdrop img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: right top;
 	}
 
 	.detail-bar {
-		max-width: 1440px;
+		position: relative;
+		z-index: 2;
+		max-width: 1480px;
 		margin-inline: auto !important;
-		margin-bottom: clamp(16px, 2.5vw, 28px);
+		padding: 6px clamp(16px, 5vw, 84px) 14px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		border-bottom: 1px solid rgba(197, 207, 223, 0.14);
-		padding-bottom: 0.5rem;
 	}
 
 	.back {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		font-size: 0.9rem;
-		font-weight: 650;
-		color: var(--rox-ivory-text);
+		font-size: 0.88rem;
+		color: var(--rox-ivory-muted);
 	}
 
 	.back:hover {
-		color: var(--rox-lamp-bright);
-		text-decoration: underline;
-		text-underline-offset: 0.25em;
+		color: var(--rox-ivory-text);
 	}
 
 	.plate-stepper {
 		display: flex;
 		align-items: center;
-		gap: 1.15rem;
+		gap: 1.25rem;
 		font-size: 0.86rem;
 	}
 
@@ -208,103 +246,104 @@
 
 	.plate-stepper a:hover {
 		text-decoration: underline;
-		text-underline-offset: 0.25em;
+		text-underline-offset: 0.26em;
 	}
 
+	/*
+	 * Unboxed Darkroom Inspection Stage:
+	 * Single-plane suspended artwork + nocturnal margin copy anchored by one crimson rule.
+	 */
 	.detail-stage {
-		max-width: 1440px;
+		position: relative;
+		z-index: 2;
+		max-width: 1480px;
 		margin-inline: auto !important;
+		padding: clamp(8px, 1.8vw, 24px) clamp(16px, 5vw, 84px) clamp(38px, 6vw, 76px);
 		display: grid;
-		grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
-		align-items: start;
-		gap: clamp(22px, 4vw, 56px);
+		grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.85fr);
+		align-items: center;
+		gap: clamp(28px, 5vw, 76px);
 	}
 
 	.detail.comic .detail-stage {
-		grid-template-columns: minmax(0, 660px) minmax(280px, 0.8fr);
+		grid-template-columns: minmax(0, 620px) minmax(280px, 0.78fr);
+		align-items: start;
 		justify-content: center;
 	}
 
 	.plate {
 		margin: 0 !important;
-		background: var(--rox-night-raised);
-		border: 1px solid rgba(235, 189, 107, 0.2);
-		padding: clamp(12px, 2vw, 24px);
-		box-shadow: 0 28px 64px rgba(3, 6, 14, 0.62);
+		justify-self: center;
+		filter: drop-shadow(0 38px 82px rgba(0, 0, 0, 0.78));
 	}
 
-	.plate-sheet {
-		background: #faf7ef;
+	.plate.warm-paper-backing {
+		background: linear-gradient(160deg, #fcf8ee 0%, var(--rox-sheet) 100%);
 		padding: clamp(8px, 1.2vw, 14px);
-		display: grid;
-		place-items: center;
+	}
+
+	.plate.warm-paper-backing :global(img) {
+		mix-blend-mode: multiply;
 	}
 
 	.plate :global(img) {
-		max-height: min(76svh, 860px);
+		max-height: min(80svh, 880px);
 		max-width: 100%;
-		width: 100%;
+		width: auto;
 		height: auto;
+		margin-inline: auto;
 		object-fit: contain;
 	}
 
 	.detail.comic .plate :global(img) {
 		max-height: none;
-		max-width: 620px;
-		margin-inline: auto;
+		width: 100%;
+		max-width: 600px;
+		mix-blend-mode: normal;
 	}
 
-	/* Ruled Margin Caption Card */
-	.copy.ruled-note {
+	.copy {
 		position: sticky;
-		top: 24px;
-		background:
-			linear-gradient(90deg, transparent 0, transparent 20px, rgba(216, 67, 72, 0.65) 20px, rgba(216, 67, 72, 0.65) 21.5px, transparent 21.5px),
-			linear-gradient(180deg, var(--rox-sheet) 0%, var(--rox-sheet-warm) 100%);
-		color: var(--rox-ink);
-		padding: clamp(22px, 3vw, 38px) clamp(20px, 2.8vw, 34px) clamp(24px, 3vw, 38px) 38px;
-		box-shadow: 0 22px 48px rgba(4, 7, 15, 0.5);
-		clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 20px) 100%, 0 100%);
-	}
-
-	.copy.ruled-note :where(a, :global(button)):focus-visible {
-		outline: 2px solid var(--rox-cerulean);
-		outline-offset: 3px;
+		top: 32px;
+		border-left: 1.5px solid var(--rox-margin);
+		padding-left: clamp(18px, 2.6vw, 32px);
+		display: grid;
+		gap: 1rem;
 	}
 
 	.medium {
-		margin: 0 0 0.6rem !important;
+		margin: 0 !important;
 		font-size: 0.78rem;
-		font-weight: 700;
-		letter-spacing: 0.04em;
+		font-weight: 650;
+		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		color: var(--rox-margin);
+		color: var(--rox-lamp);
 	}
 
 	.copy h1 {
-		margin: 0 0 1rem !important;
+		margin: 0 !important;
 		font-family: var(--rox-font-display);
 		font-weight: 400;
-		font-size: clamp(2.45rem, 4.8vw, 4.4rem);
-		line-height: 0.9;
-		letter-spacing: -0.045em;
-		color: var(--rox-ink);
+		font-size: clamp(2.85rem, 5.4vw, 4.9rem);
+		line-height: 0.88;
+		letter-spacing: -0.048em;
+		color: var(--rox-ivory-text);
 		overflow-wrap: anywhere;
 	}
 
 	.description {
-		margin: 0 0 1.4rem !important;
-		font-size: clamp(0.96rem, 1.2vw, 1.06rem);
-		line-height: 1.54;
-		color: var(--rox-ink-soft);
-		max-width: 40ch !important;
+		margin: 0 !important;
+		font-size: clamp(0.95rem, 1.18vw, 1.05rem);
+		line-height: 1.56;
+		color: var(--rox-ivory-muted);
+		max-width: 38ch !important;
 	}
 
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.65rem;
-		margin: 0 0 1.2rem;
+		gap: 0.75rem;
+		margin-top: 0.35rem;
 		align-items: center;
 	}
 
@@ -313,88 +352,84 @@
 		align-items: center;
 		gap: 0.45rem;
 		min-height: 44px;
-		padding: 0 1rem;
-		background: var(--rox-ink);
-		color: var(--rox-ivory-text) !important;
+		padding: 0 1.05rem;
+		background: var(--rox-lamp);
+		color: var(--rox-ink) !important;
 		font-size: 0.88rem;
-		font-weight: 650;
+		font-weight: 700;
 	}
 
 	.primary:hover {
-		background: #24334d;
+		background: var(--rox-lamp-bright);
 	}
 
 	.credit {
 		display: block !important;
-		margin: 0 !important;
-		padding-top: 0.85rem;
-		border-top: 1px solid rgba(59, 150, 221, 0.25);
+		margin: 0.25rem 0 0 !important;
 		font-size: 0.8rem;
-		color: var(--rox-ink-soft);
+		color: rgba(183, 194, 214, 0.72);
 	}
 
 	a.credit:hover {
-		color: var(--rox-cerulean);
+		color: var(--rox-lamp-bright);
 		text-decoration: underline;
-		text-underline-offset: 0.22em;
+		text-underline-offset: 0.24em;
 	}
 
-	/* Related Continuation Strip */
+	.plate-to-sheet {
+		position: relative;
+		z-index: 2;
+		height: clamp(48px, 6.5vw, 88px);
+		pointer-events: none;
+	}
+
+	.plate-to-sheet svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* Unboxed Continuation Strip */
 	.next-inner {
-		max-width: 1440px;
+		max-width: 1480px;
 		margin-inline: auto !important;
-		padding: clamp(36px, 5vw, 76px) clamp(18px, 5vw, 84px) clamp(44px, 6vw, 88px)
+		padding: clamp(28px, 4.5vw, 64px) clamp(18px, 5vw, 84px) clamp(48px, 6.5vw, 92px)
 			calc(var(--rox-spine-offset) + clamp(16px, 3vw, 44px));
 	}
 
-	.next-header {
-		margin-bottom: clamp(20px, 3vw, 34px);
-	}
-
-	.next-kicker {
-		margin: 0 0 0.35rem !important;
-		font-size: 0.76rem;
-		font-weight: 700;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
-		color: var(--rox-margin);
-	}
-
 	.next h2 {
-		margin: 0 !important;
+		margin: 0 0 clamp(22px, 3.4vw, 38px) !important;
 		font-family: var(--rox-font-display);
 		font-style: normal;
 		font-weight: 400;
-		font-size: clamp(2.2rem, 4.4vw, 3.9rem);
+		font-size: clamp(2.4rem, 4.6vw, 4.1rem);
 		line-height: 0.9;
-		letter-spacing: -0.045em;
+		letter-spacing: -0.046em;
 		color: var(--rox-ink);
 	}
 
 	.next h2 em {
 		font-style: italic;
-		color: #1e4f8a;
+		color: var(--rox-margin);
 	}
 
 	.related {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: clamp(14px, 2.2vw, 28px);
+		gap: clamp(20px, 3vw, 40px);
+		align-items: start;
 	}
 
 	.related-card {
-		display: block;
+		display: grid;
+		gap: 0.65rem;
 		min-width: 0;
-		background: #fcfaf3;
-		border: 1px solid rgba(21, 29, 43, 0.12);
-		padding: clamp(8px, 1.1vw, 14px);
-		transition: transform 180ms var(--rox-ease-out), box-shadow 180ms var(--rox-ease-out);
+		transition: transform 200ms var(--rox-ease-out);
 	}
 
 	@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 		.related-card:hover {
-			transform: translateY(-3px);
-			box-shadow: 0 14px 30px rgba(21, 29, 43, 0.12);
+			transform: translateY(-4px);
 		}
 	}
 
@@ -403,10 +438,11 @@
 		display: grid;
 		grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 		place-items: center;
-		padding: 6px;
-		background: #ffffff;
 		overflow: hidden;
-		border-bottom: 1px solid rgba(59, 150, 221, 0.18);
+	}
+
+	.related-card:not(.paper-blend) .related-image {
+		box-shadow: 0 18px 40px rgba(9, 14, 26, 0.14);
 	}
 
 	.related-image :global(picture) {
@@ -429,18 +465,20 @@
 	.related-caption {
 		display: flex;
 		justify-content: space-between;
-		align-items: flex-start;
+		align-items: baseline;
 		gap: 0.5rem;
-		margin-top: 0.65rem;
-		font-weight: 650;
-		font-size: clamp(0.88rem, 1.15vw, 1.02rem);
+		padding-top: 0.45rem;
+		border-top: 1px solid rgba(21, 29, 43, 0.15);
+	}
+
+	.related-title {
+		font-family: var(--rox-font-display);
+		font-size: clamp(1.15rem, 1.5vw, 1.42rem);
+		color: var(--rox-ink);
 	}
 
 	.related-caption small {
-		display: block;
-		margin-top: 0.1rem;
-		font-size: 0.73rem;
-		font-weight: 500;
+		font-size: 0.74rem;
 		color: var(--rox-ink-soft);
 	}
 
@@ -448,29 +486,24 @@
 		.detail-stage,
 		.detail.comic .detail-stage {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 18px;
-		}
-
-		.plate {
-			padding: 10px;
+			gap: 24px;
 		}
 
 		.plate :global(img) {
 			max-height: 68svh;
 		}
 
-		.copy.ruled-note {
+		.copy {
 			position: static;
-			padding: 20px 18px 22px 32px;
 		}
 
 		.next-inner {
-			padding: 28px 16px 38px calc(var(--rox-spine-offset) + 12px);
+			padding: 24px 16px 40px calc(var(--rox-spine-offset) + 12px);
 		}
 
 		.related {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 14px;
+			gap: 24px;
 		}
 	}
 </style>
