@@ -5,13 +5,10 @@
 
 <footer class="studio-footer">
 	<div class="footer-inner">
-		<div class="footer-brand">
-			<a href="/" class="footer-mark">
-				<span class="pin" aria-hidden="true">×</span>
-				Roxxanne<span>XP</span>
-			</a>
-			<p>Drawings, vertical strips, and late-night streams.</p>
-		</div>
+		<a href="/" class="footer-mark">
+			<span class="pin" aria-hidden="true">×</span>
+			Roxxanne<span>XP</span>
+		</a>
 		<nav aria-label="More about Rox">
 			<a href="/#works" aria-current={pathname === '/' ? 'location' : undefined}>Collection</a>
 			<a href="/schedule" aria-current={pathname === '/schedule' ? 'page' : undefined}>Schedule</a>
@@ -41,11 +38,6 @@
 		gap: 1.25rem 2.5rem;
 	}
 
-	.footer-brand {
-		display: grid;
-		gap: 0.25rem;
-	}
-
 	.footer-mark {
 		display: inline-flex;
 		align-items: baseline;
@@ -67,12 +59,6 @@
 		color: var(--rox-lamp);
 		font-style: italic;
 		margin-left: 0.06em;
-	}
-
-	.footer-brand p {
-		margin: 0 !important;
-		font-size: 0.84rem;
-		color: var(--rox-ivory-muted);
 	}
 
 	nav {

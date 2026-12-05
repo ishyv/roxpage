@@ -91,6 +91,19 @@ describe('workroom', () => {
 		expect(makeWorks([item({ id: '!', fallbackSrc: '/asset.webp' })], false)).toEqual([]);
 	});
 
+	it('attaches verified Bluesky provenance to newly cataloged 2026 pieces', () => {
+		const [balloons] = makeWorks(
+			[item({ fallbackSrc: '/rox_page_assets/gallery/generated/mdv_rox_balloons-1024.webp' })],
+			false
+		);
+		expect(balloons.slug).toBe('february-balloons');
+		expect(balloons.aspect).toBe('portrait');
+		expect(balloons.source?.url).toBe(
+			'https://bsky.app/profile/roxxannexp.bsky.social/post/3mftqkblp322g'
+		);
+		expect(balloons.credit?.name).toBe('RoxxanneXP on Bluesky');
+	});
+
 	it('normalizes malformed or redundant local saved data', () => {
 		expect(parseSaved('bad')).toEqual([]);
 		expect(parseSaved('["lunch-study","lunch-study",0,"<svg>","paper-comic"]')).toEqual([

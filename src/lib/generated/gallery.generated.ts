@@ -1,5 +1,5 @@
 // AUTO-GENERATED. DO NOT EDIT.
-// Generated from: C:\Users\Hyvnt\T\Svelte\RoxPage\static\rox_page_assets\gallery
+// Generated from: C:\Users\theyu\AppData\Local\Temp\roxpage-workroom\static\rox_page_assets\gallery
 
 export const galleryItems = [
   {
@@ -32,6 +32,20 @@ export const galleryItems = [
   },
   {
     "id": 2,
+    "alt": "Rox Disco Kim",
+    "caption": "Rox Disco Kim",
+    "size": "medium-h",
+    "width": 1280,
+    "height": 720,
+    "blurDataURL": "data:image/webp;base64,UklGRswAAABXRUJQVlA4IMAAAABQBACdASoYAA4APwForE6rJaQiMAgBYCAJZQC/OYtU0AghgQr3eEGPRBa4AP7gyd+fJaSsW6X+HQnKSVdlvyr3cCfG1OcWOI5v0AYXByYAqrx7yr2KUTDo6HycCkWNleAR6Mtsl5jfSkRR8myxNQzJvpIAHuCUruBglx7D+eMuP/CtYdFJZzGk/9G8QnGe4rawL6mqu2+dAy98x6vGziHA/Ew50HIGIM8R8CI1m0MEEPkBToetE5RA30S9VVOa4AA=",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/mdh_rox_disco_kim-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/mdh_rox_disco_kim-320.avif 320w, /rox_page_assets/gallery/generated/mdh_rox_disco_kim-480.avif 480w, /rox_page_assets/gallery/generated/mdh_rox_disco_kim-768.avif 768w, /rox_page_assets/gallery/generated/mdh_rox_disco_kim-1024.avif 1024w, /rox_page_assets/gallery/generated/mdh_rox_disco_kim-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/mdh_rox_disco_kim-320.webp 320w, /rox_page_assets/gallery/generated/mdh_rox_disco_kim-480.webp 480w, /rox_page_assets/gallery/generated/mdh_rox_disco_kim-768.webp 768w, /rox_page_assets/gallery/generated/mdh_rox_disco_kim-1024.webp 1024w, /rox_page_assets/gallery/generated/mdh_rox_disco_kim-1280.webp 1280w"
+    }
+  },
+  {
+    "id": 3,
     "alt": "Rox Draw",
     "caption": "Rox Draw",
     "size": "medium-h",
@@ -45,7 +59,7 @@ export const galleryItems = [
     }
   },
   {
-    "id": 3,
+    "id": 4,
     "alt": "Rox Newell",
     "caption": "Rox Newell",
     "size": "medium-h",
@@ -59,7 +73,7 @@ export const galleryItems = [
     }
   },
   {
-    "id": 4,
+    "id": 5,
     "alt": "Rox Weird",
     "caption": "Rox Weird",
     "size": "medium-h",
@@ -73,7 +87,7 @@ export const galleryItems = [
     }
   },
   {
-    "id": 5,
+    "id": 6,
     "alt": "Comic",
     "caption": "Comic",
     "size": "medium-v",
@@ -87,7 +101,49 @@ export const galleryItems = [
     }
   },
   {
-    "id": 6,
+    "id": 7,
+    "alt": "Rox Balloons",
+    "caption": "Rox Balloons",
+    "size": "medium-v",
+    "width": 1101,
+    "height": 2000,
+    "blurDataURL": "data:image/webp;base64,UklGRtwAAABXRUJQVlA4INAAAADwBQCdASoYACwAPu1aqU6ppTWiNVv8ArAdiWYAnTOFQzT54t/A2yglvtDw9ZSvTyb18JvQdnDq4AD+4dnG1RvL8uqC3Q4JwRNgxp8WwrChB0XXrS4bv/tKVgCPAaHHaj9SpcDkxOsNypTHfIQVbRXxer8aO65U1HLR54ouMHdZCmJ52QuaNS6fePOFeW/mF3cdvNDX7AaZRJ048gI3pU2Yn1JhsTwednkgcN1OCQqNCvbJtKCmY5dFf2iuv8M4r7FCxSKA3vnr9ZLmxlFepIAA",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/mdv_rox_balloons-1024.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/mdv_rox_balloons-320.avif 320w, /rox_page_assets/gallery/generated/mdv_rox_balloons-480.avif 480w, /rox_page_assets/gallery/generated/mdv_rox_balloons-768.avif 768w, /rox_page_assets/gallery/generated/mdv_rox_balloons-1024.avif 1024w",
+      "webp": "/rox_page_assets/gallery/generated/mdv_rox_balloons-320.webp 320w, /rox_page_assets/gallery/generated/mdv_rox_balloons-480.webp 480w, /rox_page_assets/gallery/generated/mdv_rox_balloons-768.webp 768w, /rox_page_assets/gallery/generated/mdv_rox_balloons-1024.webp 1024w"
+    }
+  },
+  {
+    "id": 8,
+    "alt": "Rox Chuseok",
+    "caption": "Rox Chuseok",
+    "size": "medium-v",
+    "width": 1536,
+    "height": 2048,
+    "blurDataURL": "data:image/webp;base64,UklGRhgBAABXRUJQVlA4IAwBAAAwBgCdASoYACAAPwFmqk6rJSOiMAgBYCAJbACdBAgdpfYFwqJvp9bfThns4wgDcP0NX0MCvE5GVBcAAP6/2c0yCOU04S3dGQLkebxKmAqzkBsT88A0BzGO03J01pP1Vv5QeVsET81bmhP4sbsnE9YhirUCQJj8ReAw6riM6B+CQWT4CU46bwO8/LEivNgAeJd1zh3wb2ajxOZs+3KrpJhI3N7fAS8JLI06d2Xxd1CQy5IDjLkj45VNMbwXGrsvrFP4eTO82JRVLVE/oGv5bF+oZE+S6hXzWrcfkbH5NQxCkJPR13PLBQd5uvP5yY1Feegg0hpYBq9an2wVC5929VSfGkUMK/o2ZquqB9wA",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/mdv_rox_chuseok-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/mdv_rox_chuseok-320.avif 320w, /rox_page_assets/gallery/generated/mdv_rox_chuseok-480.avif 480w, /rox_page_assets/gallery/generated/mdv_rox_chuseok-768.avif 768w, /rox_page_assets/gallery/generated/mdv_rox_chuseok-1024.avif 1024w, /rox_page_assets/gallery/generated/mdv_rox_chuseok-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/mdv_rox_chuseok-320.webp 320w, /rox_page_assets/gallery/generated/mdv_rox_chuseok-480.webp 480w, /rox_page_assets/gallery/generated/mdv_rox_chuseok-768.webp 768w, /rox_page_assets/gallery/generated/mdv_rox_chuseok-1024.webp 1024w, /rox_page_assets/gallery/generated/mdv_rox_chuseok-1280.webp 1280w"
+    }
+  },
+  {
+    "id": 9,
+    "alt": "Rox Golden Week",
+    "caption": "Rox Golden Week",
+    "size": "medium-v",
+    "width": 1536,
+    "height": 2048,
+    "blurDataURL": "data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAACQBQCdASoYACAAPwFurlCrJiQisBgIAWAgCWwAsRSAAOy/QqkWy1DplApLD7g3D6M6fdTmwAD+7Xkn7/54jqvmy2YENbrMNsYoUmrlWWnM2ezrt3fQUjfag5SIMUDA5prcfU8JkXAttzPHwb0rdK4FepyFwukcsWlf+7wMp6iTNHNtP4p9tmM1Q9Nh7XNnNDU/DTjesbvEUqFRDSyqjTHuqnOBCgcBKB66QN+U+p2LDK7wTyfHjuQJYmqbQ/jk+CzkG6C0zxZbgAAA",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/mdv_rox_golden_week-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/mdv_rox_golden_week-320.avif 320w, /rox_page_assets/gallery/generated/mdv_rox_golden_week-480.avif 480w, /rox_page_assets/gallery/generated/mdv_rox_golden_week-768.avif 768w, /rox_page_assets/gallery/generated/mdv_rox_golden_week-1024.avif 1024w, /rox_page_assets/gallery/generated/mdv_rox_golden_week-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/mdv_rox_golden_week-320.webp 320w, /rox_page_assets/gallery/generated/mdv_rox_golden_week-480.webp 480w, /rox_page_assets/gallery/generated/mdv_rox_golden_week-768.webp 768w, /rox_page_assets/gallery/generated/mdv_rox_golden_week-1024.webp 1024w, /rox_page_assets/gallery/generated/mdv_rox_golden_week-1280.webp 1280w"
+    }
+  },
+  {
+    "id": 10,
     "alt": "Hny",
     "caption": "Hny",
     "size": "small",
@@ -101,7 +157,7 @@ export const galleryItems = [
     }
   },
   {
-    "id": 7,
+    "id": 11,
     "alt": "Pimple",
     "caption": "Pimple",
     "size": "small",
@@ -115,7 +171,21 @@ export const galleryItems = [
     }
   },
   {
-    "id": 8,
+    "id": 12,
+    "alt": "Rox Balloon Doodle",
+    "caption": "Rox Balloon Doodle",
+    "size": "small",
+    "width": 1500,
+    "height": 2000,
+    "blurDataURL": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAAAwBACdASoYACAAPulmp06pJiOiN/qoASAdCWcAAFu2UNY3+rTtGK4A8AAA/vNyeTBwDeBqrlSqTSNWztV3gs6dFZb0lvWxBR8DNYbgyFsPFfQK5ZReXJF4YMgAAA==",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_balloon_doodle-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_balloon_doodle-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_balloon_doodle-480.avif 480w, /rox_page_assets/gallery/generated/sm_rox_balloon_doodle-768.avif 768w, /rox_page_assets/gallery/generated/sm_rox_balloon_doodle-1024.avif 1024w, /rox_page_assets/gallery/generated/sm_rox_balloon_doodle-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_balloon_doodle-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_balloon_doodle-480.webp 480w, /rox_page_assets/gallery/generated/sm_rox_balloon_doodle-768.webp 768w, /rox_page_assets/gallery/generated/sm_rox_balloon_doodle-1024.webp 1024w, /rox_page_assets/gallery/generated/sm_rox_balloon_doodle-1280.webp 1280w"
+    }
+  },
+  {
+    "id": 13,
     "alt": "Rox Eat",
     "caption": "Rox Eat",
     "size": "small",
@@ -129,7 +199,7 @@ export const galleryItems = [
     }
   },
   {
-    "id": 9,
+    "id": 14,
     "alt": "Rox List",
     "caption": "Rox List",
     "size": "small",
@@ -143,7 +213,7 @@ export const galleryItems = [
     }
   },
   {
-    "id": 10,
+    "id": 15,
     "alt": "Rox Maid",
     "caption": "Rox Maid",
     "size": "small",
@@ -154,6 +224,20 @@ export const galleryItems = [
     "sources": {
       "avif": "/rox_page_assets/gallery/generated/sm_rox_maid-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_maid-480.avif 480w, /rox_page_assets/gallery/generated/sm_rox_maid-768.avif 768w, /rox_page_assets/gallery/generated/sm_rox_maid-1024.avif 1024w, /rox_page_assets/gallery/generated/sm_rox_maid-1280.avif 1280w",
       "webp": "/rox_page_assets/gallery/generated/sm_rox_maid-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_maid-480.webp 480w, /rox_page_assets/gallery/generated/sm_rox_maid-768.webp 768w, /rox_page_assets/gallery/generated/sm_rox_maid-1024.webp 1024w, /rox_page_assets/gallery/generated/sm_rox_maid-1280.webp 1280w"
+    }
+  },
+  {
+    "id": 16,
+    "alt": "Rox Scarf",
+    "caption": "Rox Scarf",
+    "size": "small",
+    "width": 1500,
+    "height": 2000,
+    "blurDataURL": "data:image/webp;base64,UklGRgwBAABXRUJQVlA4IAABAADwBQCdASoYACAAPwFqq06rJiOiMAgBYCAJZAC91AgOU+gbBwqUiogstmd54dToQgfCwHKyIfYoAAD+6MoeSqGm6fay33oq+uG0YJEbgjT3s5lHdY7kezSuH4KyaXexJEEZgE8FdGx4wES4TcFP/4u9dcOSxXGF22OQ8fa+ldXWp4t8wDbJxgOGE3zpLmyNQM9c1EpwTjhZUF8+DQsCxoqPtVakArPm77PGSMa+2oQ2wX8QNUmNW9KzbDqqLlUW3NFSW6bz1t7Py1+uKlf06EnSxFHR1LEveVOnn1SCW2qac43Dwiqexy86ealUnQlszD8J6hfMDNAwiLhlC9B+ZMAA",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_scarf-1280.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_scarf-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_scarf-480.avif 480w, /rox_page_assets/gallery/generated/sm_rox_scarf-768.avif 768w, /rox_page_assets/gallery/generated/sm_rox_scarf-1024.avif 1024w, /rox_page_assets/gallery/generated/sm_rox_scarf-1280.avif 1280w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_scarf-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_scarf-480.webp 480w, /rox_page_assets/gallery/generated/sm_rox_scarf-768.webp 768w, /rox_page_assets/gallery/generated/sm_rox_scarf-1024.webp 1024w, /rox_page_assets/gallery/generated/sm_rox_scarf-1280.webp 1280w"
     }
   }
 ] as const;

@@ -12,8 +12,14 @@ const ERROR_RESPONSE = {
 	videoId: null, title: null, url: null, publishedAt: null, thumbnail: null, channelTitle: null, error: true
 };
 
+const DEFAULT_YOUTUBE_CHANNEL_ID = 'UCbej4nNRQcPg-UmVSsIBZVw';
+
 export const GET: RequestHandler = async () => {
-	const channelId = (process.env.YOUTUBE_CHANNEL_ID || '').trim();
+	const configured = process.env.YOUTUBE_CHANNEL_ID?.trim();
+	const channelId =
+		configured === 'disabled' || configured === 'none'
+			? ''
+			: configured || DEFAULT_YOUTUBE_CHANNEL_ID;
 	const playlists = uploadPlaylistIds(channelId);
 	if (!playlists) return json(ERROR_RESPONSE, { headers: RETRY_HEADERS });
 

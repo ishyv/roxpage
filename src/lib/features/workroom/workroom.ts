@@ -50,6 +50,8 @@ type NoteEntry = {
 	blendOnPaper?: boolean;
 	description?: string;
 	alt?: string;
+	source?: Source;
+	credit?: Credit;
 };
 
 const notes: Record<string, NoteEntry> = {
@@ -71,6 +73,24 @@ const notes: Record<string, NoteEntry> = {
 		description:
 			'Several sides of Rox share one sheet: ruled-paper bangs with a single red margin line, an ochre cardigan portrait, a crouched pencil-wielding maid study, and a palm-sized sticky-note chibi.',
 		alt: 'Character sheet collage showing Rox in an ochre cardigan holding a chibi sticky-note version of herself alongside sketches and a blue-slate maid illustration'
+	},
+	mdh_rox_disco_kim: {
+		slug: 'mysterious-kim',
+		title: 'Mysterious Kim',
+		kind: 'stream-art',
+		aspect: 'landscape',
+		description:
+			'Hand-drawn Disco Elysium stream thumbnail pairing chibi ruled-paper Rox with Harry and Lieutenant Kitsuragi.',
+		alt: 'Hand-drawn Disco Elysium thumbnail with chibi Rox pointing enthusiastically beside Harry Du Bois and Kim Kitsuragi',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mauwro5ynk2e',
+			label: 'View post on Bluesky',
+			date: '2025-12-26'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
 	},
 	mdh_rox_draw: {
 		slug: 'drawing-and-bad-advice',
@@ -106,6 +126,60 @@ const notes: Record<string, NoteEntry> = {
 		description:
 			'Three vertical panels in crisp ink—only the blue ruling and single red margin line in Rox’s hair carry color.',
 		alt: 'Three-panel vertical comic strip where Rox brings a seven-year-old when asked for a parent or guardian signature'
+	},
+	mdv_rox_balloons: {
+		slug: 'february-balloons',
+		title: 'February balloons',
+		kind: 'drawings',
+		aspect: 'portrait',
+		description:
+			'Sky-blue ribbon corset, folded notebook-paper hair tails, and a cluster of pale balloons perched along a giant spiral binding.',
+		alt: 'Rox in a sky-blue laced ribbon dress sitting on the edge of a giant spiral notebook while holding pale blue balloons',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mftqkblp322g',
+			label: 'View post on Bluesky',
+			date: '2026-02-27'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
+	},
+	mdv_rox_chuseok: {
+		slug: 'happy-chuseok',
+		title: 'Happy Chuseok!',
+		kind: 'drawings',
+		aspect: 'portrait',
+		description:
+			'Harvest Moon Festival illustration in warm twilight tones—Rox in hanbok savoring songpyeon rice cakes by the window.',
+		alt: 'Rox wearing a traditional hanbok with ruled-paper hair, smiling with full cheeks while holding songpyeon rice cakes for Chuseok',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mwd7vidtzc2b',
+			label: 'View post on Bluesky',
+			date: '2026-09-25'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
+	},
+	mdv_rox_golden_week: {
+		slug: 'golden-week',
+		title: 'Happy Golden Week!',
+		kind: 'drawings',
+		aspect: 'portrait',
+		description:
+			'Overhead shoreline painting in sunlit yellows, orange floaties, and painted surf.',
+		alt: 'Overhead beach illustration of Rox saluting in a yellow swimsuit and orange arm floaties at the water’s edge',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mkwmx7r7ok2d',
+			label: 'View post on Bluesky',
+			date: '2026-05-03'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
 	},
 	sm_hny: {
 		slug: 'new-year-2026',
@@ -147,6 +221,43 @@ const notes: Record<string, NoteEntry> = {
 		description:
 			'Low crouched pose rendered in cool slate-indigo values, bracing an oversized wooden pencil behind her back.',
 		alt: 'Foreshortened slate-toned illustration of Rox in maid attire crouching with a giant pencil'
+	},
+	sm_rox_balloon_doodle: {
+		slug: 'balloon-drift',
+		title: 'Balloon drift',
+		kind: 'drawings',
+		aspect: 'portrait',
+		blendOnPaper: true,
+		description:
+			'Ballpoint-blue bonus sketch lifting chibi Rox straight off the spiral pad by her ribboned hair tails.',
+		alt: 'Ballpoint-blue chibi doodle of Rox floating upward from a spiral notebook with two balloons tied to her pigtails',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mftqkfhd4s2g',
+			label: 'View post on Bluesky',
+			date: '2026-02-27'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
+	},
+	sm_rox_scarf: {
+		slug: 'blue-scarf-study',
+		title: 'Blue scarf study',
+		kind: 'drawings',
+		aspect: 'portrait',
+		description:
+			'Stream portrait against deep midnight slate with a cobalt scarf, Bad Job star, and yellow smiley pin.',
+		alt: 'Close portrait of Rox grinning brightly in a cobalt scarf pinned with a yellow Bad Job star',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mcyfptx5ck2m',
+			label: 'View post on Bluesky',
+			date: '2026-01-22'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
 	}
 };
 
@@ -239,7 +350,9 @@ export function makeWorks(items: ReadonlyArray<PublicGalleryItem>, includeProces
 			original: base ? art + base + '.webp' : originalSrc,
 			width: item.width,
 			height: item.height,
-			sources: item.sources
+			sources: item.sources,
+			source: note?.source,
+			credit: note?.credit
 		});
 	}
 	return includeProcess ? [...works, ...process] : works;
@@ -269,8 +382,10 @@ export function buildStudioSequence(works: ReadonlyArray<Work>): StudioSequence 
 	// Act II Blade Spread anchors on the full character sheet + slate maid study + diagonal sketch/color split
 	const preferredStudySlugs = [
 		'roxxanne-sheet',
+		'february-balloons',
 		'maid-study',
 		'pencil-and-color',
+		'happy-chuseok',
 		'green-snack',
 		'to-do-list'
 	];
