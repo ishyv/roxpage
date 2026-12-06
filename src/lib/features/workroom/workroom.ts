@@ -258,6 +258,80 @@ const notes: Record<string, NoteEntry> = {
 			name: 'RoxxanneXP on Bluesky',
 			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
 		}
+	},
+	sm_rox_study_blade: {
+		slug: 'blade-pose-study',
+		title: 'Blade pose study',
+		kind: 'drawings',
+		aspect: 'portrait',
+		description:
+			'Dynamic lunging gesture study drawn in loose black ink on neutral studio grey.',
+		alt: 'Dynamic ink lineart pose study of a figure in boots lunging forward with a long blade',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mbwbtfbyos26',
+			label: 'View post on Bluesky',
+			date: '2026-01-08'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
+	},
+	sm_rox_study_color: {
+		slug: 'spider-lily-lighting',
+		title: 'Spider lily lighting study',
+		kind: 'drawings',
+		aspect: 'portrait',
+		description:
+			'Backlit crimson and warm ochre color study of Rox holding a red spider lily against neutral grey.',
+		alt: 'Color and lighting study of Rox holding up a red spider lily in crimson and gold drapery',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mbwbtaym7c26',
+			label: 'View post on Bluesky',
+			date: '2026-01-08'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
+	},
+	sm_rox_study_sua: {
+		slug: 'sua-study',
+		title: 'Sua study',
+		kind: 'drawings',
+		aspect: 'portrait',
+		blendOnPaper: true,
+		description:
+			'Crouching figure and cool-shadow fabric study of Sua from Alien Stage.',
+		alt: 'Illustrated study of Sua from Alien Stage crouching in a white dress and gloves',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3maxwjbvrac27',
+			label: 'View post on Bluesky',
+			date: '2025-12-27'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
+	},
+	sm_rox_study_suitcase: {
+		slug: 'suitcase-pose-study',
+		title: 'Suitcase pose study',
+		kind: 'drawings',
+		aspect: 'portrait',
+		blendOnPaper: true,
+		description:
+			'Full-body pose study of Rox in a powder-blue collared dress and knee boots with a folded-paper braid.',
+		alt: 'Full-body pose study of Rox in a powder-blue dress and black boots holding a small grey suitcase',
+		source: {
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social/post/3mb26vhdvy22g',
+			label: 'View post on Bluesky',
+			date: '2025-12-28'
+		},
+		credit: {
+			name: 'RoxxanneXP on Bluesky',
+			url: 'https://bsky.app/profile/roxxannexp.bsky.social'
+		}
 	}
 };
 

@@ -239,5 +239,61 @@ export const galleryItems = [
       "avif": "/rox_page_assets/gallery/generated/sm_rox_scarf-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_scarf-480.avif 480w, /rox_page_assets/gallery/generated/sm_rox_scarf-768.avif 768w, /rox_page_assets/gallery/generated/sm_rox_scarf-1024.avif 1024w, /rox_page_assets/gallery/generated/sm_rox_scarf-1280.avif 1280w",
       "webp": "/rox_page_assets/gallery/generated/sm_rox_scarf-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_scarf-480.webp 480w, /rox_page_assets/gallery/generated/sm_rox_scarf-768.webp 768w, /rox_page_assets/gallery/generated/sm_rox_scarf-1024.webp 1024w, /rox_page_assets/gallery/generated/sm_rox_scarf-1280.webp 1280w"
     }
+  },
+  {
+    "id": 17,
+    "alt": "Rox Study Blade",
+    "caption": "Rox Study Blade",
+    "size": "small",
+    "width": 688,
+    "height": 992,
+    "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASoYACMAPwFurk+rJqQiMBVaqWAgCWkAAFBIZejlEUgEAADnCPzMk+WNYsd9GA6ycxXhXiasbB+GWgAAAAA=",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_study_blade-480.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_study_blade-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_study_blade-480.avif 480w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_study_blade-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_study_blade-480.webp 480w"
+    }
+  },
+  {
+    "id": 18,
+    "alt": "Rox Study Color",
+    "caption": "Rox Study Color",
+    "size": "small",
+    "width": 711,
+    "height": 992,
+    "blurDataURL": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAACwBACdASoYACEAPwFur1ArJiQisBqoAWAgCWgNvAUgsBhSU15R1hb9bHQVxzz0AOc9EFi1xqKidU4zxQuYXlGbfxGv5Mt//yRgYGJHuRZSl/eznjkwPV+j51wUXwbSkYA99aDeewsSztKoRAHs+kWTmUVxMQT11A0Hphh1H8Vs/KB5J/N1j+DUYm7l5Xb9SXm6k5BB50gHemRB741SV6rJx7xgy7wia+VSEFWLVWAAAA==",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_study_color-480.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_study_color-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_study_color-480.avif 480w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_study_color-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_study_color-480.webp 480w"
+    }
+  },
+  {
+    "id": 19,
+    "alt": "Rox Study Sua",
+    "caption": "Rox Study Sua",
+    "size": "small",
+    "width": 1015,
+    "height": 1500,
+    "blurDataURL": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAADQBQCdASoYACMAPvloq06qpiQiNVgIAVAfCWMAz6WywRHNp6fd3K9r6wsJpflc+eo57Y0ebk3AAP7xxO9/x13GCqw2qc6yBpaeNNwovJBrlWS83eGh55hdl0ouZ8pyT15Dmy0n57gPjeEfpfzV2SgcFAMOC0yT0rIxZVUhQxRXFQ0ngjGHBerTjME/g3MSlINphHNWyBh7u6u/5nafKrvPmwcrjq2HPP+NGhAA",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_study_sua-768.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_study_sua-320.avif 320w, /rox_page_assets/gallery/generated/sm_rox_study_sua-480.avif 480w, /rox_page_assets/gallery/generated/sm_rox_study_sua-768.avif 768w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_study_sua-320.webp 320w, /rox_page_assets/gallery/generated/sm_rox_study_sua-480.webp 480w, /rox_page_assets/gallery/generated/sm_rox_study_sua-768.webp 768w"
+    }
+  },
+  {
+    "id": 20,
+    "alt": "Rox Study Suitcase",
+    "caption": "Rox Study Suitcase",
+    "size": "small",
+    "width": 456,
+    "height": 932,
+    "blurDataURL": "data:image/webp;base64,UklGRuYAAABXRUJQVlA4INoAAAAwBwCdASoYADEAPvlorE6qpiSiM/ZqqVAfCWUAyF3cC4LDeATmW5Qz5ENWWtt906HZwL5/aD5Exfpr8abvwj8u2gAA/vHD2Nw408ipm4vO5CgeWzdQFyvXNLW6b20+ZOV1LmS/BKmBBGXysvCuzYYckudWVlAcECsv/YX+ABtW96G+Wq/yEbdo/fwyklcmZhvtpSti5xsZPS7a+MrUe+2e8hshVCOzSmhlIn5lmC8ikdJl5C71/gyj9hfb26xwTFqTVrZaXMB5M5DdmmjXROD1MEa8RPC7gAAAAA==",
+    "fallbackSrc": "/rox_page_assets/gallery/generated/sm_rox_study_suitcase-320.webp",
+    "sources": {
+      "avif": "/rox_page_assets/gallery/generated/sm_rox_study_suitcase-320.avif 320w",
+      "webp": "/rox_page_assets/gallery/generated/sm_rox_study_suitcase-320.webp 320w"
+    }
   }
 ] as const;
